@@ -1,0 +1,34 @@
+/* oceano_impresion — papel blanco, sin rellenos pesados; legible en color y en B/N */
+:root {
+  --oi-bg:       #FFFFFF;
+  --oi-tint:     #EEF1F5;  /* único relleno: encabezados de tabla / código */
+  --oi-border:   #9CA3AF;
+  --oi-text:     #0F1A2B;
+  --oi-muted:    #4B5563;
+  /* Acentos ordenados de más oscuro a más claro (en B/N quedan en 6 grises distintos) */
+  --oi-blue:     #0E2F7B;  /* gris ~21% */
+  --oi-green:    #15542A;  /* gris ~29% */
+  --oi-purple:   #852CB2;  /* gris ~35% */
+  --oi-red:      #CE261D;  /* gris ~42% */
+  --oi-cyan:     #0487A2;  /* gris ~48%  — solo líneas/relleno/negrita grande */
+  --oi-orange:   #E96106;  /* gris ~55%  — solo líneas/relleno/negrita grande */
+}
+
+@media print {
+  :root, .light, .dark {
+    --background: var(--oi-bg);
+    --foreground: var(--oi-text);
+    --primary: var(--oi-blue);
+    --muted-foreground: var(--oi-muted);
+    --border: var(--oi-border);
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+  body, #App { background: var(--oi-bg) !important; color: var(--oi-text) !important; }
+  h1, h2, h3 { color: var(--oi-blue); break-after: avoid; }
+  a { color: var(--oi-blue); text-decoration: underline; }
+  pre, code { background: var(--oi-tint); border: 1px solid var(--oi-border); }
+  pre, table, img, svg, figure { break-inside: avoid; }
+  th { background: var(--oi-tint); border-bottom: 2px solid var(--oi-text); }
+  /* Evita botones y controles interactivos en el papel */
+  button, .no-print { display: none !important; }
+}

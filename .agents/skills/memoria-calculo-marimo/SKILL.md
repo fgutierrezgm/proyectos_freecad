@@ -19,15 +19,15 @@ description: >-
 2. **Fundamento Atómico Previo (`wiki/10_Notas_Atomicas/`):**
    - Verifica o crea las notas atómicas en `proyectos/<proyecto>/wiki/10_Notas_Atomicas/` con frontmatter YAML (`id`, `tipo: nota-atomica`, `estado`, `fuentes` con cita, archivo y página exacta).
 
-3. **Reglas Visuales y de UX Obligatorias (`_herramientas/mc_helpers.py`):**
-   - **Alternador Modo Claro / Modo Oscuro al inicio:** incluye `sw_tema = mch.selector_tema(mo, ...)` en el encabezado de la portada y aplica `tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, oscuro=bool(sw_tema.value), plt=plt)` en la celda de cálculo (para no resetear sliders al cambiar de tema).
-   - **CSS compatible con Marimo 0.26+ (Tailwind v4):** define siempre variables `--background`, `--popover`, `--card`, `--border`, etc. como **colores hexadecimales completos** (nunca tripletas HSL sueltas de Tailwind v3, que producen transparencias `rgba(0,0,0,0)` en menús y bordes claros rotos).
-   - **Botones con `kind="success"` / `kind="info"`:** evita `mo.ui.run_button` con `kind="neutral"` (se renderiza blanco en Shadow DOM).
-   - **Bloques técnicos reutilizables:**
-     - `crear_estado_param` + `controles_sincronizados` para controles grueso/fino/exacto sincronizados en **Slides**.
-     - `ecuacion_mathcad` + `semaforo_verificacion` con `ref_wiki="<slug-nota>"`.
-     - `adoptar_comercial` + `tarjeta_adopcion_comercial` para pasar de valor teórico a estándar comercial argentino (`IRAM 2502`, `LAC`, `DIN`).
-     - `LienzoSVG(..., tema=nombre_tema)` y `mo.mermaid` sanitizando siempre pulgadas (`3"`, `1/8"`) con `mch.etiqueta_mermaid(txt)` y estilos vía `mch.estilo_mermaid_nodo(es_oscuro, ...)`.
+3. **Reglas Visuales y Guía de Diseño — Familia Océano (`_herramientas/mc_helpers.py`):**
+   - **Selector de 4 paletas al inicio:** incluye `sw_tema = mch.selector_tema(mo, tema_por_defecto=...)` en el encabezado de la portada y aplica `tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, tema=sw_tema.value, plt=plt)` en la celda de cálculo:
+     - `oceano_oscuro`: pantalla diaria.
+     - `oceano_proyector`: proyector con luz natural / sala clara (tipografía `1.15em`, líneas `2.8 pt`).
+     - `oceano_proyector_oscuro`: proyector en penumbra / persianas (fondo `#0A1224`, tipografía `1.15em`, líneas `2.8 pt`).
+     - `oceano_impresion`: papel / PDF (fondo blanco, sin rellenos pesados, `@media print` integrado en todos los temas).
+   - **Gráficas accesibles en B/N y proyector:** usa `mch.estilo_serie(nombre_tema, i)` para combinar siempre **color + estilo de línea + marcador** en orden de luminosidad (`azul` continua/círculo, `verde` punteada/cuadrado, `lila` rayada/triángulo, `rojo` punto-raya/rombo, `cian`, `naranja`), fondo igual al documento y sin marcos pesados.
+   - **CSS compatible con Marimo 0.26+ (Tailwind v4):** variables siempre en hex completos (nunca tripletas HSL sueltas); botones con `kind="success"` / `kind="info"` (evitar `neutral`).
+   - **Bloques técnicos reutilizables:** `crear_estado_param` + `controles_sincronizados`, `ecuacion_mathcad` + `semaforo_verificacion`, `adoptar_comercial` + `tarjeta_adopcion_comercial`, `LienzoSVG(..., tema=nombre_tema)`, `mch.etiqueta_mermaid(txt)` + `mch.estilo_mermaid_nodo(nombre_tema, ...)`.
 
 4. **Validación, Exportación HTML + QR y Sincronización en 2 Pasos con FreeCAD:**
    - Valida con `.venv_calculos/bin/marimo check <archivo.py>` y `.venv_calculos/bin/python <archivo.py>`.

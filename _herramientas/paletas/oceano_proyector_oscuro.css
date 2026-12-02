@@ -1,0 +1,33 @@
+/* oceano_proyector_oscuro — fondo oscuro para proyector (mejor con luz ambiente baja/media) */
+:root {
+  --opo-bg:       #0A1224;  /* Fondo Abismo (más profundo que oceano_oscuro) */
+  --opo-surface:  #13203A;  /* celdas de código */
+  --opo-border:   #2E4066;
+  --opo-text:     #F7FAFF;  /* Texto Espuma */
+  --opo-muted:    #B4C0D4;
+  --opo-title:    #FFFFFF;
+  --opo-blue:     #8EC5FF;
+  --opo-cyan:     #5CE1EE;
+  --opo-green:    #8BEFA0;
+  --opo-yellow:   #FFD866;
+  --opo-orange:   #FFA766;
+  --opo-red:      #FF8F98;
+  --opo-pink:     #FF9CCB;
+  --opo-purple:   #D9A0FF;
+}
+
+/* Marimo: ajustá los nombres de variable si tu CSS actual usa otros */
+:root, .light, .dark {
+  --background: var(--opo-bg);
+  --foreground: var(--opo-text);
+  --primary: var(--opo-blue);
+  --muted-foreground: var(--opo-muted);
+  --border: var(--opo-border);
+}
+body, #App { background: var(--opo-bg); color: var(--opo-text); }
+h1, h2, h3 { color: var(--opo-title); font-weight: 700; }
+a { color: var(--opo-blue); }
+
+/* Más legible a distancia */
+.markdown { font-size: 1.15em; line-height: 1.5; }
+code, pre { background: var(--opo-surface); font-weight: 500; }

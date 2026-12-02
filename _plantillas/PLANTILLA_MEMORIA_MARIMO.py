@@ -56,12 +56,12 @@ def _():
 def _(mch, mo):
     # INICIO_VALORES_VIVOS
     VALORES_INICIALES = {
-        "modo_oscuro": True,
+        "tema": "oceano_oscuro",
         "param_principal": 100.0,
     }
     # FIN_VALORES_VIVOS
 
-    sw_tema = mch.selector_tema(mo, oscuro_por_defecto=bool(VALORES_INICIALES.get("modo_oscuro", True)))
+    sw_tema = mch.selector_tema(mo, tema_por_defecto=str(VALORES_INICIALES.get("tema", "oceano_oscuro")))
     get_p1, set_p1 = mch.crear_estado_param(mo, VALORES_INICIALES["param_principal"])
     return VALORES_INICIALES, get_p1, set_p1, sw_tema
 
@@ -83,14 +83,13 @@ def _(get_p1, mch, mo, set_p1, sw_tema):
 
 @app.cell
 def _(Q_, get_p1, mch, mo, plt, sw_tema):
-    # Aplicar tema activo (CSS + Matplotlib) y ejecutar cálculos con unidades pint
-    es_oscuro = bool(sw_tema.value)
-    tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, oscuro=es_oscuro, plt=plt)
+    # Aplicar paleta activa de la Familia Océano (4 modos) a CSS y Matplotlib
+    tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, tema=sw_tema.value, plt=plt)
 
     x_mm = Q_(get_p1(), "mm")
     area_cm2 = (x_mm**2).to("cm**2")
     tema_css
-    return area_cm2, es_oscuro, nombre_tema, paleta, x_mm
+    return area_cm2, nombre_tema, paleta, x_mm
 
 
 @app.cell
@@ -153,10 +152,10 @@ def _(Path, mch, mo, x_mm):
 
 
 @app.cell
-def _(Path, btn_html, btn_sync, chk_push, dd_html, es_oscuro, get_p1, mch, mo, nombre_tema, reg, sys):
+def _(Path, btn_html, btn_sync, chk_push, dd_html, get_p1, mch, mo, nombre_tema, reg, sys):
     es_wasm = sys.platform == "emscripten"
     modo_wasm = bool(dd_html.value)
-    valores_vivos = {"modo_oscuro": es_oscuro, "param_principal": float(get_p1())}
+    valores_vivos = {"tema": nombre_tema, "param_principal": float(get_p1())}
 
     stem = Path(__file__).stem if "__file__" in globals() else "memoria"
     nombre_html = f"{stem}_interactivo_wasm.html" if modo_wasm else f"{stem}_estado.html"
@@ -171,7 +170,7 @@ def _(Path, btn_html, btn_sync, chk_push, dd_html, es_oscuro, get_p1, mch, mo, n
         reg.guardar_json_y_obsidian()
         bloques.append(mo.callout(mo.md("JSON puente y Nota Espejo de Obsidian actualizados."), kind="success"))
     if btn_html.value and not es_wasm:
-        ruta_html = mch.exportar_html_compartible(__file__, interactivo_wasm=modo_wasm, valores_vivos=valores_vivos, oscuro=es_oscuro)
+        ruta_html = mch.exportar_html_compartible(__file__, interactivo_wasm=modo_wasm, valores_vivos=valores_vivos, tema=nombre_tema)
         if chk_push.value:
             mch.publicar_archivo_en_github(ruta_html)
     bloques.append(mch.tarjeta_qr_y_enlaces(mo, ruta_html, interactivo_wasm=modo_wasm, incluir_descarga_directa=(not es_wasm), tema=nombre_tema))

@@ -1,0 +1,34 @@
+/* oceano_proyector — paleta clara para proyector con mucha luz ambiente */
+:root {
+  --op-bg:        #F1F4F8;  /* Fondo Niebla */
+  --op-surface:   #E6EBF2;  /* celdas de código */
+  --op-border:    #D0D9E4;
+  --op-text:      #0F1A2B;  /* Texto Abisal */
+  --op-muted:     #3B4655;
+  --op-title:     #0B3A6E;
+  --op-red:       #A3141F;
+  --op-green:     #17612A;
+  --op-blue:      #0F44A0;
+  --op-amber:     #7A4D00;
+  --op-purple:    #6A2096;
+  --op-orange:    #964000;
+  --op-cyan:      #005B6B;
+  --op-magenta:   #9E1558;
+}
+
+/* Marimo: ajustá los nombres de variable si tu CSS actual usa otros */
+:root, .light, .dark {
+  --background: var(--op-bg);
+  --foreground: var(--op-text);
+  --primary: var(--op-blue);
+  --muted-foreground: var(--op-muted);
+  --border: var(--op-border);
+}
+body, #App { background: var(--op-bg); color: var(--op-text); }
+h1, h2, h3 { color: var(--op-title); font-weight: 700; }
+a { color: var(--op-blue); }
+strong { color: var(--op-text); }
+
+/* Más legible a distancia */
+.markdown { font-size: 1.15em; line-height: 1.5; }
+code, pre { background: var(--op-surface); font-weight: 500; }

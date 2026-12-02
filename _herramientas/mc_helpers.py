@@ -84,233 +84,342 @@ def _extraer_magnitud_unidad(val: Any, unidad_salida: str | None = None) -> tupl
 
 
 # ==============================================================================
-# 0b. PALETA Y TEMA VISUAL "OCÉANO OSCURO" (Xournal++ oceano_oscuro.gpl)
+# 0b. SISTEMA DE DISEÑO "FAMILIA OCÉANO" (4 PALETAS + GUÍA DE ACCESIBILIDAD)
 # ==============================================================================
-PALETA_OCEANO_OSCURO: dict[str, str] = {
-    "fondo": "#1e2127",        # Fondo Azul Noche (30, 33, 39)
-    "superficie": "#262a32",   # Superficie elevada
-    "superficie2": "#2c313c",  # Superficie secundaria
-    "texto": "#abb2bf",        # Texto Ceniza (171, 178, 191)
-    "gris": "#5c6370",         # Gris Secundario (92, 99, 112)
-    "rojo": "#e06c75",         # Rojo Suave (224, 108, 117)
-    "verde": "#98c379",        # Verde Menta (152, 195, 121)
-    "azul": "#61afef",         # Azul Claro (97, 175, 239)
-    "amarillo": "#e5c07b",     # Amarillo Dorado (229, 192, 123)
-    "lila": "#c678dd",         # Lila (198, 120, 221)
-    "naranja": "#d19a66",      # Naranja Durazno (209, 154, 102)
-    "cian": "#56b6c2",         # Cian Aqua (86, 182, 194)
-    "rosa": "#e08ca9",         # Rosa Magenta (224, 140, 169)
+PALETAS_OCEANO: dict[str, dict[str, Any]] = {
+    "oceano_oscuro": {
+        "etiqueta": "Pantalla diaria — Océano Oscuro",
+        "es_oscuro": True,
+        "es_proyector": False,
+        "es_impresion": False,
+        "fondo": "#1e2127",
+        "superficie": "#262a32",
+        "superficie2": "#2c313c",
+        "borde": "#353b45",
+        "texto": "#abb2bf",
+        "texto_fuerte": "#d7dce5",
+        "titulo": "#61afef",
+        "titulo_h2": "#56b6c2",
+        "titulo_h3": "#e5c07b",
+        "gris": "#5c6370",
+        "azul": "#61afef",
+        "verde": "#98c379",
+        "lila": "#c678dd",
+        "rojo": "#e06c75",
+        "cian": "#56b6c2",
+        "naranja": "#d19a66",
+        "amarillo": "#e5c07b",
+        "rosa": "#e08ca9",
+        "callout_ok": "#222e27",
+        "callout_warn": "#2f2a21",
+        "callout_info": "#212b36",
+        "callout_danger": "#322226",
+        "grosor_linea": 2.0,
+        "tam_marcador": 6.5,
+        "escala_texto": "1.0em",
+    },
+    "oceano_proyector": {
+        "etiqueta": "Proyector sala clara — Océano Proyector",
+        "es_oscuro": False,
+        "es_proyector": True,
+        "es_impresion": False,
+        "fondo": "#F1F4F8",       # Fondo Niebla
+        "superficie": "#E6EBF2",  # Superficie Código
+        "superficie2": "#DCE3EE",
+        "borde": "#D0D9E4",
+        "texto": "#0F1A2B",       # Texto Abisal
+        "texto_fuerte": "#0B1320",
+        "titulo": "#0B3A6E",      # Título Océano
+        "titulo_h2": "#0F44A0",
+        "titulo_h3": "#005B6B",
+        "gris": "#3B4655",
+        "azul": "#0F44A0",        # Azul Marino
+        "verde": "#17612A",       # Verde Alga
+        "lila": "#6A2096",        # Lila Profundo
+        "rojo": "#A3141F",        # Rojo Coral Profundo
+        "cian": "#005B6B",        # Cian Abisal
+        "naranja": "#964000",     # Naranja Óxido
+        "amarillo": "#7A4D00",    # Ámbar Oscuro
+        "rosa": "#9E1558",        # Magenta Baya
+        "callout_ok": "#E4F2E8",
+        "callout_warn": "#F6EFE0",
+        "callout_info": "#E3ECF7",
+        "callout_danger": "#F7E4E6",
+        "grosor_linea": 2.8,
+        "tam_marcador": 7.5,
+        "escala_texto": "1.15em",
+    },
+    "oceano_proyector_oscuro": {
+        "etiqueta": "Proyector penumbra — Océano Proyector Oscuro",
+        "es_oscuro": True,
+        "es_proyector": True,
+        "es_impresion": False,
+        "fondo": "#0A1224",       # Fondo Abismo
+        "superficie": "#13203A",  # Superficie Código
+        "superficie2": "#1B2C4E",
+        "borde": "#2E4066",
+        "texto": "#F7FAFF",       # Texto Espuma
+        "texto_fuerte": "#FFFFFF",
+        "titulo": "#FFFFFF",      # Título Blanco
+        "titulo_h2": "#8EC5FF",
+        "titulo_h3": "#5CE1EE",
+        "gris": "#B4C0D4",
+        "azul": "#8EC5FF",        # Azul Cielo
+        "verde": "#8BEFA0",       # Verde Menta
+        "lila": "#D9A0FF",        # Lila Brillante
+        "rojo": "#FF8F98",        # Rojo Coral
+        "cian": "#5CE1EE",        # Cian Aqua
+        "naranja": "#FFA766",     # Naranja Mandarina
+        "amarillo": "#FFD866",    # Amarillo Sol
+        "rosa": "#FF9CCB",        # Rosa Magenta
+        "callout_ok": "#112920",
+        "callout_warn": "#2A2414",
+        "callout_info": "#11223A",
+        "callout_danger": "#2E151B",
+        "grosor_linea": 2.8,
+        "tam_marcador": 7.5,
+        "escala_texto": "1.15em",
+    },
+    "oceano_impresion": {
+        "etiqueta": "Papel / PDF — Océano Impresión",
+        "es_oscuro": False,
+        "es_proyector": False,
+        "es_impresion": True,
+        "fondo": "#FFFFFF",       # Papel
+        "superficie": "#EEF1F5",  # Tinte Suave
+        "superficie2": "#EEF1F5",
+        "borde": "#9CA3AF",
+        "texto": "#0F1A2B",       # Texto Tinta
+        "texto_fuerte": "#0F1A2B",
+        "titulo": "#0E2F7B",      # Azul Tinta (gris ~21%)
+        "titulo_h2": "#0E2F7B",
+        "titulo_h3": "#15542A",
+        "gris": "#4B5563",
+        "azul": "#0E2F7B",        # gris ~21%
+        "verde": "#15542A",       # gris ~29%
+        "lila": "#852CB2",        # gris ~35%
+        "rojo": "#CE261D",        # gris ~42%
+        "cian": "#0487A2",        # gris ~48% (solo líneas/relleno/negrita grande)
+        "naranja": "#E96106",     # gris ~55% (solo líneas/relleno/negrita grande)
+        "amarillo": "#9A6700",
+        "rosa": "#9E1558",
+        "callout_ok": "#FFFFFF",
+        "callout_warn": "#FFFFFF",
+        "callout_info": "#FFFFFF",
+        "callout_danger": "#FFFFFF",
+        "grosor_linea": 1.8,
+        "tam_marcador": 6.0,
+        "escala_texto": "1.0em",
+    },
 }
 
-_CSS_OCEANO_OSCURO_INLINE = """
+# Alias retrocompatibles
+PALETA_OCEANO_OSCURO = PALETAS_OCEANO["oceano_oscuro"]
+PALETA_CLARO_TECNICO = PALETAS_OCEANO["oceano_impresion"]
+
+# Orden de series accesible en B/N y daltonismo (Guía Océano §5 y §8)
+_ORDEN_SERIES_OCEANO = [
+    ("azul", "-", "o"),
+    ("verde", ":", "s"),
+    ("lila", "--", "^"),
+    ("rojo", "-.", "D"),
+    ("cian", "-", "*"),
+    ("naranja", "--", "h"),
+]
+
+
+def normalizar_tema(tema: str | bool = "oceano_oscuro") -> str:
+    """Normaliza nombre de tema o bool retrocompatible a una de las 4 paletas de la Familia Océano."""
+    if isinstance(tema, bool):
+        return "oceano_oscuro" if tema else "oceano_proyector"
+    if tema == "claro":
+        return "oceano_impresion"
+    return tema if tema in PALETAS_OCEANO else "oceano_oscuro"
+
+
+def estilo_serie(tema: str = "oceano_oscuro", indice: int = 0) -> dict[str, Any]:
+    """Devuelve color + estilo de línea + marcador + grosor accesible en color y B/N (Guía §5)."""
+    t = normalizar_tema(tema)
+    p = PALETAS_OCEANO[t]
+    clave_color, ls, mk = _ORDEN_SERIES_OCEANO[indice % len(_ORDEN_SERIES_OCEANO)]
+    return {
+        "color": p[clave_color],
+        "linestyle": ls,
+        "marker": mk,
+        "linewidth": p["grosor_linea"],
+        "markersize": p["tam_marcador"],
+    }
+
+
+def generar_css_tema(tema: str = "oceano_oscuro") -> str:
+    """Genera el bloque <style> Tailwind v4 válido + reglas @media print de oceano_impresion."""
+    t = normalizar_tema(tema)
+    p = PALETAS_OCEANO[t]
+    btn_fg = p["fondo"] if p["es_oscuro"] else "#FFFFFF"
+    zebra = p["fondo"] if p["es_impresion"] else p["superficie"]
+    fw_proy = "font-weight: 500;" if p["es_proyector"] else ""
+    fs_md = f"font-size: {p['escala_texto']}; line-height: 1.5;" if p["es_proyector"] else ""
+    callout_border = f"border: 1px solid {p['borde']};" if p["es_impresion"] else ""
+
+    return f"""
 <style>
-:root, html, body, .dark, .dark-theme {
-  --oc-bg: #1e2127;
-  --oc-surface: #262a32;
-  --oc-surface-2: #2c313c;
-  --oc-fg: #abb2bf;
-  --oc-muted: #5c6370;
-  --oc-red: #e06c75;
-  --oc-green: #98c379;
-  --oc-blue: #61afef;
-  --oc-yellow: #e5c07b;
-  --oc-purple: #c678dd;
-  --oc-orange: #d19a66;
-  --oc-cyan: #56b6c2;
-  --oc-pink: #e08ca9;
-  /* Colores completos válidos para Marimo 0.26+ / Tailwind v4 (evita transparencias IACVT) */
-  --background: #1e2127;
-  --foreground: #abb2bf;
-  --card: #262a32;
-  --card-foreground: #abb2bf;
-  --popover: #262a32;
-  --popover-foreground: #d7dce5;
-  --primary: #61afef;
-  --primary-foreground: #1e2127;
-  --secondary: #2c313c;
-  --secondary-foreground: #d7dce5;
-  --muted: #262a32;
-  --muted-foreground: #7f848e;
-  --accent: #2c313c;
-  --accent-foreground: #d7dce5;
-  --border: #353b45;
-  --input: #3e4451;
-  --ring: #61afef;
-}
-html, body, #root, #App, main, .App {
-  background-color: #1e2127 !important;
-  color: #abb2bf !important;
-}
-[role="menu"], [data-radix-popper-content-wrapper] > div {
-  background-color: #262a32 !important;
-  border-color: #353b45 !important;
-  color: #d7dce5 !important;
-}
-marimo-callout-output {
+:root, html, body, .light, .dark, .dark-theme {{
+  --oc-bg: {p['fondo']};
+  --oc-surface: {p['superficie']};
+  --oc-surface-2: {p['superficie2']};
+  --oc-border: {p['borde']};
+  --oc-fg: {p['texto']};
+  --oc-muted: {p['gris']};
+  --oc-blue: {p['azul']};
+  --oc-green: {p['verde']};
+  --oc-purple: {p['lila']};
+  --oc-red: {p['rojo']};
+  --oc-cyan: {p['cian']};
+  --oc-orange: {p['naranja']};
+  /* Variables CSS completas válidas para Marimo 0.26+ / Tailwind v4 */
+  --background: {p['fondo']};
+  --foreground: {p['texto']};
+  --card: {p['superficie']};
+  --card-foreground: {p['texto']};
+  --popover: {p['superficie']};
+  --popover-foreground: {p['texto_fuerte']};
+  --primary: {p['azul']};
+  --primary-foreground: {btn_fg};
+  --secondary: {p['superficie2']};
+  --secondary-foreground: {p['texto_fuerte']};
+  --muted: {p['superficie']};
+  --muted-foreground: {p['gris']};
+  --accent: {p['superficie2']};
+  --accent-foreground: {p['texto_fuerte']};
+  --border: {p['borde']};
+  --input: {p['borde']};
+  --ring: {p['azul']};
+}}
+html, body, #root, #App, main, .App {{
+  background-color: {p['fondo']} !important;
+  color: {p['texto']} !important;
+}}
+[role="menu"], [data-radix-popper-content-wrapper] > div {{
+  background-color: {p['superficie']} !important;
+  border-color: {p['borde']} !important;
+  color: {p['texto_fuerte']} !important;
+}}
+marimo-callout-output {{
   display: block;
-  background-color: #262a32 !important;
+  background-color: {p['superficie']} !important;
+  {callout_border}
   border-radius: 8px;
   padding: 0.2rem 0.55rem;
-}
-marimo-callout-output[data-kind*="success"] { background-color: #222e27 !important; }
-marimo-callout-output[data-kind*="warn"] { background-color: #2f2a21 !important; }
-marimo-callout-output[data-kind*="info"] { background-color: #212b36 !important; }
-marimo-callout-output[data-kind*="danger"] { background-color: #322226 !important; }
-.markdown h1, .prose h1 { color: #61afef !important; border-bottom: 1px solid #353b45; padding-bottom: 0.2em; }
-.markdown h2, .prose h2 { color: #56b6c2 !important; }
-.markdown h3, .prose h3 { color: #e5c07b !important; }
-.markdown strong, .prose strong { color: #d7dce5 !important; }
-.markdown a, .prose a { color: #61afef !important; }
-.markdown code, .prose code { background-color: #2c313c !important; color: #d19a66 !important; padding: 0.12em 0.35em; border-radius: 4px; }
-.markdown blockquote, .prose blockquote { border-left: 3px solid #c678dd !important; background-color: #262a32 !important; color: #abb2bf !important; padding: 0.5rem 0.9rem; border-radius: 0 6px 6px 0; }
-.markdown table, .prose table { background-color: #262a32 !important; border: 1px solid #353b45 !important; }
-.markdown th, .prose th { background-color: #2c313c !important; color: #56b6c2 !important; border: 1px solid #3b4252 !important; }
-.markdown td, .prose td { border: 1px solid #353b45 !important; color: #abb2bf !important; }
-.katex, .katex-display { color: #d7dce5 !important; }
+}}
+marimo-callout-output[data-kind*="success"] {{ background-color: {p['callout_ok']} !important; }}
+marimo-callout-output[data-kind*="warn"] {{ background-color: {p['callout_warn']} !important; }}
+marimo-callout-output[data-kind*="info"] {{ background-color: {p['callout_info']} !important; }}
+marimo-callout-output[data-kind*="danger"] {{ background-color: {p['callout_danger']} !important; }}
+.markdown, .prose {{ {fs_md} }}
+.markdown h1, .prose h1 {{ color: {p['titulo']} !important; font-weight: 700; border-bottom: 1.5px solid {p['borde']}; padding-bottom: 0.2em; }}
+.markdown h2, .prose h2 {{ color: {p['titulo_h2']} !important; font-weight: 700; }}
+.markdown h3, .prose h3 {{ color: {p['titulo_h3']} !important; font-weight: 700; }}
+.markdown strong, .prose strong {{ color: {p['texto_fuerte']} !important; }}
+.markdown a, .prose a {{ color: {p['azul']} !important; }}
+.markdown code, .prose code, pre {{ background-color: {p['superficie']} !important; color: {p['naranja'] if not p['es_impresion'] else p['texto']} !important; {fw_proy} padding: 0.12em 0.35em; border-radius: 4px; }}
+.markdown blockquote, .prose blockquote {{ border-left: 3px solid {p['lila']} !important; background-color: {p['superficie']} !important; color: {p['texto']} !important; padding: 0.5rem 0.9rem; border-radius: 0 6px 6px 0; }}
+.markdown table, .prose table {{ background-color: {p['fondo']} !important; border-collapse: collapse; border: 1px solid {p['borde']} !important; }}
+.markdown th, .prose th {{ background-color: {p['superficie']} !important; color: {p['texto_fuerte']} !important; border-bottom: 2px solid {p['texto']} !important; border-color: {p['borde']}; }}
+.markdown td, .prose td {{ border: 1px solid {p['borde']} !important; color: {p['texto']} !important; }}
+.markdown table tbody tr:nth-child(2n), .prose table tbody tr:nth-child(2n) {{ background-color: {zebra} !important; }}
+.katex, .katex-display {{ color: {p['texto_fuerte']} !important; }}
+
+/* Reglas automáticas de impresión (oceano_impresion — Guía Océano §9) */
+@media print {{
+  :root, html, body, .light, .dark {{
+    --background: #FFFFFF;
+    --foreground: #0F1A2B;
+    --card: #FFFFFF;
+    --popover: #FFFFFF;
+    --primary: #0E2F7B;
+    --muted-foreground: #4B5563;
+    --border: #9CA3AF;
+  }}
+  * {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }}
+  html, body, #root, #App, main, .App {{ background: #FFFFFF !important; color: #0F1A2B !important; }}
+  h1, h2, h3 {{ color: #0E2F7B !important; break-after: avoid; }}
+  a {{ color: #0E2F7B !important; text-decoration: underline; }}
+  pre, code {{ background: #EEF1F5 !important; color: #0F1A2B !important; border: 1px solid #9CA3AF; }}
+  pre, table, img, svg, figure {{ break-inside: avoid; }}
+  th {{ background: #EEF1F5 !important; color: #0F1A2B !important; border-bottom: 2px solid #0F1A2B !important; }}
+  td {{ color: #0F1A2B !important; background: #FFFFFF !important; }}
+  button, .no-print {{ display: none !important; }}
+}}
 </style>
 """
 
 
-PALETA_CLARO_TECNICO: dict[str, str] = {
-    "fondo": "#ffffff",
-    "superficie": "#f8fafc",
-    "superficie2": "#f1f5f9",
-    "texto": "#1e293b",
-    "gris": "#64748b",
-    "rojo": "#dc2626",
-    "verde": "#15803d",
-    "azul": "#1d4ed8",
-    "amarillo": "#b45309",
-    "lila": "#7e22ce",
-    "naranja": "#c2410c",
-    "cian": "#0e7490",
-    "rosa": "#be185d",
-}
-
-_CSS_CLARO_TECNICO_INLINE = """
-<style>
-:root, html, body, .light, .dark, .dark-theme {
-  --oc-bg: #ffffff;
-  --oc-surface: #f8fafc;
-  --oc-surface-2: #f1f5f9;
-  --oc-fg: #1e293b;
-  --oc-muted: #64748b;
-  --oc-red: #dc2626;
-  --oc-green: #15803d;
-  --oc-blue: #1d4ed8;
-  --oc-yellow: #b45309;
-  --oc-purple: #7e22ce;
-  --oc-orange: #c2410c;
-  --oc-cyan: #0e7490;
-  --oc-pink: #be185d;
-  --background: #ffffff;
-  --foreground: #1e293b;
-  --card: #f8fafc;
-  --card-foreground: #1e293b;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #1d4ed8;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #e2e8f0;
-  --accent-foreground: #0f172a;
-  --border: #cbd5e1;
-  --input: #cbd5e1;
-  --ring: #1d4ed8;
-}
-html, body, #root, #App, main, .App {
-  background-color: #ffffff !important;
-  color: #1e293b !important;
-}
-[role="menu"], [data-radix-popper-content-wrapper] > div {
-  background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
-marimo-callout-output {
-  display: block;
-  background-color: #f8fafc !important;
-  border-radius: 8px;
-  padding: 0.2rem 0.55rem;
-}
-marimo-callout-output[data-kind*="success"] { background-color: #f0fdf4 !important; }
-marimo-callout-output[data-kind*="warn"] { background-color: #fffbeb !important; }
-marimo-callout-output[data-kind*="info"] { background-color: #eff6ff !important; }
-marimo-callout-output[data-kind*="danger"] { background-color: #fef2f2 !important; }
-.markdown h1, .prose h1 { color: #1d4ed8 !important; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2em; }
-.markdown h2, .prose h2 { color: #0e7490 !important; }
-.markdown h3, .prose h3 { color: #b45309 !important; }
-.markdown strong, .prose strong { color: #0f172a !important; }
-.markdown a, .prose a { color: #1d4ed8 !important; }
-.markdown code, .prose code { background-color: #f1f5f9 !important; color: #c2410c !important; padding: 0.12em 0.35em; border-radius: 4px; }
-.markdown blockquote, .prose blockquote { border-left: 3px solid #7e22ce !important; background-color: #f8fafc !important; color: #334155 !important; padding: 0.5rem 0.9rem; border-radius: 0 6px 6px 0; }
-.markdown table, .prose table { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; }
-.markdown th, .prose th { background-color: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
-.markdown td, .prose td { border: 1px solid #e2e8f0 !important; color: #1e293b !important; }
-.katex, .katex-display { color: #0f172a !important; }
-</style>
-"""
+def selector_tema(mo: Any, tema_por_defecto: str = "oceano_oscuro") -> Any:
+    """Crea el selector superior de la Familia Océano (4 paletas según destino de presentación)."""
+    t_def = normalizar_tema(tema_por_defecto)
+    opciones = {info["etiqueta"]: clave for clave, info in PALETAS_OCEANO.items()}
+    etiqueta_def = PALETAS_OCEANO[t_def]["etiqueta"]
+    return mo.ui.dropdown(options=opciones, value=etiqueta_def, label="Paleta Océano")
 
 
-def selector_tema(mo: Any, oscuro_por_defecto: bool = True) -> Any:
-    """Crea el interruptor superior para alternar entre Modo Oscuro (Océano Oscuro) y Modo Claro."""
-    return mo.ui.switch(value=bool(oscuro_por_defecto), label="Modo Oscuro (Océano Oscuro)")
+def aplicar_tema(
+    mo: Any,
+    tema: str | bool = "oceano_oscuro",
+    plt: Any = None,
+    oscuro: bool | None = None,
+) -> tuple[Any, str, dict[str, Any]]:
+    """Aplica cualquiera de las 4 paletas de la Familia Océano a CSS y Matplotlib.
 
-
-def aplicar_tema(mo: Any, oscuro: bool = True, plt: Any = None) -> tuple[Any, str, dict[str, str]]:
-    """Aplica la paleta elegida (Océano Oscuro o Claro Técnico) a Matplotlib y CSS.
-
-    Devuelve `(css_html, nombre_tema, paleta_dict)` donde `nombre_tema` es
-    `"oceano_oscuro"` o `"claro"`.
+    Devuelve `(css_html, nombre_tema, paleta_dict)`.
     """
-    paleta = PALETA_OCEANO_OSCURO if oscuro else PALETA_CLARO_TECNICO
-    nombre_tema = "oceano_oscuro" if oscuro else "claro"
+    t = normalizar_tema(oscuro if oscuro is not None else tema)
+    p = PALETAS_OCEANO[t]
     if plt is not None:
+        fs_base = 11.5 if p["es_proyector"] else (9.5 if p["es_impresion"] else 10.0)
         plt.rcParams.update(
             {
-                "figure.facecolor": paleta["fondo"],
-                "axes.facecolor": paleta["superficie"],
-                "axes.edgecolor": paleta["gris"],
-                "axes.labelcolor": paleta["texto"],
-                "text.color": paleta["texto"],
-                "xtick.color": paleta["texto"],
-                "ytick.color": paleta["texto"],
-                "grid.color": paleta["gris"],
-                "grid.alpha": 0.35,
-                "legend.facecolor": paleta["superficie2"],
-                "legend.edgecolor": paleta["gris"],
-                "legend.labelcolor": paleta["texto"],
+                "figure.facecolor": p["fondo"],
+                "axes.facecolor": p["fondo"],
+                "axes.edgecolor": p["texto"],
+                "axes.linewidth": 1.1 if p["es_proyector"] else 0.9,
+                "axes.spines.top": False,
+                "axes.spines.right": False,
+                "axes.labelcolor": p["texto"],
+                "text.color": p["texto"],
+                "xtick.color": p["texto"],
+                "ytick.color": p["texto"],
+                "font.size": fs_base,
+                "lines.linewidth": p["grosor_linea"],
+                "lines.markersize": p["tam_marcador"],
+                "grid.color": p["gris"],
+                "grid.alpha": 0.25,
+                "grid.linewidth": 0.7,
+                "legend.facecolor": p["fondo"],
+                "legend.edgecolor": p["borde"],
+                "legend.labelcolor": p["texto"],
             }
         )
-    css_html = mo.Html(_CSS_OCEANO_OSCURO_INLINE if oscuro else _CSS_CLARO_TECNICO_INLINE)
-    return css_html, nombre_tema, paleta
+    return mo.Html(generar_css_tema(t)), t, p
 
 
 def aplicar_tema_oceano_oscuro(mo: Any, plt: Any = None) -> Any:
     """Atajo retrocompatible que aplica directamente el tema Océano Oscuro."""
-    css_html, _, _ = aplicar_tema(mo, oscuro=True, plt=plt)
+    css_html, _, _ = aplicar_tema(mo, tema="oceano_oscuro", plt=plt)
     return css_html
 
 
-def estilo_mermaid_nodo(oscuro: bool = True, tipo: str = "normal") -> str:
-    """Devuelve la cadena CSS `fill:...,stroke:...,color:...` para un nodo Mermaid adaptado al tema."""
-    if oscuro:
-        mapa = {
-            "normal": "fill:#262a32,stroke:#61afef,color:#abb2bf,stroke-width:1.5px",
-            "cian": "fill:#262a32,stroke:#56b6c2,color:#abb2bf,stroke-width:1.5px",
-            "ok": "fill:#26362b,stroke:#98c379,color:#d7dce5,stroke-width:2px",
-            "alerta": "fill:#3a3122,stroke:#e5c07b,color:#d7dce5,stroke-width:2px",
-        }
-    else:
-        mapa = {
-            "normal": "fill:#f8fafc,stroke:#1d4ed8,color:#0f172a,stroke-width:1.5px",
-            "cian": "fill:#f0f9ff,stroke:#0e7490,color:#0f172a,stroke-width:1.5px",
-            "ok": "fill:#dcfce7,stroke:#15803d,color:#0f172a,stroke-width:2px",
-            "alerta": "fill:#fef3c7,stroke:#b45309,color:#0f172a,stroke-width:2px",
-        }
+def estilo_mermaid_nodo(tema: str | bool = "oceano_oscuro", tipo: str = "normal") -> str:
+    """Devuelve `fill:...,stroke:...,color:...` para un nodo Mermaid adaptado a las 4 paletas."""
+    t = normalizar_tema(tema)
+    p = PALETAS_OCEANO[t]
+    fg = p["texto_fuerte"]
+    sw = "2px" if p["es_proyector"] else "1.5px"
+    mapa = {
+        "normal": f"fill:{p['superficie']},stroke:{p['azul']},color:{fg},stroke-width:{sw}",
+        "cian": f"fill:{p['superficie']},stroke:{p['cian']},color:{fg},stroke-width:{sw}",
+        "ok": f"fill:{p['callout_ok']},stroke:{p['verde']},color:{fg},stroke-width:2px",
+        "alerta": f"fill:{p['callout_warn']},stroke:{p['amarillo']},color:{fg},stroke-width:2px",
+    }
     return mapa.get(tipo, mapa["normal"])
 
 
@@ -548,29 +657,24 @@ def tarjeta_adopcion_comercial(mo: Any, titulo: str, resultado_adop: dict[str, A
 # 4. MÓDULO 4: CROQUIS TÉCNICOS SVG PARAMÉTRICOS EN VIVO (ESTILO PLANO IRAM)
 # ==============================================================================
 class LienzoSVG:
-    """Generador ligero de croquis técnicos paramétricos en SVG sin dependencias externas."""
+    """Generador ligero de croquis técnicos paramétricos en SVG adaptado a las 4 paletas Océano."""
 
     def __init__(self, ancho: int = 560, alto: int = 500, fondo: str | None = None, tema: str = "oceano_oscuro"):
         self.ancho = ancho
         self.alto = alto
-        self.tema = tema
-        self.oscuro = tema == "oceano_oscuro"
-        self.fondo = fondo or (PALETA_OCEANO_OSCURO["fondo"] if self.oscuro else "#ffffff")
+        self.tema = normalizar_tema(tema)
+        self.paleta = PALETAS_OCEANO[self.tema]
+        self.oscuro = bool(self.paleta["es_oscuro"])
+        self.fondo = fondo or self.paleta["fondo"]
         self.elementos: list[str] = []
 
     def _defs(self) -> str:
-        if self.oscuro:
-            c_acero = "#9da5b4"
-            c_refr_bg = "#2d2820"
-            c_refr_ln = "#d19a66"
-            c_refr_dot = "#e5c07b"
-            c_flecha = "#61afef"
-        else:
-            c_acero = "#374151"
-            c_refr_bg = "#fef3c7"
-            c_refr_ln = "#d97706"
-            c_refr_dot = "#b45309"
-            c_flecha = "#1d4ed8"
+        p = self.paleta
+        c_acero = p["texto"] if self.oscuro else p["gris"]
+        c_refr_bg = p["callout_warn"] if not p["es_impresion"] else "#F8FAFC"
+        c_refr_ln = p["naranja"]
+        c_refr_dot = p["amarillo"]
+        c_flecha = p["azul"]
         return f"""
         <defs>
           <pattern id="rayado_acero" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
@@ -603,7 +707,7 @@ class LienzoSVG:
         tooltip: str = "",
         opacidad: float = 1.0,
     ) -> None:
-        borde_c = borde if borde is not None else ("#abb2bf" if self.oscuro else "#111827")
+        borde_c = borde if borde is not None else self.paleta["texto"]
         title = f"<title>{_html.escape(tooltip)}</title>" if tooltip else ""
         self.elementos.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
@@ -611,39 +715,36 @@ class LienzoSVG:
         )
 
     def linea_eje(self, x1: float, y1: float, x2: float, y2: float) -> None:
-        c_eje = "#e06c75" if self.oscuro else "#dc2626"
         self.elementos.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{c_eje}" stroke-width="1.15" stroke-dasharray="14,4,3,4" />'
+            f'stroke="{self.paleta["rojo"]}" stroke-width="1.2" stroke-dasharray="14,4,3,4" />'
         )
 
     def cota_horizontal(self, x1: float, x2: float, y_obj: float, y_cota: float, texto: str) -> None:
-        c_aux = "#5c6370" if self.oscuro else "#60a5fa"
-        c_ln = "#61afef" if self.oscuro else "#1d4ed8"
-        c_txt = "#61afef" if self.oscuro else "#1e3a8a"
+        c_aux = self.paleta["gris"]
+        c_ln = self.paleta["azul"]
         self.elementos.append(
             f'<line x1="{x1:.1f}" y1="{y_obj:.1f}" x2="{x1:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x2:.1f}" y1="{y_obj:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x1:.1f}" y1="{y_cota:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" '
-            f'stroke="{c_ln}" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
+            f'stroke="{c_ln}" stroke-width="1.3" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
             f'<text x="{(x1 + x2) / 2:.1f}" y="{y_cota - 5:.1f}" text-anchor="middle" '
-            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_txt}">{_html.escape(texto)}</text>'
+            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_ln}">{_html.escape(texto)}</text>'
         )
 
     def cota_vertical(self, x_obj: float, x_cota: float, y1: float, y2: float, texto: str) -> None:
         ym = (y1 + y2) / 2
         offset_txt = 14 if x_cota >= x_obj else -14
-        c_aux = "#5c6370" if self.oscuro else "#60a5fa"
-        c_ln = "#61afef" if self.oscuro else "#1d4ed8"
-        c_txt = "#61afef" if self.oscuro else "#1e3a8a"
+        c_aux = self.paleta["gris"]
+        c_ln = self.paleta["azul"]
         self.elementos.append(
             f'<line x1="{x_obj:.1f}" y1="{y1:.1f}" x2="{x_cota:.1f}" y2="{y1:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x_obj:.1f}" y1="{y2:.1f}" x2="{x_cota:.1f}" y2="{y2:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x_cota:.1f}" y1="{y1:.1f}" x2="{x_cota:.1f}" y2="{y2:.1f}" '
-            f'stroke="{c_ln}" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
+            f'stroke="{c_ln}" stroke-width="1.3" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
             f'<text x="{x_cota + offset_txt:.1f}" y="{ym:.1f}" text-anchor="middle" '
             f'transform="rotate(-90 {x_cota + offset_txt:.1f} {ym:.1f})" '
-            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_txt}">{_html.escape(texto)}</text>'
+            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_ln}">{_html.escape(texto)}</text>'
         )
 
     def texto(
@@ -657,7 +758,7 @@ class LienzoSVG:
         bold: bool = False,
     ) -> None:
         fw = "bold" if bold else "normal"
-        c_txt = color if color is not None else ("#abb2bf" if self.oscuro else "#111827")
+        c_txt = color if color is not None else self.paleta["texto"]
         self.elementos.append(
             f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" '
             f'font-family="sans-serif" font-size="{size}" font-weight="{fw}" fill="{c_txt}">{_html.escape(txt)}</text>'
@@ -665,7 +766,7 @@ class LienzoSVG:
 
     def to_svg(self) -> str:
         cuerpo = "\n  ".join(self.elementos)
-        borde_svg = "#3b4252" if self.oscuro else "#e5e7eb"
+        borde_svg = self.paleta["borde"]
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.ancho} {self.alto}" '
             f'width="100%" style="max-width:{self.ancho}px; border:1px solid {borde_svg}; border-radius:8px; background:{self.fondo};">\n'
@@ -686,9 +787,9 @@ def croquis_corte_cubilote_svg(
     n_toberas: int,
     tema: str = "oceano_oscuro",
 ) -> LienzoSVG:
-    """Dibuja un corte longitudinal paramétrico acotado del cubilote en tiempo real."""
+    """Dibuja un corte longitudinal paramétrico acotado del cubilote adaptado a la paleta activa."""
     svg = LienzoSVG(ancho=540, alto=490, tema=tema)
-    osc = svg.oscuro
+    p = svg.paleta
     d_ext_mm = d_int_mm + 2.0 * (esp_refr_mm + esp_chapa_mm)
     h_total_mm = h_crisol_mm + h_util_mm
 
@@ -707,13 +808,16 @@ def croquis_corte_cubilote_svg(
     x_chapa_izq = x_refr_izq - w_chapa
     x_chapa_der = x_int_der + w_refr + w_chapa
 
-    svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, color=("#56b6c2" if osc else "#111827"), bold=True)
+    svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, color=p["titulo"], bold=True)
 
     y_toberas = y_base - h_crisol_mm * escala
     h_comb = min(0.28 * h_util_mm * escala, y_toberas - y_tope)
-    svg.rect(x_int_izq, y_toberas, w_int, h_crisol_mm * escala, relleno=("#3c2429" if osc else "#fee2e2"), borde="none", tooltip="Crisol (metal líquido + escoria)")
-    svg.rect(x_int_izq, y_toberas - h_comb, w_int, h_comb, relleno=("#3a2e22" if osc else "#ffedd5"), borde="none", tooltip="Zona de combustión / fusión")
-    svg.rect(x_int_izq, y_tope, w_int, (y_toberas - h_comb) - y_tope, relleno=("#262a32" if osc else "#f3f4f6"), borde="none", tooltip="Zona de precalentamiento y carga")
+    c_crisol = "#FFFFFF" if p["es_impresion"] else p["callout_danger"]
+    c_fusion = "#FFFFFF" if p["es_impresion"] else p["callout_warn"]
+    c_carga = "#FFFFFF" if p["es_impresion"] else p["superficie"]
+    svg.rect(x_int_izq, y_toberas, w_int, h_crisol_mm * escala, relleno=c_crisol, borde="none", tooltip="Crisol (metal líquido + escoria)")
+    svg.rect(x_int_izq, y_toberas - h_comb, w_int, h_comb, relleno=c_fusion, borde="none", tooltip="Zona de combustión / fusión")
+    svg.rect(x_int_izq, y_tope, w_int, (y_toberas - h_comb) - y_tope, relleno=c_carga, borde="none", tooltip="Zona de precalentamiento y carga")
 
     svg.rect(x_refr_izq, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
     svg.rect(x_int_der, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
@@ -724,14 +828,14 @@ def croquis_corte_cubilote_svg(
 
     h_tob_px = max(d_tobera_mm * escala, 6.0)
     y_tob_sup = y_toberas - h_tob_px / 2
-    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_refr + 14, h_tob_px, relleno=("#213845" if osc else "#dbeafe"), borde=("#56b6c2" if osc else "#1d4ed8"), grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
-    svg.rect(x_int_der, y_tob_sup, w_refr + w_chapa + 14, h_tob_px, relleno=("#213845" if osc else "#dbeafe"), borde=("#56b6c2" if osc else "#1d4ed8"), grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_refr + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_int_der, y_tob_sup, w_refr + w_chapa + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
 
     svg.linea_eje(cx, y_tope - 18, cx, y_base + 28)
 
-    svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color=("#abb2bf" if osc else "#4b5563"))
-    svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color=("#e5c07b" if osc else "#9a3412"), bold=True)
-    svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color=("#e06c75" if osc else "#991b1b"), bold=True)
+    svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color=p["texto"])
+    svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color=p["amarillo"], bold=True)
+    svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color=p["rojo"], bold=True)
 
     svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 18, f"Ø int = {d_int_mm:.0f} mm")
     svg.cota_horizontal(x_chapa_izq, x_chapa_der, y_base + 16, y_base + 48, f"Ø ext = {d_ext_mm:.1f} mm")
@@ -743,7 +847,7 @@ def croquis_corte_cubilote_svg(
         482,
         f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm | Refractario: {esp_refr_mm:.0f} mm | Chapa: {esp_chapa_mm:.2f} mm",
         size=10.5,
-        color=("#abb2bf" if osc else "#374151"),
+        color=p["texto"],
     )
     return svg
 
@@ -1244,7 +1348,8 @@ def exportar_html_compartible(
     interactivo_wasm: bool = False,
     valores_vivos: dict[str, Any] | None = None,
     formato_vertical_movil: bool = True,
-    oscuro: bool = True,
+    tema: str = "oceano_oscuro",
+    oscuro: bool | None = None,
 ) -> Path:
     """Exporta la memoria Marimo a .html inyectando los parámetros ajustados en vivo.
 
@@ -1327,10 +1432,11 @@ def exportar_html_compartible(
                 "-f",
             ]
         subprocess.run(cmd, check=True, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL)
-        # Inyectar CSS del tema activo en <head> para evitar destello al cargar
+        # Inyectar CSS del tema activo de la Familia Océano en <head> para evitar destello al cargar
         if salida.exists():
             html_out = salida.read_text(encoding="utf-8")
-            css_head = _CSS_OCEANO_OSCURO_INLINE if oscuro else _CSS_CLARO_TECNICO_INLINE
+            tema_eff = normalizar_tema(oscuro if oscuro is not None else tema)
+            css_head = generar_css_tema(tema_eff)
             if "</head>" in html_out and "--oc-bg:" not in html_out:
                 html_out = html_out.replace("</head>", f"{css_head}\n</head>", 1)
                 salida.write_text(html_out, encoding="utf-8")
@@ -1349,19 +1455,20 @@ def tarjeta_qr_y_enlaces(
     tema: str = "oceano_oscuro",
 ) -> Any:
     """Renderiza dos paneles simétricos (izquierda: App HTML | derecha: Proyecto GitHub)
-    adaptados al tema activo (`oceano_oscuro` o `claro`), cada uno con QR, título, leyenda y botón copiar."""
-    osc = tema == "oceano_oscuro"
-    c_card = "#262a32" if osc else "#f8fafc"
-    c_txt = "#abb2bf" if osc else "#334155"
-    c_cian = "#56b6c2" if osc else "#0e7490"
-    c_verde = "#98c379" if osc else "#15803d"
-    c_azul = "#61afef" if osc else "#1d4ed8"
-    c_btn_fg = "#1e2127" if osc else "#ffffff"
-    c_code_bg = "#2c313c" if osc else "#e2e8f0"
-    c_code_fg = "#d19a66" if osc else "#c2410c"
-    c_sombra = "rgba(0,0,0,0.28)" if osc else "rgba(15,23,42,0.08)"
-    c_dl_bg = "#2c313c" if osc else "#ffffff"
-    c_dl_fg = "#e5c07b" if osc else "#b45309"
+    adaptados a cualquiera de las 4 paletas Océano, con botones marcados `no-print`."""
+    t = normalizar_tema(tema)
+    p = PALETAS_OCEANO[t]
+    c_card = p["fondo"] if p["es_impresion"] else p["superficie"]
+    c_txt = p["texto"]
+    c_cian = p["cian"]
+    c_verde = p["verde"]
+    c_azul = p["azul"]
+    c_btn_fg = p["fondo"] if p["es_oscuro"] else "#FFFFFF"
+    c_code_bg = p["superficie"]
+    c_code_fg = p["texto"] if p["es_impresion"] else p["naranja"]
+    c_sombra = "none" if p["es_impresion"] else ("0 4px 14px rgba(0,0,0,0.28)" if p["es_oscuro"] else "0 2px 10px rgba(15,26,43,0.08)")
+    c_dl_bg = p["superficie2"] if p["es_oscuro"] else "#FFFFFF"
+    c_dl_fg = p["amarillo"]
 
     ruta_p = Path(ruta_archivo)
     info = detectar_enlaces_github(ruta_p)
@@ -1376,18 +1483,15 @@ def tarjeta_qr_y_enlaces(
 
     est = info.get("estado_remoto", "desconocido")
     if est == "actualizado":
-        b_bg = "#26362b" if osc else "#dcfce7"
         badge_sync = (
-            f'<span style="background:{b_bg}; color:{c_verde}; border:1px solid {c_verde}; '
+            f'<span style="background:{p["callout_ok"]}; color:{c_verde}; border:1px solid {c_verde}; '
             'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">'
             '✓ Sincronizado en GitHub Pages</span>'
         )
     elif est in ("no_subido", "desactualizado"):
         txt_b = "⚠ Pendiente de subir a GitHub" if est == "no_subido" else "⚠ Cambios locales sin subir"
-        w_bg = "#3a3122" if osc else "#fef3c7"
-        w_fg = "#e5c07b" if osc else "#b45309"
         badge_sync = (
-            f'<span style="background:{w_bg}; color:{w_fg}; border:1px solid {w_fg}; '
+            f'<span style="background:{p["callout_warn"]}; color:{p["amarillo"]}; border:1px solid {p["amarillo"]}; '
             f'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">{txt_b}</span>'
         )
     else:
@@ -1399,7 +1503,7 @@ def tarjeta_qr_y_enlaces(
         nombre_dl = _html.escape(ruta_p.name, quote=True)
         tam_kb = ruta_p.stat().st_size / 1024.0
         boton_descarga_html = (
-            f'<a download="{nombre_dl}" href="data:text/html;base64,{b64_html}" '
+            f'<a class="no-print" download="{nombre_dl}" href="data:text/html;base64,{b64_html}" '
             f'style="display:inline-block; padding:8px 13px; background:{c_dl_bg}; color:{c_dl_fg}; '
             f'border:1px solid {c_dl_fg}; text-decoration:none; border-radius:7px; font-size:12px; font-weight:600;">'
             f'⬇ Descargar .html ({tam_kb:.0f} KB)</a>'
@@ -1433,21 +1537,21 @@ def tarjeta_qr_y_enlaces(
         <!-- PANEL IZQUIERDO: HTML EN GITHUB PAGES -->
         <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
                     padding:20px 18px; border-radius:12px; background:{c_card}; border:1.5px solid {c_verde};
-                    box-shadow:0 4px 14px {c_sombra};">
+                    box-shadow:{c_sombra};">
           <div style="font-size:15px; font-weight:700; color:{c_verde}; margin-bottom:12px;">
             Abrir Memoria HTML (GitHub Pages)
           </div>
-          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px; display:inline-block;">
+          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid {p['borde']}; margin-bottom:12px; display:inline-block;">
             {qr_vivo_svg}
           </div>
           <p style="font-size:12.5px; color:{c_txt}; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
             {leyenda_izq}
           </p>
           <a href="{url_vivo_esc}" target="_blank" rel="noopener"
-             style="font-size:11.5px; color:{c_cian}; word-break:break-all; margin-bottom:14px;">
+             style="font-size:11.5px; color:{c_azul}; word-break:break-all; margin-bottom:14px;">
             {url_vivo_esc}
           </a>
-          <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+          <div class="no-print" style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
             <button onclick="{js_copy_vivo}"
                     style="cursor:pointer; padding:8px 14px; background:{c_verde}; color:{c_btn_fg}; border:none;
                            border-radius:7px; font-size:12.5px; font-weight:700;">
@@ -1460,11 +1564,11 @@ def tarjeta_qr_y_enlaces(
         <!-- PANEL DERECHO: REPOSITORIO PRINCIPAL DEL PROYECTO EN GITHUB -->
         <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
                     padding:20px 18px; border-radius:12px; background:{c_card}; border:1.5px solid {c_azul};
-                    box-shadow:0 4px 14px {c_sombra};">
+                    box-shadow:{c_sombra};">
           <div style="font-size:15px; font-weight:700; color:{c_azul}; margin-bottom:12px;">
             Repositorio del Proyecto ({_html.escape(info.get("proyecto", "proyecto"))})
           </div>
-          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px; display:inline-block;">
+          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid {p['borde']}; margin-bottom:12px; display:inline-block;">
             {qr_gh_svg}
           </div>
           <p style="font-size:12.5px; color:{c_txt}; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
@@ -1474,7 +1578,7 @@ def tarjeta_qr_y_enlaces(
              style="font-size:11.5px; color:{c_azul}; word-break:break-all; margin-bottom:14px;">
             {url_gh_esc}
           </a>
-          <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+          <div class="no-print" style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
             <button onclick="{js_copy_gh}"
                     style="cursor:pointer; padding:8px 14px; background:{c_azul}; color:{c_btn_fg}; border:none;
                            border-radius:7px; font-size:12.5px; font-weight:700;">
