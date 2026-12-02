@@ -1,0 +1,769 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "marimo>=0.13.0",
+#     "pint>=0.23",
+#     "matplotlib>=3.8",
+#     "numpy>=1.26",
+#     "sympy>=1.12",
+#     "segno>=1.6",
+# ]
+# ///
+
+import marimo
+
+__generated_with = "0.26.0"
+app = marimo.App(
+    width="medium",
+    app_title="Demo Integral Cubilote — Marimo + Obsidian + FreeCAD",
+    layout_file="layouts/01_demo_integral_cubilote.slides.json",
+)
+
+
+@app.cell
+def _():
+    import sys
+    from pathlib import Path
+
+    import marimo as mo
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import pint
+
+    # Resolución híbrida: usa _herramientas local del proyecto si existe, o la raíz del repositorio
+    _dir_proy = Path(__file__).resolve().parent.parent
+    _dir_herr = _dir_proy / "_herramientas"
+    if not _dir_herr.is_dir():
+        _dir_herr = _dir_proy.parent.parent / "_herramientas"
+    if str(_dir_herr) not in sys.path:
+        sys.path.insert(0, str(_dir_herr))
+
+    import mc_helpers as mch
+
+    ureg = pint.UnitRegistry()
+    Q_ = ureg.Quantity
+    return Path, Q_, mch, mo, np, plt, sys
+
+
+@app.cell
+def _(mch, mo):
+    # INICIO_VALORES_VIVOS
+    VALORES_INICIALES = {
+        "d_int": 260.0,
+        "r_tob": 0.20,
+        "q_esp": 95.0,
+        "esbeltez": 4.2,
+        "n_toberas": 4,
+        "h_crisol": 280,
+        "refractario": "Ladrillo refractario de canto / 1/4 (64 mm)",
+        "chapa": 'Chapa LAC 1/8" (3.20 mm)',
+        "modo_cano": "Automático (caño Sch 40 más cercano)",
+    }
+    # FIN_VALORES_VIVOS
+
+    # Estados reactivos compartidos (permiten tener sliders gruesos y finos sincronizados en varias slides)
+    get_d_int, set_d_int = mch.crear_estado_param(mo, VALORES_INICIALES["d_int"])
+    get_r_tob, set_r_tob = mch.crear_estado_param(mo, VALORES_INICIALES["r_tob"])
+    get_q_esp, set_q_esp = mch.crear_estado_param(mo, VALORES_INICIALES["q_esp"])
+    get_esbeltez, set_esbeltez = mch.crear_estado_param(mo, VALORES_INICIALES["esbeltez"])
+    return (
+        VALORES_INICIALES,
+        get_d_int,
+        get_esbeltez,
+        get_q_esp,
+        get_r_tob,
+        set_d_int,
+        set_esbeltez,
+        set_q_esp,
+        set_r_tob,
+    )
+
+
+@app.cell
+def _(
+    VALORES_INICIALES,
+    get_d_int,
+    get_esbeltez,
+    get_q_esp,
+    get_r_tob,
+    mch,
+    mo,
+    set_d_int,
+    set_esbeltez,
+    set_q_esp,
+    set_r_tob,
+):
+    # Slide 1: Portada y Controles Maestros (ajuste grueso)
+    ctrl_d_s1 = mch.controles_sincronizados(
+        mo, get_d_int, set_d_int, "Diámetro interno crisol D_int", 160, 450, paso_grueso=10, paso_fino=1, unidad="mm"
+    )
+    ctrl_r_s1 = mch.controles_sincronizados(
+        mo, get_r_tob, set_r_tob, "Relación área toberas (A_tob / A_horno)", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
+    )
+    ctrl_q_s1 = mch.controles_sincronizados(
+        mo, get_q_esp, set_q_esp, "Caudal específico aire q_esp", 50, 150, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+    )
+    ctrl_esb_s1 = mch.controles_sincronizados(
+        mo, get_esbeltez, set_esbeltez, "Esbeltez altura útil (H_util / D_int)", 3.0, 6.5, paso_grueso=0.2, paso_fino=0.05
+    )
+
+    sl_n_toberas = mo.ui.slider(
+        start=2, stop=8, step=1, value=int(VALORES_INICIALES["n_toberas"]), label="Cantidad de toberas n"
+    )
+    sl_h_crisol = mo.ui.slider(
+        start=180,
+        stop=450,
+        step=10,
+        value=int(VALORES_INICIALES["h_crisol"]),
+        label="Altura de crisol bajo toberas h_crisol [mm]",
+    )
+    dd_refractario = mo.ui.dropdown(
+        options={it["designacion"]: it["esp_mm"] for it in mch.CATALOGOS_COMERCIALES_AR["refractario_espesores"]},
+        value=str(VALORES_INICIALES["refractario"]),
+        label="Revestimiento refractario",
+    )
+    dd_chapa = mo.ui.dropdown(
+        options={it["designacion"]: it["esp_mm"] for it in mch.CATALOGOS_COMERCIALES_AR["chapas_lac_f24"]},
+        value=str(VALORES_INICIALES["chapa"]),
+        label="Chapa virola exterior (mercado AR)",
+    )
+    dd_modo_cano = mo.ui.dropdown(
+        options={"Automático (caño Sch 40 más cercano)": -1}
+        | {it["designacion"]: idx for idx, it in enumerate(mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"])},
+        value=str(VALORES_INICIALES["modo_cano"]),
+        label="Criterio caño comercial para toberas",
+    )
+
+    mo.vstack(
+        [
+            mo.md(
+                """
+                # Demo Integral: Horno de Cubilote Didáctico
+                **Ecosistema Marimo + Obsidian (Zettelkasten) + FreeCAD**
+
+                > **Tip de presentación:** presioná `Ctrl + .` para ver como aplicación limpia y probá cambiar el diseño arriba a la derecha a **Slides**. Los controles de ajuste fino en las diapositivas de gráficos están **sincronizados bidireccionalmente** con estos controles maestros.
+                """
+            ),
+            mo.hstack(
+                [
+                    mo.vstack([mo.md("### Parámetros térmicos / geométricos"), ctrl_d_s1.grueso, ctrl_esb_s1.grueso, ctrl_r_s1.grueso, ctrl_q_s1.grueso]),
+                    mo.vstack([mo.md("### Configuración constructiva y comercial"), sl_n_toberas, sl_h_crisol, dd_refractario, dd_chapa, dd_modo_cano]),
+                ],
+                gap=2,
+            ),
+        ]
+    )
+    return dd_chapa, dd_modo_cano, dd_refractario, sl_h_crisol, sl_n_toberas
+
+
+@app.cell
+def _(
+    Q_,
+    dd_chapa,
+    dd_modo_cano,
+    dd_refractario,
+    get_d_int,
+    get_esbeltez,
+    get_q_esp,
+    get_r_tob,
+    mch,
+    np,
+    sl_h_crisol,
+    sl_n_toberas,
+):
+    # Núcleo de cálculo con unidades físicas verificadas (pint) + adopción comercial
+    D_int = Q_(get_d_int(), "mm")
+    r_tob = float(get_r_tob())
+    q_esp = Q_(get_q_esp(), "m**3 / (min * m**2)")
+    esbeltez = float(get_esbeltez())
+    n_tob = int(sl_n_toberas.value)
+    h_crisol = Q_(sl_h_crisol.value, "mm")
+    esp_refr = Q_(dd_refractario.value, "mm")
+    esp_chapa = Q_(dd_chapa.value, "mm")
+
+    # 1. Sección del horno y altura útil
+    A_horno = (np.pi * (D_int / 2) ** 2).to("cm**2")
+    H_util = (esbeltez * D_int).to("mm")
+    D_ext_virola = (D_int + 2 * (esp_refr + esp_chapa)).to("mm")
+
+    # 2. Dimensionamiento teórico de toberas
+    A_tob_teo = (r_tob * A_horno).to("cm**2")
+    d_tob_teo = (2 * np.sqrt((A_tob_teo / n_tob) / np.pi)).to("mm")
+
+    # 3. Adopción comercial argentina (Caño IRAM 2502 / ASTM A53 Sch 40)
+    idx_manual = None if dd_modo_cano.value == -1 else int(dd_modo_cano.value)
+    adop_cano = mch.adoptar_comercial(
+        d_tob_teo,
+        catalogo="canos_acero_sch40",
+        clave="d_int_mm",
+        criterio="cercano",
+        indice_manual=idx_manual,
+    )
+    d_tob_adop = Q_(adop_cano["valor_adoptado_mm"], "mm")
+    d_tob_ext_adop = Q_(adop_cano["item"]["d_ext_mm"], "mm")
+
+    # 4. Verificación aerodinámica con el caño comercial realmente adoptado
+    A_tob_real = (n_tob * np.pi * (d_tob_adop / 2) ** 2).to("cm**2")
+    r_tob_real = float((A_tob_real / A_horno).to("dimensionless").magnitude)
+    Q_aire = (q_esp * A_horno.to("m**2")).to("m**3 / min")
+    v_tob_real = (Q_aire / A_tob_real.to("m**2")).to("m / s")
+    return (
+        A_horno,
+        A_tob_real,
+        A_tob_teo,
+        D_ext_virola,
+        D_int,
+        H_util,
+        Q_aire,
+        adop_cano,
+        d_tob_adop,
+        d_tob_ext_adop,
+        d_tob_teo,
+        esbeltez,
+        esp_chapa,
+        esp_refr,
+        h_crisol,
+        n_tob,
+        q_esp,
+        r_tob,
+        r_tob_real,
+        v_tob_real,
+    )
+
+
+@app.cell
+def _(
+    A_horno,
+    A_tob_real,
+    A_tob_teo,
+    D_int,
+    H_util,
+    Q_aire,
+    d_tob_teo,
+    esbeltez,
+    mch,
+    mo,
+    n_tob,
+    q_esp,
+    r_tob,
+    r_tob_real,
+    v_tob_real,
+):
+    # Slide 2 — Módulo 1: Ecuaciones estilo Mathcad + Semáforos con citas a Obsidian
+    eq1 = mch.ecuacion_mathcad(
+        mo,
+        titulo="1. Área transversal interna del crisol",
+        simbolo_lhs="A_{horno}",
+        expr_simbolica=r"\frac{\pi \cdot D_{int}^2}{4}",
+        expr_sustitucion=rf"\frac{{\pi \cdot ({D_int.magnitude:.0f}\text{{ mm}})^2}}{{4}}",
+        resultado=A_horno,
+        unidad_salida="cm**2",
+        decimales=1,
+    )
+    eq2 = mch.ecuacion_mathcad(
+        mo,
+        titulo="2. Diámetro interno teórico de cada tobera",
+        simbolo_lhs="d_{tob,teo}",
+        expr_simbolica=r"\sqrt{\frac{4 \cdot r_{tob} \cdot A_{horno}}{\pi \cdot n}}",
+        expr_sustitucion=rf"\sqrt{{\frac{{4 \cdot {r_tob:.3f} \cdot {A_horno.magnitude:.1f}\text{{ cm}}^2}}{{\pi \cdot {n_tob}}}}}",
+        resultado=d_tob_teo,
+        unidad_salida="mm",
+        decimales=2,
+        ref_wiki="relacion-area-toberas",
+        nota=f"Área teórica total de toberas: {A_tob_teo.magnitude:.1f} cm².",
+    )
+    eq3 = mch.ecuacion_mathcad(
+        mo,
+        titulo="3. Velocidad real en boca de toberas (con caño comercial adoptado)",
+        simbolo_lhs="v_{tob,real}",
+        expr_simbolica=r"\frac{q_{esp} \cdot A_{horno}}{A_{tob,real}}",
+        expr_sustitucion=rf"\frac{{{q_esp.magnitude:.0f} \cdot {A_horno.to('m**2').magnitude:.4f}\text{{ m}}^2}}{{{A_tob_real.to('m**2').magnitude:.5f}\text{{ m}}^2}}",
+        resultado=v_tob_real,
+        unidad_salida="m/s",
+        decimales=1,
+        ref_wiki="velocidad-aire-toberas",
+        nota=f"Caudal requerido del soplador: Q_aire = {Q_aire.magnitude:.2f} m³/min.",
+    )
+    eq4 = mch.ecuacion_mathcad(
+        mo,
+        titulo="4. Altura útil de precalentamiento (eje toberas a puerta de carga)",
+        simbolo_lhs="H_{util}",
+        expr_simbolica=r"\lambda_{util} \cdot D_{int}",
+        expr_sustitucion=rf"{esbeltez:.2f} \cdot {D_int.magnitude:.0f}\text{{ mm}}",
+        resultado=H_util,
+        unidad_salida="mm",
+        decimales=0,
+        ref_wiki="esbeltez-altura-util-cubilote",
+    )
+
+    sem_vel = mch.semaforo_verificacion(
+        mo,
+        parametro="Velocidad real de aire en toberas",
+        valor=v_tob_real,
+        minimo=12.0,
+        maximo=25.0,
+        unidad="m/s",
+        decimales=1,
+        ref_wiki="velocidad-aire-toberas",
+        criterio_ok="Buena penetración de aire comburente sin riesgo excesivo de puenteo frío.",
+        criterio_alerta="Velocidad fuera del rango ideal (12–25 m/s): ajustá cantidad de toberas, caño comercial o caudal.",
+    )
+    sem_rel = mch.semaforo_verificacion(
+        mo,
+        parametro="Relación efectiva de áreas (A_tob,real / A_horno)",
+        valor=r_tob_real,
+        minimo=0.15,
+        maximo=0.25,
+        decimales=3,
+        ref_wiki="relacion-area-toberas",
+        criterio_ok="Relación efectiva con el caño comercial dentro del rango clásico (0.15–0.25).",
+        criterio_alerta="Al redondear al caño comercial, la relación efectiva salió del rango 0.15–0.25.",
+    )
+    sem_esb = mch.semaforo_verificacion(
+        mo,
+        parametro="Esbeltez útil H_util / D_int",
+        valor=esbeltez,
+        minimo=3.5,
+        maximo=6.0,
+        decimales=2,
+        ref_wiki="esbeltez-altura-util-cubilote",
+        criterio_ok="Proporción adecuada para precalentamiento y operación segura en laboratorio.",
+        criterio_alerta="Esbeltez atípica: menor a 3.5 pierde eficiencia térmica; mayor a 6.0 dificulta carga didáctica.",
+    )
+
+    mo.vstack(
+        [
+            mo.md("## Módulo 1: Memoria estilo Mathcad + Verificación con Fundamentos Atómicos"),
+            eq1,
+            eq2,
+            eq3,
+            eq4,
+            mo.md("### Semáforos de verificación automática"),
+            sem_vel,
+            sem_rel,
+            sem_esb,
+        ]
+    )
+
+
+@app.cell
+def _(
+    D_ext_virola,
+    adop_cano,
+    d_tob_ext_adop,
+    dd_chapa,
+    dd_refractario,
+    esp_chapa,
+    esp_refr,
+    mch,
+    mo,
+):
+    # Slide 3 — Módulo 3: Adopción Comercial Trazable (Teórico -> Comercial Argentino)
+    tarj_cano = mch.tarjeta_adopcion_comercial(
+        mo,
+        titulo="Toberas de inyección de aire (IRAM 2502 / Sch 40)",
+        resultado_adop=adop_cano,
+        ref_wiki="relacion-area-toberas",
+    )
+
+    resumen_virola = mo.callout(
+        mo.md(
+            f"** Materiales constructivos adoptados para el CAD:**  \n"
+            f"- **Agujero de alojamiento de tobera en virola (`d_ext_tobera`):** `{d_tob_ext_adop.magnitude:.1f} mm` *(Ø exterior real del {adop_cano['designacion']})*  \n"
+            f"- **Pared refractaria (`esp_refractario`):** `{esp_refr.magnitude:.0f} mm` — *{dd_refractario.selected_key}*  \n"
+            f"- **Chapa virola (`esp_chapa_virola`):** `{esp_chapa.magnitude:.2f} mm` — *{dd_chapa.selected_key}*  \n"
+            f"- **Diámetro exterior resultante de carcasa (`d_ext_virola`):** **`{D_ext_virola.magnitude:.1f} mm`**"
+        ),
+        kind="neutral",
+    )
+
+    mo.vstack(
+        [
+            mo.md("## Módulo 3: Puente Cálculo Teórico → Estándar Comercial Argentino"),
+            tarj_cano,
+            resumen_virola,
+        ]
+    )
+
+
+@app.cell
+def _(
+    D_int,
+    H_util,
+    d_tob_adop,
+    esp_chapa,
+    esp_refr,
+    get_d_int,
+    get_esbeltez,
+    h_crisol,
+    mch,
+    mo,
+    n_tob,
+    set_d_int,
+    set_esbeltez,
+):
+    # Slide 4 — Módulo 2 + Módulo 4: Croquis Técnico SVG en vivo + Ajuste fino sincronizado al costado
+    ctrl_d_fino = mch.controles_sincronizados(
+        mo, get_d_int, set_d_int, "D_int", 160, 450, paso_grueso=10, paso_fino=1, unidad="mm"
+    )
+    ctrl_esb_fino = mch.controles_sincronizados(
+        mo, get_esbeltez, set_esbeltez, "Esbeltez H_util/D_int", 3.0, 6.5, paso_grueso=0.2, paso_fino=0.05
+    )
+
+    croquis_svg = mch.croquis_corte_cubilote_svg(
+        d_int_mm=D_int.magnitude,
+        esp_refr_mm=esp_refr.magnitude,
+        esp_chapa_mm=esp_chapa.magnitude,
+        h_crisol_mm=h_crisol.magnitude,
+        h_util_mm=H_util.magnitude,
+        d_tobera_mm=d_tob_adop.magnitude,
+        n_toberas=n_tob,
+    )
+
+    panel_derecho_svg = mo.vstack(
+        [
+            mo.md("### Ajuste fino geométrico\n*(Sincronizado con toda la memoria)*"),
+            ctrl_d_fino.panel_lateral,
+            mo.md("---"),
+            ctrl_esb_fino.panel_lateral,
+            mo.md(
+                "*Pasá el mouse sobre las zonas del corte técnico (virola, refractario, crisol, toberas) para inspeccionar cada elemento.*"
+            ),
+        ],
+        gap=0.8,
+    )
+
+    mo.vstack(
+        [
+            mo.md("## Módulo 2 + 4: Croquis Técnico SVG Paramétrico en Vivo + Controles Sincronizados"),
+            mo.hstack([croquis_svg.to_html(mo), panel_derecho_svg], align="center", widths=[0.62, 0.38], gap=2),
+        ]
+    )
+    return (croquis_svg,)
+
+
+@app.cell
+def _(
+    D_int,
+    Q_aire,
+    adop_cano,
+    d_tob_adop,
+    d_tob_teo,
+    get_q_esp,
+    get_r_tob,
+    mch,
+    mo,
+    n_tob,
+    np,
+    plt,
+    r_tob,
+    set_q_esp,
+    set_r_tob,
+    v_tob_real,
+):
+    # Slide 5 — Curvas paramétricas + Diagrama Mermaid reactivo + Ajuste fino aerodinámico al costado
+    ctrl_r_fino = mch.controles_sincronizados(
+        mo, get_r_tob, set_r_tob, "Relación A_tob / A_horno", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
+    )
+    ctrl_q_fino = mch.controles_sincronizados(
+        mo, get_q_esp, set_q_esp, "Caudal esp. q_esp", 50, 150, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+    )
+
+    d_rango = np.linspace(160, 450, 120)
+    a_rango = np.pi * (d_rango / 2) ** 2
+    d_tob_curva = 2 * np.sqrt((r_tob * a_rango / n_tob) / np.pi)
+
+    fig, ax = plt.subplots(figsize=(6.2, 3.5))
+    ax.plot(d_rango, d_tob_curva, color="#1d4ed8", linewidth=2, label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})")
+    for it in mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"]:
+        if 18 <= it["d_int_mm"] <= 70:
+            ax.axhline(it["d_int_mm"], color="#9ca3af", linestyle=":", linewidth=0.9)
+            ax.text(163, it["d_int_mm"] + 0.8, it["designacion"].split(" Sch")[0], fontsize=7.5, color="#6b7280")
+
+    ax.scatter([D_int.magnitude], [d_tob_teo.magnitude], color="#f59e0b", s=55, zorder=5, label="Punto teórico")
+    ax.scatter([D_int.magnitude], [d_tob_adop.magnitude], color="#16a34a", s=70, marker="s", zorder=6, label="Caño Sch 40 adoptado")
+    ax.set_xlabel("Diámetro interno del crisol D_int [mm]")
+    ax.set_ylabel("Diámetro interno de tobera [mm]")
+    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica")
+    ax.grid(True, alpha=0.35)
+    ax.legend(loc="upper left", fontsize=8)
+    plt.tight_layout()
+
+    color_nodo_v = "#dcfce7" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#fef3c7"
+    borde_nodo_v = "#16a34a" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#d97706"
+    desig_segura = mch.etiqueta_mermaid(adop_cano["designacion"])
+    diagrama_mermaid_str = f"""flowchart LR
+    S["Soplador<br/>Q = {Q_aire.magnitude:.2f} m³/min"] --> C["{desig_segura}<br/>{n_tob} × Øint {d_tob_adop.magnitude:.1f} mm"]
+    C --> Z["Zona de Fusión<br/>v = {v_tob_real.magnitude:.1f} m/s"]
+    style Z fill:{color_nodo_v},stroke:{borde_nodo_v},stroke-width:2px"""
+
+    mo.vstack(
+        [
+            mo.md("## Sensibilidad Comercial y Flujo Reactivo Mermaid"),
+            mo.hstack(
+                [
+                    mo.vstack([fig, mo.mermaid(diagrama_mermaid_str)]),
+                    mo.vstack(
+                        [
+                            mo.md("### Ajuste fino aerodinámico"),
+                            ctrl_r_fino.panel_lateral,
+                            mo.md("---"),
+                            ctrl_q_fino.panel_lateral,
+                        ]
+                    ),
+                ],
+                align="center",
+                widths=[0.64, 0.36],
+                gap=2,
+            ),
+        ]
+    )
+    return (diagrama_mermaid_str,)
+
+
+@app.cell
+def _(
+    D_ext_virola,
+    D_int,
+    H_util,
+    adop_cano,
+    d_tob_adop,
+    d_tob_ext_adop,
+    d_tob_teo,
+    dd_chapa,
+    dd_refractario,
+    esp_chapa,
+    esp_refr,
+    h_crisol,
+    mch,
+    n_tob,
+):
+    # Construcción del Registro Trazable para FreeCAD + Obsidian
+    reg = mch.RegistroMemoria(
+        nombre_memoria="MC_01_Demo_Integral_Cubilote",
+        titulo="MC-01: Predimensionamiento Geométrico y Toberas del Cubilote Didáctico",
+        archivo_py=__file__,
+        proyecto="horno_cubilote",
+    )
+    reg.registrar(
+        alias="d_int_crisol",
+        valor_adoptado=D_int,
+        unidad="mm",
+        descripcion="Diámetro interno libre del revestimiento refractario",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Revestimiento_Refractario", "Virola_Cubilote"],
+    )
+    reg.registrar(
+        alias="esp_refractario",
+        valor_adoptado=esp_refr,
+        unidad="mm",
+        descripcion="Espesor radial de pared refractaria",
+        designacion_comercial=dd_refractario.selected_key,
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Revestimiento_Refractario", "Virola_Cubilote"],
+    )
+    reg.registrar(
+        alias="esp_chapa_virola",
+        valor_adoptado=esp_chapa,
+        unidad="mm",
+        descripcion="Espesor de chapa de acero de la carcasa exterior",
+        designacion_comercial=dd_chapa.selected_key,
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Virola_Cubilote"],
+    )
+    reg.registrar(
+        alias="d_ext_virola",
+        valor_adoptado=D_ext_virola,
+        unidad="mm",
+        descripcion="Diámetro exterior nominal de la virola metálica",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Virola_Cubilote"],
+    )
+    reg.registrar(
+        alias="h_crisol",
+        valor_adoptado=h_crisol,
+        unidad="mm",
+        descripcion="Altura desde solera hasta eje de toberas",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Virola_Cubilote", "Revestimiento_Refractario"],
+    )
+    reg.registrar(
+        alias="h_util_cuba",
+        valor_adoptado=H_util,
+        unidad="mm",
+        descripcion="Altura útil desde eje de toberas hasta boca de carga",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Virola_Cubilote", "Revestimiento_Refractario"],
+    )
+    reg.registrar(
+        alias="n_toberas",
+        valor_adoptado=n_tob,
+        unidad="",
+        descripcion="Cantidad de toberas radiales equiespaciadas",
+        ref_wiki="relacion-area-toberas",
+        piezas_destino=["Virola_Cubilote", "Tobera_Inyeccion"],
+    )
+    reg.registrar(
+        alias="d_int_tobera",
+        valor_adoptado=d_tob_adop,
+        valor_teorico=d_tob_teo,
+        unidad="mm",
+        descripcion="Diámetro interno efectivo de cada tobera",
+        designacion_comercial=adop_cano["designacion"],
+        ref_wiki="relacion-area-toberas",
+        piezas_destino=["Tobera_Inyeccion"],
+    )
+    reg.registrar(
+        alias="d_ext_tobera",
+        valor_adoptado=d_tob_ext_adop,
+        unidad="mm",
+        descripcion="Diámetro exterior del caño de tobera (alojamiento en virola)",
+        designacion_comercial=adop_cano["designacion"],
+        ref_wiki="relacion-area-toberas",
+        piezas_destino=["Virola_Cubilote", "Tobera_Inyeccion"],
+    )
+    return (reg,)
+
+
+@app.cell
+def _(mo, reg):
+    # Slide 6 — Sincronización en 2 Pasos (FreeCAD) + Nota Espejo Obsidian + Exportación HTML (Opción 5)
+    btn_sync_archivos = mo.ui.run_button(
+        label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian"
+    )
+    dd_tipo_html = mo.ui.dropdown(
+        options={
+            "Interactiva con sliders en vivo (WebAssembly .html en 1 archivo)": True,
+            "Instantánea estática liviana (.html, abre sin internet)": False,
+        },
+        value="Interactiva con sliders en vivo (WebAssembly .html en 1 archivo)",
+        label="Formato para compartir con terceros",
+    )
+    btn_export_html = mo.ui.run_button(label="2) Generar HTML (con parámetros actuales) + Actualizar QR")
+    chk_push_gh = mo.ui.checkbox(
+        value=True,
+        label="Subir el HTML a GitHub automáticamente (git push) para que el QR funcione al instante",
+    )
+
+    mo.vstack(
+        [
+            mo.md("## Módulo 5: Puente en 2 Pasos a FreeCAD, Espejo en Obsidian y HTML para Terceros"),
+            mo.md(reg.tabla_diferencias_markdown()),
+            mo.md("---"),
+            btn_sync_archivos,
+            mo.hstack([dd_tipo_html, btn_export_html], align="end", gap=1.5),
+            chk_push_gh,
+        ]
+    )
+    return btn_export_html, btn_sync_archivos, chk_push_gh, dd_tipo_html
+
+
+@app.cell
+def _(
+    Path,
+    btn_export_html,
+    btn_sync_archivos,
+    chk_push_gh,
+    croquis_svg,
+    dd_chapa,
+    dd_modo_cano,
+    dd_refractario,
+    dd_tipo_html,
+    diagrama_mermaid_str,
+    get_d_int,
+    get_esbeltez,
+    get_q_esp,
+    get_r_tob,
+    mch,
+    mo,
+    reg,
+    sl_h_crisol,
+    sl_n_toberas,
+    sys,
+):
+    es_wasm_browser = sys.platform == "emscripten"
+    modo_wasm_sel = bool(dd_tipo_html.value)
+
+    valores_vivos_actuales = {
+        "d_int": float(get_d_int()),
+        "r_tob": float(get_r_tob()),
+        "q_esp": float(get_q_esp()),
+        "esbeltez": float(get_esbeltez()),
+        "n_toberas": int(sl_n_toberas.value),
+        "h_crisol": int(sl_h_crisol.value),
+        "refractario": str(dd_refractario.selected_key),
+        "chapa": str(dd_chapa.selected_key),
+        "modo_cano": str(dd_modo_cano.selected_key),
+    }
+
+    nombre_html_obj = (
+        "01_demo_integral_cubilote_interactivo_wasm.html"
+        if modo_wasm_sel
+        else "01_demo_integral_cubilote_estado.html"
+    )
+    ruta_html_objetivo = (
+        Path("/proyectos/horno_cubilote/calculos/compartir_html") / nombre_html_obj
+        if es_wasm_browser
+        else reg.rutas["export_html"] / nombre_html_obj
+    )
+
+    bloques_pie = [mo.md("## Compartir Memoria de Cálculo (QR a GitHub + Enlace Interactivo)")]
+
+    if btn_sync_archivos.value and not es_wasm_browser:
+        salidas = reg.guardar_json_y_obsidian(
+            diagrama_mermaid=diagrama_mermaid_str,
+            croquis_svg=croquis_svg,
+        )
+        bloques_pie.append(
+            mo.callout(
+                mo.md(
+                    "**Archivos de proyecto actualizados con éxito:**  \n"
+                    f"- **JSON Puente (Paso 1 FreeCAD):** `{salidas['json'].relative_to(reg.rutas['proyecto'])}`  \n"
+                    f"- **Nota Espejo Obsidian:** `{salidas['obsidian_md'].relative_to(reg.rutas['proyecto'])}`  \n"
+                    f"- **Croquis SVG embebido en Wiki:** `{salidas['svg'].relative_to(reg.rutas['proyecto'])}`"
+                ),
+                kind="success",
+            )
+        )
+
+    if btn_export_html.value and not es_wasm_browser:
+        try:
+            ruta_html_objetivo = mch.exportar_html_compartible(
+                __file__,
+                interactivo_wasm=modo_wasm_sel,
+                valores_vivos=valores_vivos_actuales,
+            )
+            msg_push = ""
+            if chk_push_gh.value:
+                res_push = mch.publicar_archivo_en_github(ruta_html_objetivo)
+                if res_push.get("ok"):
+                    msg_push = f"  \n- **GitHub actualizado:** `{res_push['detalle']}` (¡QR listo para escanear!)"
+                else:
+                    msg_push = f"  \n- **Aviso Git push:** `{res_push.get('detalle')}`"
+            bloques_pie.append(
+                mo.callout(
+                    mo.md(
+                        f"**HTML generado con tus parámetros actuales** (`D_int = {valores_vivos_actuales['d_int']:.0f} mm`, "
+                        f"`n = {valores_vivos_actuales['n_toberas']}`): `{ruta_html_objetivo.relative_to(reg.rutas['proyecto'])}`{msg_push}"
+                    ),
+                    kind="success",
+                )
+            )
+        except Exception as exc:
+            bloques_pie.append(mo.callout(mo.md(f"Error al exportar HTML: `{exc}`"), kind="danger"))
+
+    bloques_pie.append(
+        mch.tarjeta_qr_y_enlaces(
+            mo,
+            ruta_archivo=ruta_html_objetivo,
+            interactivo_wasm=modo_wasm_sel,
+            incluir_descarga_directa=(not es_wasm_browser),
+        )
+    )
+
+    mo.vstack(bloques_pie)
+    return
+
+
+if __name__ == "__main__":
+    app.run()

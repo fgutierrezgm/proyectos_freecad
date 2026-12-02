@@ -1,0 +1,7 @@
+marimo
+pint
+matplotlib
+numpy
+sympy
+segno
+uv

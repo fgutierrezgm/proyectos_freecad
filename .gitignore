@@ -15,6 +15,7 @@ proyectos/*/piezas/*.stl
 # Python
 __pycache__/
 *.pyc
+.venv*/
 # Temporales
 *.tmp
 .~lock*

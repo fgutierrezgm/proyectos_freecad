@@ -1,0 +1,10 @@
+{
+  "D_int_mm": 300.0,
+  "n_toberas": 5,
+  "rel_area_toberas": 0.2,
+  "d_tobera_mm": 60.0,
+  "A_horno_cm2": 706.86,
+  "A_tob_total_cm2": 141.37,
+  "Q_aire_m3_min": 6.362,
+  "v_tobera_m_s": 7.5
+}

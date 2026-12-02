@@ -1,0 +1,46 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.26.0",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "LoDk",
+      "code_hash": "1d0db38904205bec4d6f6f6a1f6cec3e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "yfpg",
+      "code_hash": "6be5f5517c00adc29a5e27f844fc34ec",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "oMnl",
+      "code_hash": "c22edbd0ac0f827509d95355a6bbb767",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<pre class='text-xs'>3</pre>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "VZpY",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    }
+  ]
+}

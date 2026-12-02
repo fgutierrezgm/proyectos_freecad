@@ -1,0 +1,147 @@
+{
+  "proyecto": "horno_cubilote",
+  "parametros": {
+    "d_int_crisol": {
+      "valor_adoptado": 260.0,
+      "unidad": "mm",
+      "nominal_freecad": "260.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro interno libre del revestimiento refractario",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Revestimiento_Refractario",
+        "Virola_Cubilote"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "d_int_tobera": {
+      "valor_adoptado": 62.7,
+      "unidad": "mm",
+      "nominal_freecad": "62.70 mm",
+      "valor_teorico": 58.1378,
+      "designacion_comercial": "Caño 2 1/2\" Sch 40 (IRAM 2502)",
+      "descripcion": "Diámetro interno efectivo de cada tobera",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[relacion-area-toberas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
+      "piezas_destino": [
+        "Tobera_Inyeccion"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "esp_refractario": {
+      "valor_adoptado": 64.0,
+      "unidad": "mm",
+      "nominal_freecad": "64.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Ladrillo refractario de canto / 1/4 (64 mm)",
+      "descripcion": "Espesor radial de pared refractaria",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Revestimiento_Refractario",
+        "Virola_Cubilote"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "esp_chapa_virola": {
+      "valor_adoptado": 3.2,
+      "unidad": "mm",
+      "nominal_freecad": "3.20 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Chapa LAC 1/8\" (3.20 mm)",
+      "descripcion": "Espesor de chapa de acero de la carcasa exterior",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Virola_Cubilote"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "d_ext_virola": {
+      "valor_adoptado": 394.4,
+      "unidad": "mm",
+      "nominal_freecad": "394.40 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro exterior nominal de la virola metálica",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Virola_Cubilote"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "h_crisol": {
+      "valor_adoptado": 280.0,
+      "unidad": "mm",
+      "nominal_freecad": "280.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura desde solera hasta eje de toberas",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Virola_Cubilote",
+        "Revestimiento_Refractario"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "h_util_cuba": {
+      "valor_adoptado": 1092.0,
+      "unidad": "mm",
+      "nominal_freecad": "1092.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura útil desde eje de toberas hasta boca de carga",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Virola_Cubilote",
+        "Revestimiento_Refractario"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "n_toberas": {
+      "valor_adoptado": 4.0,
+      "unidad": "",
+      "nominal_freecad": "4",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Cantidad de toberas radiales equiespaciadas",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[relacion-area-toberas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
+      "piezas_destino": [
+        "Virola_Cubilote",
+        "Tobera_Inyeccion"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    },
+    "d_ext_tobera": {
+      "valor_adoptado": 73.0,
+      "unidad": "mm",
+      "nominal_freecad": "73.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Caño 2 1/2\" Sch 40 (IRAM 2502)",
+      "descripcion": "Diámetro exterior del caño de tobera (alojamiento en virola)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[relacion-area-toberas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
+      "piezas_destino": [
+        "Virola_Cubilote",
+        "Tobera_Inyeccion"
+      ],
+      "actualizado": "2026-12-02T00:23:02"
+    }
+  },
+  "ultima_actualizacion": "2026-12-02T00:23:02"
+}
