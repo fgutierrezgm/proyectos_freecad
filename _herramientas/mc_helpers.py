@@ -729,8 +729,88 @@ estado: calculado
         return salidas
 
 
+def _actualizar_rama_gh_pages(raiz_git: Path, nombre_proy: str, ruta_html: Path) -> None:
+    """Publica o actualiza `<proyecto>/<archivo.html>` en la rama `gh-pages` sin cambiar de rama."""
+    subprocess.run(
+        ["git", "-C", str(raiz_git), "fetch", "origin", "gh-pages"],
+        capture_output=True,
+        text=True,
+    )
+    tiene_remoto = (
+        subprocess.run(
+            ["git", "-C", str(raiz_git), "rev-parse", "--verify", "FETCH_HEAD"],
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+
+    blob_html = subprocess.check_output(
+        ["git", "-C", str(raiz_git), "hash-object", "-w", str(ruta_html)],
+        text=True,
+    ).strip()
+    blob_nojek = subprocess.check_output(
+        ["git", "-C", str(raiz_git), "hash-object", "-w", "--stdin"],
+        input="",
+        text=True,
+    ).strip()
+
+    entradas_raiz: dict[str, str] = {".nojekyll": f"100644 blob {blob_nojek}\t.nojekyll"}
+    entradas_proy: dict[str, str] = {}
+
+    if tiene_remoto:
+        ls_root = subprocess.check_output(
+            ["git", "-C", str(raiz_git), "ls-tree", "FETCH_HEAD"],
+            text=True,
+        ).splitlines()
+        for linea in ls_root:
+            if not linea.strip():
+                continue
+            meta, nombre = linea.split("\t", 1)
+            entradas_raiz[nombre] = linea
+            if nombre == nombre_proy and meta.startswith("040000 tree "):
+                ls_sub = subprocess.check_output(
+                    ["git", "-C", str(raiz_git), "ls-tree", f"FETCH_HEAD:{nombre_proy}"],
+                    text=True,
+                ).splitlines()
+                for sub_l in ls_sub:
+                    if sub_l.strip():
+                        _, sub_n = sub_l.split("\t", 1)
+                        entradas_proy[sub_n] = sub_l
+
+    entradas_proy[ruta_html.name] = f"100644 blob {blob_html}\t{ruta_html.name}"
+    tree_proy = subprocess.check_output(
+        ["git", "-C", str(raiz_git), "mktree"],
+        input="\n".join(entradas_proy.values()) + "\n",
+        text=True,
+    ).strip()
+    entradas_raiz[nombre_proy] = f"040000 tree {tree_proy}\t{nombre_proy}"
+
+    tree_raiz = subprocess.check_output(
+        ["git", "-C", str(raiz_git), "mktree"],
+        input="\n".join(entradas_raiz.values()) + "\n",
+        text=True,
+    ).strip()
+
+    cmd_commit = ["git", "-C", str(raiz_git), "commit-tree", tree_raiz]
+    if tiene_remoto:
+        parent_sha = subprocess.check_output(
+            ["git", "-C", str(raiz_git), "rev-parse", "FETCH_HEAD"],
+            text=True,
+        ).strip()
+        cmd_commit += ["-p", parent_sha]
+    cmd_commit += ["-m", f"GitHub Pages: actualizar {nombre_proy}/{ruta_html.name}"]
+
+    commit_ghp = subprocess.check_output(cmd_commit, text=True).strip()
+    subprocess.run(
+        ["git", "-C", str(raiz_git), "push", "origin", f"{commit_ghp}:refs/heads/gh-pages"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
 def publicar_archivo_en_github(ruta_archivo: str | Path) -> dict[str, Any]:
-    """Hace commit (solo de ese archivo) y push a origin/<rama> para activar el QR al instante."""
+    """Sube el HTML a `origin/<rama>` y a GitHub Pages (`gh-pages`) para activar los QR."""
     ruta_abs = Path(ruta_archivo).resolve()
     if not ruta_abs.exists():
         return {"ok": False, "detalle": f"No existe el archivo {ruta_abs}"}
@@ -756,7 +836,6 @@ def publicar_archivo_en_github(ruta_archivo: str | Path) -> dict[str, Any]:
             capture_output=True,
             text=True,
         )
-        # Verificar si hay cambios reales en ese archivo específico antes de commitear
         diff_cached = subprocess.run(
             ["git", "-C", str(raiz_git), "diff", "--cached", "--quiet", "--", str(ruta_abs)],
             capture_output=True,
@@ -785,13 +864,25 @@ def publicar_archivo_en_github(ruta_archivo: str | Path) -> dict[str, Any]:
             capture_output=True,
             text=True,
         )
+
+        # Determinar carpeta de proyecto y publicar también en GitHub Pages (gh-pages)
+        posix_rel = ruta_abs.relative_to(raiz_git).as_posix()
+        partes = posix_rel.split("/")
+        nombre_proy = partes[1] if len(partes) >= 2 and partes[0] == "proyectos" else "memorias"
+        _actualizar_rama_gh_pages(raiz_git, nombre_proy, ruta_abs)
+
         sha = subprocess.run(
             ["git", "-C", str(raiz_git), "rev-parse", "HEAD"],
             check=True,
             capture_output=True,
             text=True,
         ).stdout.strip()
-        return {"ok": True, "rama": rama, "sha": sha, "detalle": f"Publicado en origin/{rama} ({sha[:7]})"}
+        return {
+            "ok": True,
+            "rama": rama,
+            "sha": sha,
+            "detalle": f"Publicado en origin/{rama} y GitHub Pages ({sha[:7]})",
+        }
     except subprocess.CalledProcessError as exc:
         err = (exc.stderr or exc.stdout or str(exc)).strip()
         return {"ok": False, "detalle": err}
@@ -802,15 +893,14 @@ def detectar_enlaces_github(
     repo_fallback: str = "fgutierrezgm/proyectos_freecad",
     rama_fallback: str = "horno_cubilote",
 ) -> dict[str, str]:
-    """Detecta usuario/repo, rama, estado en remoto y construye URLs de GitHub y visor web."""
+    """Detecta usuario/repo, rama, estado en remoto y construye URLs de GitHub Pages y Repo."""
     ruta_abs = Path(ruta_archivo).resolve()
     carpeta_ref = ruta_abs.parent if ruta_abs.exists() or ruta_abs.parent.exists() else Path.cwd()
 
-    slug_repo = repo_fallback
+    user_gh, repo_gh = repo_fallback.split("/", 1)
     rama = rama_fallback
     posix_full = ruta_abs.as_posix()
     ruta_rel = ("proyectos/" + posix_full.split("/proyectos/", 1)[1]) if "/proyectos/" in posix_full else ruta_abs.name
-    ref_githack = rama
     publicado_remoto = "desconocido"
 
     try:
@@ -831,7 +921,8 @@ def detectar_enlaces_github(
         ).stdout.strip()
         m = re.search(r"github\.com[:/](?P<user>[^/]+)/(?P<repo>[^/.]+)(?:\.git)?$", remoto)
         if m:
-            slug_repo = f"{m.group('user')}/{m.group('repo')}"
+            user_gh = m.group("user")
+            repo_gh = m.group("repo")
 
         rama_git = subprocess.run(
             ["git", "-C", str(raiz_git), "rev-parse", "--abbrev-ref", "HEAD"],
@@ -841,22 +932,12 @@ def detectar_enlaces_github(
         ).stdout.strip()
         if rama_git and rama_git != "HEAD":
             rama = rama_git
-            ref_githack = rama
 
-        # Comprobar si el archivo ya existe en origin/<rama> y obtener el SHA remoto para evitar caché viejo
         ls_rem = subprocess.run(
             ["git", "-C", str(raiz_git), "cat-file", "-e", f"origin/{rama}:{ruta_rel}"],
             capture_output=True,
         )
         if ls_rem.returncode == 0:
-            sha_rem = subprocess.run(
-                ["git", "-C", str(raiz_git), "rev-parse", f"origin/{rama}"],
-                check=True,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            if sha_rem:
-                ref_githack = sha_rem
             diff_rem = subprocess.run(
                 ["git", "-C", str(raiz_git), "diff", "--quiet", f"origin/{rama}", "--", str(ruta_abs)],
                 capture_output=True,
@@ -867,14 +948,18 @@ def detectar_enlaces_github(
     except Exception:
         pass
 
+    slug_repo = f"{user_gh}/{repo_gh}"
+    partes_rel = ruta_rel.split("/")
+    nombre_proy = partes_rel[1] if len(partes_rel) >= 2 and partes_rel[0] == "proyectos" else "memorias"
+
     url_github_blob = f"https://github.com/{slug_repo}/blob/{rama}/{ruta_rel}"
-    url_interactivo_web = f"https://raw.githack.com/{slug_repo}/{ref_githack}/{ruta_rel}"
+    url_github_pages = f"https://{user_gh}.github.io/{repo_gh}/{nombre_proy}/{ruta_abs.name}"
     return {
         "repo": slug_repo,
         "rama": rama,
         "ruta_rel": ruta_rel,
         "url_github": url_github_blob,
-        "url_interactivo": url_interactivo_web,
+        "url_interactivo": url_github_pages,
         "ruta_local": str(ruta_abs),
         "estado_remoto": publicado_remoto,
     }
