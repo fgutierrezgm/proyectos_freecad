@@ -104,7 +104,7 @@ PALETA_OCEANO_OSCURO: dict[str, str] = {
 
 _CSS_OCEANO_OSCURO_INLINE = """
 <style>
-:root, html, body, .dark {
+:root, html, body, .dark, .dark-theme {
   --oc-bg: #1e2127;
   --oc-surface: #262a32;
   --oc-surface-2: #2c313c;
@@ -118,28 +118,44 @@ _CSS_OCEANO_OSCURO_INLINE = """
   --oc-orange: #d19a66;
   --oc-cyan: #56b6c2;
   --oc-pink: #e08ca9;
-  --background: 220 13% 13.5%;
-  --foreground: 219 14% 71%;
-  --card: 220 13% 17%;
-  --card-foreground: 219 14% 71%;
-  --popover: 220 13% 17%;
-  --popover-foreground: 219 14% 71%;
-  --primary: 207 82% 66%;
-  --primary-foreground: 220 13% 13.5%;
-  --secondary: 220 13% 21%;
-  --secondary-foreground: 219 14% 71%;
-  --muted: 220 13% 20%;
-  --muted-foreground: 220 9% 55%;
-  --accent: 220 13% 22%;
-  --accent-foreground: 219 14% 85%;
-  --border: 220 10% 28%;
-  --input: 220 10% 28%;
-  --ring: 207 82% 66%;
+  /* Colores completos válidos para Marimo 0.26+ / Tailwind v4 (evita transparencias IACVT) */
+  --background: #1e2127;
+  --foreground: #abb2bf;
+  --card: #262a32;
+  --card-foreground: #abb2bf;
+  --popover: #262a32;
+  --popover-foreground: #d7dce5;
+  --primary: #61afef;
+  --primary-foreground: #1e2127;
+  --secondary: #2c313c;
+  --secondary-foreground: #d7dce5;
+  --muted: #262a32;
+  --muted-foreground: #7f848e;
+  --accent: #2c313c;
+  --accent-foreground: #d7dce5;
+  --border: #353b45;
+  --input: #3e4451;
+  --ring: #61afef;
 }
 html, body, #root, #App, main, .App {
   background-color: #1e2127 !important;
   color: #abb2bf !important;
 }
+[role="menu"], [data-radix-popper-content-wrapper] > div {
+  background-color: #262a32 !important;
+  border-color: #353b45 !important;
+  color: #d7dce5 !important;
+}
+marimo-callout-output {
+  display: block;
+  background-color: #262a32 !important;
+  border-radius: 8px;
+  padding: 0.2rem 0.55rem;
+}
+marimo-callout-output[data-kind*="success"] { background-color: #222e27 !important; }
+marimo-callout-output[data-kind*="warn"] { background-color: #2f2a21 !important; }
+marimo-callout-output[data-kind*="info"] { background-color: #212b36 !important; }
+marimo-callout-output[data-kind*="danger"] { background-color: #322226 !important; }
 .markdown h1, .prose h1 { color: #61afef !important; border-bottom: 1px solid #353b45; padding-bottom: 0.2em; }
 .markdown h2, .prose h2 { color: #56b6c2 !important; }
 .markdown h3, .prose h3 { color: #e5c07b !important; }
@@ -703,9 +719,10 @@ class RegistroMemoria:
             filas_resumen = []
             for p in self.parametros.values():
                 dest = ", ".join(p.piezas_destino) if p.piezas_destino else "*(pendiente de crear script CAD)*"
-                teo = f"{p.valor_teorico:.2f} {p.unidad}" if p.valor_teorico is not None else "—"
+                teo = f"{p.valor_teorico:.2f} {p.unidad}".strip() if p.valor_teorico is not None else "—"
+                adop_txt = f"{p.valor_adoptado:.2f} {p.unidad}".strip()
                 filas_resumen.append(
-                    f"| `{p.alias}` | {teo} | **{p.valor_adoptado:.2f} {p.unidad}** | {dest} | `{p.ref_wiki}` |"
+                    f"| `{p.alias}` | {teo} | **{adop_txt}** | {dest} | `{p.ref_wiki}` |"
                 )
             tabla = "\n".join(filas_resumen)
             return (
@@ -1064,13 +1081,20 @@ def detectar_enlaces_github(
     partes_rel = ruta_rel.split("/")
     nombre_proy = partes_rel[1] if len(partes_rel) >= 2 and partes_rel[0] == "proyectos" else "memorias"
 
+    url_github_proyecto = (
+        f"https://github.com/{slug_repo}/tree/{rama}/proyectos/{nombre_proy}"
+        if len(partes_rel) >= 2 and partes_rel[0] == "proyectos"
+        else f"https://github.com/{slug_repo}/tree/{rama}"
+    )
     url_github_blob = f"https://github.com/{slug_repo}/blob/{rama}/{ruta_rel}"
     url_github_pages = f"https://{user_gh}.github.io/{repo_gh}/{nombre_proy}/{ruta_abs.name}"
     return {
         "repo": slug_repo,
+        "proyecto": nombre_proy,
         "rama": rama,
         "ruta_rel": ruta_rel,
-        "url_github": url_github_blob,
+        "url_github": url_github_proyecto,
+        "url_github_archivo": url_github_blob,
         "url_interactivo": url_github_pages,
         "ruta_local": str(ruta_abs),
         "estado_remoto": publicado_remoto,
@@ -1294,18 +1318,18 @@ def tarjeta_qr_y_enlaces(
           </div>
         </div>
 
-        <!-- PANEL DERECHO: REPOSITORIO GITHUB -->
+        <!-- PANEL DERECHO: REPOSITORIO PRINCIPAL DEL PROYECTO EN GITHUB -->
         <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
                     padding:20px 18px; border-radius:12px; background:#262a32; border:1.5px solid #61afef;
                     box-shadow:0 4px 14px rgba(0,0,0,0.28);">
           <div style="font-size:15px; font-weight:700; color:#61afef; margin-bottom:12px;">
-            Ver Archivo en Repositorio GitHub
+            Repositorio del Proyecto ({_html.escape(info.get("proyecto", "proyecto"))})
           </div>
           <div style="background:#ffffff; padding:10px; border-radius:10px; margin-bottom:12px; display:inline-block;">
             {qr_gh_svg}
           </div>
           <p style="font-size:12.5px; color:#abb2bf; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
-            Accedé al archivo versionado dentro del repositorio <strong>{repo_esc}</strong> (rama <code>{rama_esc}</code>) para revisar historial o descargar el proyecto.
+            Accedé a la carpeta principal del proyecto <strong>{_html.escape(info.get("proyecto", ""))}</strong> en GitHub (wiki, cálculos Marimo, piezas FreeCAD y planos).
           </p>
           <a href="{url_gh_esc}" target="_blank" rel="noopener"
              style="font-size:11.5px; color:#61afef; word-break:break-all; margin-bottom:14px;">
@@ -1315,7 +1339,7 @@ def tarjeta_qr_y_enlaces(
             <button onclick="{js_copy_gh}"
                     style="cursor:pointer; padding:8px 14px; background:#61afef; color:#1e2127; border:none;
                            border-radius:7px; font-size:12.5px; font-weight:700;">
-              Copiar enlace GitHub
+              Copiar enlace proyecto GitHub
             </button>
           </div>
         </div>

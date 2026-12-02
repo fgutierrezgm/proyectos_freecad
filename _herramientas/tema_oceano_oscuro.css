@@ -1,5 +1,5 @@
-/* Paleta Océano Oscuro (Xournal++ oceano_oscuro.gpl) para Marimo + HTML exportado */
-:root {
+/* Paleta Océano Oscuro (Xournal++ oceano_oscuro.gpl) para Marimo 0.26+ (Tailwind v4) + HTML exportado */
+:root, html, body, .dark, .dark-theme {
   --oc-bg: #1e2127;          /* Fondo Azul Noche (30, 33, 39) */
   --oc-surface: #262a32;     /* Superficie elevada */
   --oc-surface-2: #2c313c;   /* Superficie secundaria / encabezados tabla */
@@ -14,33 +14,60 @@
   --oc-cyan: #56b6c2;        /* Cian Aqua (86, 182, 194) */
   --oc-pink: #e08ca9;        /* Rosa Magenta (224, 140, 169) */
 
-  /* Variables base de interfaz Marimo / Shadcn */
-  --background: 220 13% 13.5%;
-  --foreground: 219 14% 71%;
-  --card: 220 13% 17%;
-  --card-foreground: 219 14% 71%;
-  --popover: 220 13% 17%;
-  --popover-foreground: 219 14% 71%;
-  --primary: 207 82% 66%;
-  --primary-foreground: 220 13% 13.5%;
-  --secondary: 220 13% 21%;
-  --secondary-foreground: 219 14% 71%;
-  --muted: 220 13% 20%;
-  --muted-foreground: 220 9% 55%;
-  --accent: 220 13% 22%;
-  --accent-foreground: 219 14% 85%;
-  --border: 220 10% 28%;
-  --input: 220 10% 28%;
-  --ring: 207 82% 66%;
+  /* Variables CSS completas (Tailwind v4 / LightningCSS en Marimo 0.26+) */
+  --background: #1e2127;
+  --foreground: #abb2bf;
+  --card: #262a32;
+  --card-foreground: #abb2bf;
+  --popover: #262a32;
+  --popover-foreground: #d7dce5;
+  --primary: #61afef;
+  --primary-foreground: #1e2127;
+  --secondary: #2c313c;
+  --secondary-foreground: #d7dce5;
+  --muted: #262a32;
+  --muted-foreground: #7f848e;
+  --accent: #2c313c;
+  --accent-foreground: #d7dce5;
+  --border: #353b45;
+  --input: #3e4451;
+  --ring: #61afef;
 }
 
-html, body, #root, #App {
+html, body, #root, #App, main, .App {
   background-color: var(--oc-bg) !important;
   color: var(--oc-fg) !important;
 }
 
 .marimo-cell, [data-testid="marimo-app"] {
   color: var(--oc-fg);
+}
+
+/* Superficie opaca en menús flotantes y popovers */
+[role="menu"], [data-radix-popper-content-wrapper] > div {
+  background-color: var(--oc-surface) !important;
+  border-color: #353b45 !important;
+  color: #d7dce5 !important;
+}
+
+/* Callouts / semáforos con superficie oscura legible */
+marimo-callout-output {
+  display: block;
+  background-color: #262a32 !important;
+  border-radius: 8px;
+  padding: 0.2rem 0.55rem;
+}
+marimo-callout-output[data-kind*="success"] {
+  background-color: #222e27 !important;
+}
+marimo-callout-output[data-kind*="warn"] {
+  background-color: #2f2a21 !important;
+}
+marimo-callout-output[data-kind*="info"] {
+  background-color: #212b36 !important;
+}
+marimo-callout-output[data-kind*="danger"] {
+  background-color: #322226 !important;
 }
 
 .markdown h1, .prose h1 {

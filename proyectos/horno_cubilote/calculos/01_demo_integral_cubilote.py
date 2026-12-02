@@ -16,6 +16,7 @@ __generated_with = "0.26.0"
 app = marimo.App(
     width="medium",
     app_title="Demo Integral Cubilote — Marimo + Obsidian + FreeCAD",
+    layout_file="layouts/01_demo_integral_cubilote.slides.json",
 )
 
 
@@ -370,7 +371,7 @@ def _(
 
     resumen_virola = mo.callout(
         mo.md(
-            f"** Materiales constructivos adoptados para el CAD:**  \n"
+            f"**Materiales constructivos adoptados para el CAD:**  \n"
             f"- **Agujero de alojamiento de tobera en virola (`d_ext_tobera`):** `{d_tob_ext_adop.magnitude:.1f} mm` *(Ø exterior real del {adop_cano['designacion']})*  \n"
             f"- **Pared refractaria (`esp_refractario`):** `{esp_refr.magnitude:.0f} mm` — *{dd_refractario.selected_key}*  \n"
             f"- **Chapa virola (`esp_chapa_virola`):** `{esp_chapa.magnitude:.2f} mm` — *{dd_chapa.selected_key}*  \n"
@@ -633,17 +634,21 @@ def _(
 def _(mo, reg):
     # Slide 6 — Sincronización en 2 Pasos (FreeCAD) + Nota Espejo Obsidian + Exportación HTML (Opción 5)
     btn_sync_archivos = mo.ui.run_button(
-        label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian"
+        label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian",
+        kind="success",
     )
     dd_tipo_html = mo.ui.dropdown(
         options={
-            "Interactiva con sliders en vivo (WebAssembly .html en 1 archivo)": True,
-            "Instantánea estática liviana (.html, abre sin internet)": False,
+            "HTML ligero (instantánea estática rápida, ideal para compartir)": False,
+            "HTML interactivo con sliders en vivo (WebAssembly en 1 archivo)": True,
         },
-        value="Interactiva con sliders en vivo (WebAssembly .html en 1 archivo)",
+        value="HTML ligero (instantánea estática rápida, ideal para compartir)",
         label="Formato para compartir con terceros",
     )
-    btn_export_html = mo.ui.run_button(label="2) Generar HTML (con parámetros actuales) + Actualizar QR")
+    btn_export_html = mo.ui.run_button(
+        label="2) Generar HTML (con parámetros actuales) + Actualizar QR",
+        kind="info",
+    )
     chk_push_gh = mo.ui.checkbox(
         value=True,
         label="Subir el HTML a GitHub automáticamente (git push) para que el QR funcione al instante",
