@@ -256,6 +256,7 @@ def generar_css_tema(tema: str = "oceano_oscuro") -> str:
     t = normalizar_tema(tema)
     p = PALETAS_OCEANO[t]
     btn_fg = p["fondo"] if p["es_oscuro"] else "#FFFFFF"
+    esquema_nativo = "dark" if p["es_oscuro"] else "light"
     zebra = p["fondo"] if p["es_impresion"] else p["superficie"]
     fw_proy = "font-weight: 500;" if p["es_proyector"] else ""
     fs_md = f"font-size: {p['escala_texto']}; line-height: 1.5;" if p["es_proyector"] else ""
@@ -264,6 +265,7 @@ def generar_css_tema(tema: str = "oceano_oscuro") -> str:
     return f"""
 <style>
 :root, html, body, .light, .dark, .dark-theme {{
+  color-scheme: {esquema_nativo} !important;
   --oc-bg: {p['fondo']};
   --oc-surface: {p['superficie']};
   --oc-surface-2: {p['superficie2']};
@@ -296,8 +298,17 @@ def generar_css_tema(tema: str = "oceano_oscuro") -> str:
   --ring: {p['azul']};
 }}
 html, body, #root, #App, main, .App {{
+  color-scheme: {esquema_nativo} !important;
   background-color: {p['fondo']} !important;
   color: {p['texto']} !important;
+}}
+marimo-dropdown, marimo-number, marimo-slider, marimo-checkbox, select, input, textarea, option {{
+  color-scheme: {esquema_nativo} !important;
+}}
+select, input, textarea {{
+  background-color: {p['superficie']} !important;
+  color: {p['texto_fuerte']} !important;
+  border-color: {p['borde']} !important;
 }}
 [role="menu"], [data-radix-popper-content-wrapper] > div {{
   background-color: {p['superficie']} !important;
