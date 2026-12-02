@@ -171,27 +171,147 @@ marimo-callout-output[data-kind*="danger"] { background-color: #322226 !importan
 """
 
 
-def aplicar_tema_oceano_oscuro(mo: Any, plt: Any = None) -> Any:
-    """Aplica la paleta Océano Oscuro a Matplotlib y devuelve el bloque CSS para Marimo/HTML."""
+PALETA_CLARO_TECNICO: dict[str, str] = {
+    "fondo": "#ffffff",
+    "superficie": "#f8fafc",
+    "superficie2": "#f1f5f9",
+    "texto": "#1e293b",
+    "gris": "#64748b",
+    "rojo": "#dc2626",
+    "verde": "#15803d",
+    "azul": "#1d4ed8",
+    "amarillo": "#b45309",
+    "lila": "#7e22ce",
+    "naranja": "#c2410c",
+    "cian": "#0e7490",
+    "rosa": "#be185d",
+}
+
+_CSS_CLARO_TECNICO_INLINE = """
+<style>
+:root, html, body, .light, .dark, .dark-theme {
+  --oc-bg: #ffffff;
+  --oc-surface: #f8fafc;
+  --oc-surface-2: #f1f5f9;
+  --oc-fg: #1e293b;
+  --oc-muted: #64748b;
+  --oc-red: #dc2626;
+  --oc-green: #15803d;
+  --oc-blue: #1d4ed8;
+  --oc-yellow: #b45309;
+  --oc-purple: #7e22ce;
+  --oc-orange: #c2410c;
+  --oc-cyan: #0e7490;
+  --oc-pink: #be185d;
+  --background: #ffffff;
+  --foreground: #1e293b;
+  --card: #f8fafc;
+  --card-foreground: #1e293b;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #e2e8f0;
+  --accent-foreground: #0f172a;
+  --border: #cbd5e1;
+  --input: #cbd5e1;
+  --ring: #1d4ed8;
+}
+html, body, #root, #App, main, .App {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+}
+[role="menu"], [data-radix-popper-content-wrapper] > div {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+marimo-callout-output {
+  display: block;
+  background-color: #f8fafc !important;
+  border-radius: 8px;
+  padding: 0.2rem 0.55rem;
+}
+marimo-callout-output[data-kind*="success"] { background-color: #f0fdf4 !important; }
+marimo-callout-output[data-kind*="warn"] { background-color: #fffbeb !important; }
+marimo-callout-output[data-kind*="info"] { background-color: #eff6ff !important; }
+marimo-callout-output[data-kind*="danger"] { background-color: #fef2f2 !important; }
+.markdown h1, .prose h1 { color: #1d4ed8 !important; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2em; }
+.markdown h2, .prose h2 { color: #0e7490 !important; }
+.markdown h3, .prose h3 { color: #b45309 !important; }
+.markdown strong, .prose strong { color: #0f172a !important; }
+.markdown a, .prose a { color: #1d4ed8 !important; }
+.markdown code, .prose code { background-color: #f1f5f9 !important; color: #c2410c !important; padding: 0.12em 0.35em; border-radius: 4px; }
+.markdown blockquote, .prose blockquote { border-left: 3px solid #7e22ce !important; background-color: #f8fafc !important; color: #334155 !important; padding: 0.5rem 0.9rem; border-radius: 0 6px 6px 0; }
+.markdown table, .prose table { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; }
+.markdown th, .prose th { background-color: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+.markdown td, .prose td { border: 1px solid #e2e8f0 !important; color: #1e293b !important; }
+.katex, .katex-display { color: #0f172a !important; }
+</style>
+"""
+
+
+def selector_tema(mo: Any, oscuro_por_defecto: bool = True) -> Any:
+    """Crea el interruptor superior para alternar entre Modo Oscuro (Océano Oscuro) y Modo Claro."""
+    return mo.ui.switch(value=bool(oscuro_por_defecto), label="Modo Oscuro (Océano Oscuro)")
+
+
+def aplicar_tema(mo: Any, oscuro: bool = True, plt: Any = None) -> tuple[Any, str, dict[str, str]]:
+    """Aplica la paleta elegida (Océano Oscuro o Claro Técnico) a Matplotlib y CSS.
+
+    Devuelve `(css_html, nombre_tema, paleta_dict)` donde `nombre_tema` es
+    `"oceano_oscuro"` o `"claro"`.
+    """
+    paleta = PALETA_OCEANO_OSCURO if oscuro else PALETA_CLARO_TECNICO
+    nombre_tema = "oceano_oscuro" if oscuro else "claro"
     if plt is not None:
-        p = PALETA_OCEANO_OSCURO
         plt.rcParams.update(
             {
-                "figure.facecolor": p["fondo"],
-                "axes.facecolor": p["superficie"],
-                "axes.edgecolor": p["gris"],
-                "axes.labelcolor": p["texto"],
-                "text.color": p["texto"],
-                "xtick.color": p["texto"],
-                "ytick.color": p["texto"],
-                "grid.color": p["gris"],
+                "figure.facecolor": paleta["fondo"],
+                "axes.facecolor": paleta["superficie"],
+                "axes.edgecolor": paleta["gris"],
+                "axes.labelcolor": paleta["texto"],
+                "text.color": paleta["texto"],
+                "xtick.color": paleta["texto"],
+                "ytick.color": paleta["texto"],
+                "grid.color": paleta["gris"],
                 "grid.alpha": 0.35,
-                "legend.facecolor": p["superficie2"],
-                "legend.edgecolor": p["gris"],
-                "legend.labelcolor": p["texto"],
+                "legend.facecolor": paleta["superficie2"],
+                "legend.edgecolor": paleta["gris"],
+                "legend.labelcolor": paleta["texto"],
             }
         )
-    return mo.Html(_CSS_OCEANO_OSCURO_INLINE)
+    css_html = mo.Html(_CSS_OCEANO_OSCURO_INLINE if oscuro else _CSS_CLARO_TECNICO_INLINE)
+    return css_html, nombre_tema, paleta
+
+
+def aplicar_tema_oceano_oscuro(mo: Any, plt: Any = None) -> Any:
+    """Atajo retrocompatible que aplica directamente el tema Océano Oscuro."""
+    css_html, _, _ = aplicar_tema(mo, oscuro=True, plt=plt)
+    return css_html
+
+
+def estilo_mermaid_nodo(oscuro: bool = True, tipo: str = "normal") -> str:
+    """Devuelve la cadena CSS `fill:...,stroke:...,color:...` para un nodo Mermaid adaptado al tema."""
+    if oscuro:
+        mapa = {
+            "normal": "fill:#262a32,stroke:#61afef,color:#abb2bf,stroke-width:1.5px",
+            "cian": "fill:#262a32,stroke:#56b6c2,color:#abb2bf,stroke-width:1.5px",
+            "ok": "fill:#26362b,stroke:#98c379,color:#d7dce5,stroke-width:2px",
+            "alerta": "fill:#3a3122,stroke:#e5c07b,color:#d7dce5,stroke-width:2px",
+        }
+    else:
+        mapa = {
+            "normal": "fill:#f8fafc,stroke:#1d4ed8,color:#0f172a,stroke-width:1.5px",
+            "cian": "fill:#f0f9ff,stroke:#0e7490,color:#0f172a,stroke-width:1.5px",
+            "ok": "fill:#dcfce7,stroke:#15803d,color:#0f172a,stroke-width:2px",
+            "alerta": "fill:#fef3c7,stroke:#b45309,color:#0f172a,stroke-width:2px",
+        }
+    return mapa.get(tipo, mapa["normal"])
 
 
 # ==============================================================================
@@ -1121,9 +1241,10 @@ def generar_qr_svg(url: str, escala: int = 4) -> str:
 
 def exportar_html_compartible(
     archivo_py: str | Path,
-    interactivo_wasm: bool = True,
+    interactivo_wasm: bool = False,
     valores_vivos: dict[str, Any] | None = None,
     formato_vertical_movil: bool = True,
+    oscuro: bool = True,
 ) -> Path:
     """Exporta la memoria Marimo a .html inyectando los parámetros ajustados en vivo.
 
@@ -1206,11 +1327,12 @@ def exportar_html_compartible(
                 "-f",
             ]
         subprocess.run(cmd, check=True, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL)
-        # Inyectar CSS Océano Oscuro en <head> para evitar destello blanco mientras carga WebAssembly
+        # Inyectar CSS del tema activo en <head> para evitar destello al cargar
         if salida.exists():
             html_out = salida.read_text(encoding="utf-8")
+            css_head = _CSS_OCEANO_OSCURO_INLINE if oscuro else _CSS_CLARO_TECNICO_INLINE
             if "</head>" in html_out and "--oc-bg:" not in html_out:
-                html_out = html_out.replace("</head>", f"{_CSS_OCEANO_OSCURO_INLINE}\n</head>", 1)
+                html_out = html_out.replace("</head>", f"{css_head}\n</head>", 1)
                 salida.write_text(html_out, encoding="utf-8")
     finally:
         if tmp_py.exists():
@@ -1222,11 +1344,25 @@ def exportar_html_compartible(
 def tarjeta_qr_y_enlaces(
     mo: Any,
     ruta_archivo: str | Path,
-    interactivo_wasm: bool = True,
+    interactivo_wasm: bool = False,
     incluir_descarga_directa: bool = True,
+    tema: str = "oceano_oscuro",
 ) -> Any:
-    """Renderiza dos paneles simétricos (izquierda: App HTML en Vivo | derecha: Repo GitHub)
-    con estética Océano Oscuro, cada uno con su QR, título, leyenda y botón para copiar enlace."""
+    """Renderiza dos paneles simétricos (izquierda: App HTML | derecha: Proyecto GitHub)
+    adaptados al tema activo (`oceano_oscuro` o `claro`), cada uno con QR, título, leyenda y botón copiar."""
+    osc = tema == "oceano_oscuro"
+    c_card = "#262a32" if osc else "#f8fafc"
+    c_txt = "#abb2bf" if osc else "#334155"
+    c_cian = "#56b6c2" if osc else "#0e7490"
+    c_verde = "#98c379" if osc else "#15803d"
+    c_azul = "#61afef" if osc else "#1d4ed8"
+    c_btn_fg = "#1e2127" if osc else "#ffffff"
+    c_code_bg = "#2c313c" if osc else "#e2e8f0"
+    c_code_fg = "#d19a66" if osc else "#c2410c"
+    c_sombra = "rgba(0,0,0,0.28)" if osc else "rgba(15,23,42,0.08)"
+    c_dl_bg = "#2c313c" if osc else "#ffffff"
+    c_dl_fg = "#e5c07b" if osc else "#b45309"
+
     ruta_p = Path(ruta_archivo)
     info = detectar_enlaces_github(ruta_p)
     qr_vivo_svg = generar_qr_svg(info["url_interactivo"], escala=4)
@@ -1240,15 +1376,18 @@ def tarjeta_qr_y_enlaces(
 
     est = info.get("estado_remoto", "desconocido")
     if est == "actualizado":
+        b_bg = "#26362b" if osc else "#dcfce7"
         badge_sync = (
-            '<span style="background:#26362b; color:#98c379; border:1px solid #98c379; '
+            f'<span style="background:{b_bg}; color:{c_verde}; border:1px solid {c_verde}; '
             'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">'
             '✓ Sincronizado en GitHub Pages</span>'
         )
     elif est in ("no_subido", "desactualizado"):
         txt_b = "⚠ Pendiente de subir a GitHub" if est == "no_subido" else "⚠ Cambios locales sin subir"
+        w_bg = "#3a3122" if osc else "#fef3c7"
+        w_fg = "#e5c07b" if osc else "#b45309"
         badge_sync = (
-            f'<span style="background:#3a3122; color:#e5c07b; border:1px solid #e5c07b; '
+            f'<span style="background:{w_bg}; color:{w_fg}; border:1px solid {w_fg}; '
             f'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">{txt_b}</span>'
         )
     else:
@@ -1261,58 +1400,58 @@ def tarjeta_qr_y_enlaces(
         tam_kb = ruta_p.stat().st_size / 1024.0
         boton_descarga_html = (
             f'<a download="{nombre_dl}" href="data:text/html;base64,{b64_html}" '
-            f'style="display:inline-block; padding:8px 13px; background:#2c313c; color:#e5c07b; '
-            f'border:1px solid #e5c07b; text-decoration:none; border-radius:7px; font-size:12px; font-weight:600;">'
+            f'style="display:inline-block; padding:8px 13px; background:{c_dl_bg}; color:{c_dl_fg}; '
+            f'border:1px solid {c_dl_fg}; text-decoration:none; border-radius:7px; font-size:12px; font-weight:600;">'
             f'⬇ Descargar .html ({tam_kb:.0f} KB)</a>'
         )
 
     leyenda_izq = (
         "Abre la memoria interactiva en el navegador (formato vertical para celular) con los parámetros actuales listos para mover en vivo."
         if interactivo_wasm
-        else "Abre la instantánea estática de la memoria de cálculo directamente en el navegador sin instalar Python."
+        else "Abre la versión HTML ligera de la memoria de cálculo directamente en el navegador (carga instantánea, ideal para celular)."
     )
 
     js_copy_vivo = (
         f"navigator.clipboard.writeText('{url_vivo_esc}'); "
-        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace en vivo', 1800);"
+        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace HTML', 1800);"
     )
     js_copy_gh = (
         f"navigator.clipboard.writeText('{url_gh_esc}'); "
-        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace GitHub', 1800);"
+        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace proyecto GitHub', 1800);"
     )
 
     html_card = f"""
-    <div style="font-family:system-ui,-apple-system,sans-serif; margin-top:10px; color:#abb2bf;">
+    <div style="font-family:system-ui,-apple-system,sans-serif; margin-top:10px; color:{c_txt};">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <span style="font-size:12px; color:#56b6c2; font-weight:700;">
-          {repo_esc} · rama <code style="background:#2c313c; color:#d19a66; padding:2px 6px; border-radius:4px;">{rama_esc}</code> · {archivo_esc}
+        <span style="font-size:12px; color:{c_cian}; font-weight:700;">
+          {repo_esc} · rama <code style="background:{c_code_bg}; color:{c_code_fg}; padding:2px 6px; border-radius:4px;">{rama_esc}</code> · {archivo_esc}
         </span>
         {badge_sync}
       </div>
 
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:stretch;">
-        <!-- PANEL IZQUIERDO: APP HTML EN VIVO -->
+        <!-- PANEL IZQUIERDO: HTML EN GITHUB PAGES -->
         <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
-                    padding:20px 18px; border-radius:12px; background:#262a32; border:1.5px solid #98c379;
-                    box-shadow:0 4px 14px rgba(0,0,0,0.28);">
-          <div style="font-size:15px; font-weight:700; color:#98c379; margin-bottom:12px;">
-            Abrir Memoria en Vivo (GitHub Pages)
+                    padding:20px 18px; border-radius:12px; background:{c_card}; border:1.5px solid {c_verde};
+                    box-shadow:0 4px 14px {c_sombra};">
+          <div style="font-size:15px; font-weight:700; color:{c_verde}; margin-bottom:12px;">
+            Abrir Memoria HTML (GitHub Pages)
           </div>
-          <div style="background:#ffffff; padding:10px; border-radius:10px; margin-bottom:12px; display:inline-block;">
+          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px; display:inline-block;">
             {qr_vivo_svg}
           </div>
-          <p style="font-size:12.5px; color:#abb2bf; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
+          <p style="font-size:12.5px; color:{c_txt}; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
             {leyenda_izq}
           </p>
           <a href="{url_vivo_esc}" target="_blank" rel="noopener"
-             style="font-size:11.5px; color:#56b6c2; word-break:break-all; margin-bottom:14px;">
+             style="font-size:11.5px; color:{c_cian}; word-break:break-all; margin-bottom:14px;">
             {url_vivo_esc}
           </a>
           <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
             <button onclick="{js_copy_vivo}"
-                    style="cursor:pointer; padding:8px 14px; background:#98c379; color:#1e2127; border:none;
+                    style="cursor:pointer; padding:8px 14px; background:{c_verde}; color:{c_btn_fg}; border:none;
                            border-radius:7px; font-size:12.5px; font-weight:700;">
-              Copiar enlace en vivo
+              Copiar enlace HTML
             </button>
             {boton_descarga_html}
           </div>
@@ -1320,24 +1459,24 @@ def tarjeta_qr_y_enlaces(
 
         <!-- PANEL DERECHO: REPOSITORIO PRINCIPAL DEL PROYECTO EN GITHUB -->
         <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
-                    padding:20px 18px; border-radius:12px; background:#262a32; border:1.5px solid #61afef;
-                    box-shadow:0 4px 14px rgba(0,0,0,0.28);">
-          <div style="font-size:15px; font-weight:700; color:#61afef; margin-bottom:12px;">
+                    padding:20px 18px; border-radius:12px; background:{c_card}; border:1.5px solid {c_azul};
+                    box-shadow:0 4px 14px {c_sombra};">
+          <div style="font-size:15px; font-weight:700; color:{c_azul}; margin-bottom:12px;">
             Repositorio del Proyecto ({_html.escape(info.get("proyecto", "proyecto"))})
           </div>
-          <div style="background:#ffffff; padding:10px; border-radius:10px; margin-bottom:12px; display:inline-block;">
+          <div style="background:#ffffff; padding:10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px; display:inline-block;">
             {qr_gh_svg}
           </div>
-          <p style="font-size:12.5px; color:#abb2bf; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
+          <p style="font-size:12.5px; color:{c_txt}; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
             Accedé a la carpeta principal del proyecto <strong>{_html.escape(info.get("proyecto", ""))}</strong> en GitHub (wiki, cálculos Marimo, piezas FreeCAD y planos).
           </p>
           <a href="{url_gh_esc}" target="_blank" rel="noopener"
-             style="font-size:11.5px; color:#61afef; word-break:break-all; margin-bottom:14px;">
+             style="font-size:11.5px; color:{c_azul}; word-break:break-all; margin-bottom:14px;">
             {url_gh_esc}
           </a>
           <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
             <button onclick="{js_copy_gh}"
-                    style="cursor:pointer; padding:8px 14px; background:#61afef; color:#1e2127; border:none;
+                    style="cursor:pointer; padding:8px 14px; background:{c_azul}; color:{c_btn_fg}; border:none;
                            border-radius:7px; font-size:12.5px; font-weight:700;">
               Copiar enlace proyecto GitHub
             </button>

@@ -16,7 +16,6 @@ __generated_with = "0.26.0"
 app = marimo.App(
     width="medium",
     app_title="Demo Integral Cubilote — Marimo + Obsidian + FreeCAD",
-    layout_file="layouts/01_demo_integral_cubilote.slides.json",
 )
 
 
@@ -42,14 +41,14 @@ def _():
 
     ureg = pint.UnitRegistry()
     Q_ = ureg.Quantity
-    tema_css = mch.aplicar_tema_oceano_oscuro(mo, plt=plt)
-    return Path, Q_, mch, mo, np, plt, sys, tema_css
+    return Path, Q_, mch, mo, np, plt, sys
 
 
 @app.cell
 def _(mch, mo):
     # INICIO_VALORES_VIVOS
     VALORES_INICIALES = {
+        "modo_oscuro": True,
         "d_int": 260.0,
         "r_tob": 0.20,
         "q_esp": 95.0,
@@ -61,6 +60,8 @@ def _(mch, mo):
         "modo_cano": "Automático (caño Sch 40 más cercano)",
     }
     # FIN_VALORES_VIVOS
+
+    sw_tema = mch.selector_tema(mo, oscuro_por_defecto=bool(VALORES_INICIALES.get("modo_oscuro", True)))
 
     # Estados reactivos compartidos (permiten tener sliders gruesos y finos sincronizados en varias slides)
     get_d_int, set_d_int = mch.crear_estado_param(mo, VALORES_INICIALES["d_int"])
@@ -77,6 +78,7 @@ def _(mch, mo):
         set_esbeltez,
         set_q_esp,
         set_r_tob,
+        sw_tema,
     )
 
 
@@ -93,7 +95,7 @@ def _(
     set_esbeltez,
     set_q_esp,
     set_r_tob,
-    tema_css,
+    sw_tema,
 ):
     # Slide 1: Portada y Controles Maestros (ajuste grueso)
     ctrl_d_s1 = mch.controles_sincronizados(
@@ -138,10 +140,16 @@ def _(
 
     mo.vstack(
         [
-            tema_css,
+            mo.hstack(
+                [
+                    mo.md("# Demo Integral: Horno de Cubilote Didáctico"),
+                    sw_tema,
+                ],
+                justify="space-between",
+                align="center",
+            ),
             mo.md(
                 """
-                # Demo Integral: Horno de Cubilote Didáctico
                 **Ecosistema Marimo + Obsidian (Zettelkasten) + FreeCAD**
 
                 > **Tip de presentación:** presioná `Ctrl + .` para ver como aplicación limpia y probá cambiar el diseño arriba a la derecha a **Slides**. Los controles de ajuste fino en las diapositivas de gráficos están **sincronizados bidireccionalmente** con estos controles maestros.
@@ -170,10 +178,17 @@ def _(
     get_q_esp,
     get_r_tob,
     mch,
+    mo,
     np,
+    plt,
     sl_h_crisol,
     sl_n_toberas,
+    sw_tema,
 ):
+    # Tema activo (Claro / Océano Oscuro) aplicado a CSS y Matplotlib
+    es_oscuro = bool(sw_tema.value)
+    tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, oscuro=es_oscuro, plt=plt)
+
     # Núcleo de cálculo con unidades físicas verificadas (pint) + adopción comercial
     D_int = Q_(get_d_int(), "mm")
     r_tob = float(get_r_tob())
@@ -210,6 +225,7 @@ def _(
     r_tob_real = float((A_tob_real / A_horno).to("dimensionless").magnitude)
     Q_aire = (q_esp * A_horno.to("m**2")).to("m**3 / min")
     v_tob_real = (Q_aire / A_tob_real.to("m**2")).to("m / s")
+    tema_css
     return (
         A_horno,
         A_tob_real,
@@ -222,11 +238,14 @@ def _(
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
+        es_oscuro,
         esbeltez,
         esp_chapa,
         esp_refr,
         h_crisol,
         n_tob,
+        nombre_tema,
+        paleta,
         q_esp,
         r_tob,
         r_tob_real,
@@ -402,6 +421,7 @@ def _(
     mch,
     mo,
     n_tob,
+    nombre_tema,
     set_d_int,
     set_esbeltez,
 ):
@@ -421,6 +441,7 @@ def _(
         h_util_mm=H_util.magnitude,
         d_tobera_mm=d_tob_adop.magnitude,
         n_toberas=n_tob,
+        tema=nombre_tema,
     )
 
     panel_derecho_svg = mo.vstack(
@@ -452,12 +473,14 @@ def _(
     adop_cano,
     d_tob_adop,
     d_tob_teo,
+    es_oscuro,
     get_q_esp,
     get_r_tob,
     mch,
     mo,
     n_tob,
     np,
+    paleta,
     plt,
     r_tob,
     set_q_esp,
@@ -477,30 +500,29 @@ def _(
     d_tob_curva = 2 * np.sqrt((r_tob * a_rango / n_tob) / np.pi)
 
     fig, ax = plt.subplots(figsize=(6.2, 3.5))
-    ax.plot(d_rango, d_tob_curva, color="#61afef", linewidth=2.2, label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})")
+    ax.plot(d_rango, d_tob_curva, color=paleta["azul"], linewidth=2.2, label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})")
     for it in mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"]:
         if 18 <= it["d_int_mm"] <= 70:
-            ax.axhline(it["d_int_mm"], color="#5c6370", linestyle=":", linewidth=0.9)
-            ax.text(163, it["d_int_mm"] + 0.8, it["designacion"].split(" Sch")[0], fontsize=7.5, color="#abb2bf")
+            ax.axhline(it["d_int_mm"], color=paleta["gris"], linestyle=":", linewidth=0.9)
+            ax.text(163, it["d_int_mm"] + 0.8, it["designacion"].split(" Sch")[0], fontsize=7.5, color=paleta["texto"])
 
-    ax.scatter([D_int.magnitude], [d_tob_teo.magnitude], color="#e5c07b", s=60, zorder=5, label="Punto teórico")
-    ax.scatter([D_int.magnitude], [d_tob_adop.magnitude], color="#98c379", s=75, marker="s", zorder=6, label="Caño Sch 40 adoptado")
+    ax.scatter([D_int.magnitude], [d_tob_teo.magnitude], color=paleta["amarillo"], s=60, zorder=5, label="Punto teórico")
+    ax.scatter([D_int.magnitude], [d_tob_adop.magnitude], color=paleta["verde"], s=75, marker="s", zorder=6, label="Caño Sch 40 adoptado")
     ax.set_xlabel("Diámetro interno del crisol D_int [mm]")
     ax.set_ylabel("Diámetro interno de tobera [mm]")
-    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica", color="#56b6c2")
+    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica", color=paleta["cian"])
     ax.grid(True, alpha=0.35)
     ax.legend(loc="upper left", fontsize=8)
     plt.tight_layout()
 
-    color_nodo_v = "#26362b" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#3a3122"
-    borde_nodo_v = "#98c379" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#e5c07b"
+    est_z = "ok" if 12.0 <= v_tob_real.magnitude <= 25.0 else "alerta"
     desig_segura = mch.etiqueta_mermaid(adop_cano["designacion"])
     diagrama_mermaid_str = f"""flowchart LR
     S["Soplador<br/>Q = {Q_aire.magnitude:.2f} m³/min"] --> C["{desig_segura}<br/>{n_tob} × Øint {d_tob_adop.magnitude:.1f} mm"]
     C --> Z["Zona de Fusión<br/>v = {v_tob_real.magnitude:.1f} m/s"]
-    style S fill:#262a32,stroke:#61afef,color:#abb2bf,stroke-width:1.5px
-    style C fill:#262a32,stroke:#56b6c2,color:#abb2bf,stroke-width:1.5px
-    style Z fill:{color_nodo_v},stroke:{borde_nodo_v},color:#d7dce5,stroke-width:2px"""
+    style S {mch.estilo_mermaid_nodo(es_oscuro, "normal")}
+    style C {mch.estilo_mermaid_nodo(es_oscuro, "cian")}
+    style Z {mch.estilo_mermaid_nodo(es_oscuro, est_z)}"""
 
     mo.vstack(
         [
@@ -679,12 +701,14 @@ def _(
     dd_refractario,
     dd_tipo_html,
     diagrama_mermaid_str,
+    es_oscuro,
     get_d_int,
     get_esbeltez,
     get_q_esp,
     get_r_tob,
     mch,
     mo,
+    nombre_tema,
     reg,
     sl_h_crisol,
     sl_n_toberas,
@@ -694,6 +718,7 @@ def _(
     modo_wasm_sel = bool(dd_tipo_html.value)
 
     valores_vivos_actuales = {
+        "modo_oscuro": es_oscuro,
         "d_int": float(get_d_int()),
         "r_tob": float(get_r_tob()),
         "q_esp": float(get_q_esp()),
@@ -741,6 +766,7 @@ def _(
                 __file__,
                 interactivo_wasm=modo_wasm_sel,
                 valores_vivos=valores_vivos_actuales,
+                oscuro=es_oscuro,
             )
             msg_push = ""
             if chk_push_gh.value:
@@ -767,6 +793,7 @@ def _(
             ruta_archivo=ruta_html_objetivo,
             interactivo_wasm=modo_wasm_sel,
             incluir_descarga_directa=(not es_wasm_browser),
+            tema=nombre_tema,
         )
     )
 
