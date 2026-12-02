@@ -16,7 +16,6 @@ __generated_with = "0.26.0"
 app = marimo.App(
     width="medium",
     app_title="Demo Integral Cubilote — Marimo + Obsidian + FreeCAD",
-    layout_file="layouts/01_demo_integral_cubilote.slides.json",
 )
 
 
@@ -42,7 +41,8 @@ def _():
 
     ureg = pint.UnitRegistry()
     Q_ = ureg.Quantity
-    return Path, Q_, mch, mo, np, plt, sys
+    tema_css = mch.aplicar_tema_oceano_oscuro(mo, plt=plt)
+    return Path, Q_, mch, mo, np, plt, sys, tema_css
 
 
 @app.cell
@@ -92,6 +92,7 @@ def _(
     set_esbeltez,
     set_q_esp,
     set_r_tob,
+    tema_css,
 ):
     # Slide 1: Portada y Controles Maestros (ajuste grueso)
     ctrl_d_s1 = mch.controles_sincronizados(
@@ -136,6 +137,7 @@ def _(
 
     mo.vstack(
         [
+            tema_css,
             mo.md(
                 """
                 # Demo Integral: Horno de Cubilote Didáctico
@@ -474,28 +476,30 @@ def _(
     d_tob_curva = 2 * np.sqrt((r_tob * a_rango / n_tob) / np.pi)
 
     fig, ax = plt.subplots(figsize=(6.2, 3.5))
-    ax.plot(d_rango, d_tob_curva, color="#1d4ed8", linewidth=2, label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})")
+    ax.plot(d_rango, d_tob_curva, color="#61afef", linewidth=2.2, label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})")
     for it in mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"]:
         if 18 <= it["d_int_mm"] <= 70:
-            ax.axhline(it["d_int_mm"], color="#9ca3af", linestyle=":", linewidth=0.9)
-            ax.text(163, it["d_int_mm"] + 0.8, it["designacion"].split(" Sch")[0], fontsize=7.5, color="#6b7280")
+            ax.axhline(it["d_int_mm"], color="#5c6370", linestyle=":", linewidth=0.9)
+            ax.text(163, it["d_int_mm"] + 0.8, it["designacion"].split(" Sch")[0], fontsize=7.5, color="#abb2bf")
 
-    ax.scatter([D_int.magnitude], [d_tob_teo.magnitude], color="#f59e0b", s=55, zorder=5, label="Punto teórico")
-    ax.scatter([D_int.magnitude], [d_tob_adop.magnitude], color="#16a34a", s=70, marker="s", zorder=6, label="Caño Sch 40 adoptado")
+    ax.scatter([D_int.magnitude], [d_tob_teo.magnitude], color="#e5c07b", s=60, zorder=5, label="Punto teórico")
+    ax.scatter([D_int.magnitude], [d_tob_adop.magnitude], color="#98c379", s=75, marker="s", zorder=6, label="Caño Sch 40 adoptado")
     ax.set_xlabel("Diámetro interno del crisol D_int [mm]")
     ax.set_ylabel("Diámetro interno de tobera [mm]")
-    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica")
+    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica", color="#56b6c2")
     ax.grid(True, alpha=0.35)
     ax.legend(loc="upper left", fontsize=8)
     plt.tight_layout()
 
-    color_nodo_v = "#dcfce7" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#fef3c7"
-    borde_nodo_v = "#16a34a" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#d97706"
+    color_nodo_v = "#26362b" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#3a3122"
+    borde_nodo_v = "#98c379" if 12.0 <= v_tob_real.magnitude <= 25.0 else "#e5c07b"
     desig_segura = mch.etiqueta_mermaid(adop_cano["designacion"])
     diagrama_mermaid_str = f"""flowchart LR
     S["Soplador<br/>Q = {Q_aire.magnitude:.2f} m³/min"] --> C["{desig_segura}<br/>{n_tob} × Øint {d_tob_adop.magnitude:.1f} mm"]
     C --> Z["Zona de Fusión<br/>v = {v_tob_real.magnitude:.1f} m/s"]
-    style Z fill:{color_nodo_v},stroke:{borde_nodo_v},stroke-width:2px"""
+    style S fill:#262a32,stroke:#61afef,color:#abb2bf,stroke-width:1.5px
+    style C fill:#262a32,stroke:#56b6c2,color:#abb2bf,stroke-width:1.5px
+    style Z fill:{color_nodo_v},stroke:{borde_nodo_v},color:#d7dce5,stroke-width:2px"""
 
     mo.vstack(
         [
@@ -762,7 +766,6 @@ def _(
     )
 
     mo.vstack(bloques_pie)
-    return
 
 
 if __name__ == "__main__":

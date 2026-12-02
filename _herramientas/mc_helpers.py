@@ -84,6 +84,101 @@ def _extraer_magnitud_unidad(val: Any, unidad_salida: str | None = None) -> tupl
 
 
 # ==============================================================================
+# 0b. PALETA Y TEMA VISUAL "OCÉANO OSCURO" (Xournal++ oceano_oscuro.gpl)
+# ==============================================================================
+PALETA_OCEANO_OSCURO: dict[str, str] = {
+    "fondo": "#1e2127",        # Fondo Azul Noche (30, 33, 39)
+    "superficie": "#262a32",   # Superficie elevada
+    "superficie2": "#2c313c",  # Superficie secundaria
+    "texto": "#abb2bf",        # Texto Ceniza (171, 178, 191)
+    "gris": "#5c6370",         # Gris Secundario (92, 99, 112)
+    "rojo": "#e06c75",         # Rojo Suave (224, 108, 117)
+    "verde": "#98c379",        # Verde Menta (152, 195, 121)
+    "azul": "#61afef",         # Azul Claro (97, 175, 239)
+    "amarillo": "#e5c07b",     # Amarillo Dorado (229, 192, 123)
+    "lila": "#c678dd",         # Lila (198, 120, 221)
+    "naranja": "#d19a66",      # Naranja Durazno (209, 154, 102)
+    "cian": "#56b6c2",         # Cian Aqua (86, 182, 194)
+    "rosa": "#e08ca9",         # Rosa Magenta (224, 140, 169)
+}
+
+_CSS_OCEANO_OSCURO_INLINE = """
+<style>
+:root, html, body, .dark {
+  --oc-bg: #1e2127;
+  --oc-surface: #262a32;
+  --oc-surface-2: #2c313c;
+  --oc-fg: #abb2bf;
+  --oc-muted: #5c6370;
+  --oc-red: #e06c75;
+  --oc-green: #98c379;
+  --oc-blue: #61afef;
+  --oc-yellow: #e5c07b;
+  --oc-purple: #c678dd;
+  --oc-orange: #d19a66;
+  --oc-cyan: #56b6c2;
+  --oc-pink: #e08ca9;
+  --background: 220 13% 13.5%;
+  --foreground: 219 14% 71%;
+  --card: 220 13% 17%;
+  --card-foreground: 219 14% 71%;
+  --popover: 220 13% 17%;
+  --popover-foreground: 219 14% 71%;
+  --primary: 207 82% 66%;
+  --primary-foreground: 220 13% 13.5%;
+  --secondary: 220 13% 21%;
+  --secondary-foreground: 219 14% 71%;
+  --muted: 220 13% 20%;
+  --muted-foreground: 220 9% 55%;
+  --accent: 220 13% 22%;
+  --accent-foreground: 219 14% 85%;
+  --border: 220 10% 28%;
+  --input: 220 10% 28%;
+  --ring: 207 82% 66%;
+}
+html, body, #root, #App, main, .App {
+  background-color: #1e2127 !important;
+  color: #abb2bf !important;
+}
+.markdown h1, .prose h1 { color: #61afef !important; border-bottom: 1px solid #353b45; padding-bottom: 0.2em; }
+.markdown h2, .prose h2 { color: #56b6c2 !important; }
+.markdown h3, .prose h3 { color: #e5c07b !important; }
+.markdown strong, .prose strong { color: #d7dce5 !important; }
+.markdown a, .prose a { color: #61afef !important; }
+.markdown code, .prose code { background-color: #2c313c !important; color: #d19a66 !important; padding: 0.12em 0.35em; border-radius: 4px; }
+.markdown blockquote, .prose blockquote { border-left: 3px solid #c678dd !important; background-color: #262a32 !important; color: #abb2bf !important; padding: 0.5rem 0.9rem; border-radius: 0 6px 6px 0; }
+.markdown table, .prose table { background-color: #262a32 !important; border: 1px solid #353b45 !important; }
+.markdown th, .prose th { background-color: #2c313c !important; color: #56b6c2 !important; border: 1px solid #3b4252 !important; }
+.markdown td, .prose td { border: 1px solid #353b45 !important; color: #abb2bf !important; }
+.katex, .katex-display { color: #d7dce5 !important; }
+</style>
+"""
+
+
+def aplicar_tema_oceano_oscuro(mo: Any, plt: Any = None) -> Any:
+    """Aplica la paleta Océano Oscuro a Matplotlib y devuelve el bloque CSS para Marimo/HTML."""
+    if plt is not None:
+        p = PALETA_OCEANO_OSCURO
+        plt.rcParams.update(
+            {
+                "figure.facecolor": p["fondo"],
+                "axes.facecolor": p["superficie"],
+                "axes.edgecolor": p["gris"],
+                "axes.labelcolor": p["texto"],
+                "text.color": p["texto"],
+                "xtick.color": p["texto"],
+                "ytick.color": p["texto"],
+                "grid.color": p["gris"],
+                "grid.alpha": 0.35,
+                "legend.facecolor": p["superficie2"],
+                "legend.edgecolor": p["gris"],
+                "legend.labelcolor": p["texto"],
+            }
+        )
+    return mo.Html(_CSS_OCEANO_OSCURO_INLINE)
+
+
+# ==============================================================================
 # 1. MÓDULO 1: BLOQUES ESTILO MATHCAD Y SEMÁFOROS DE VERIFICACIÓN
 # ==============================================================================
 def ecuacion_mathcad(
@@ -319,29 +414,43 @@ def tarjeta_adopcion_comercial(mo: Any, titulo: str, resultado_adop: dict[str, A
 class LienzoSVG:
     """Generador ligero de croquis técnicos paramétricos en SVG sin dependencias externas."""
 
-    def __init__(self, ancho: int = 560, alto: int = 500, fondo: str = "#ffffff"):
+    def __init__(self, ancho: int = 560, alto: int = 500, fondo: str | None = None, tema: str = "oceano_oscuro"):
         self.ancho = ancho
         self.alto = alto
-        self.fondo = fondo
+        self.tema = tema
+        self.oscuro = tema == "oceano_oscuro"
+        self.fondo = fondo or (PALETA_OCEANO_OSCURO["fondo"] if self.oscuro else "#ffffff")
         self.elementos: list[str] = []
 
     def _defs(self) -> str:
-        return """
+        if self.oscuro:
+            c_acero = "#9da5b4"
+            c_refr_bg = "#2d2820"
+            c_refr_ln = "#d19a66"
+            c_refr_dot = "#e5c07b"
+            c_flecha = "#61afef"
+        else:
+            c_acero = "#374151"
+            c_refr_bg = "#fef3c7"
+            c_refr_ln = "#d97706"
+            c_refr_dot = "#b45309"
+            c_flecha = "#1d4ed8"
+        return f"""
         <defs>
           <pattern id="rayado_acero" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#374151" stroke-width="1.2" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="{c_acero}" stroke-width="1.2" />
           </pattern>
           <pattern id="trama_refractario" width="12" height="12" patternUnits="userSpaceOnUse">
-            <rect width="12" height="12" fill="#fef3c7" />
-            <path d="M 0 6 L 12 6 M 6 0 L 6 6" stroke="#d97706" stroke-width="0.9" opacity="0.65" />
-            <circle cx="3" cy="9" r="0.8" fill="#b45309" opacity="0.6" />
-            <circle cx="9" cy="3" r="0.8" fill="#b45309" opacity="0.6" />
+            <rect width="12" height="12" fill="{c_refr_bg}" />
+            <path d="M 0 6 L 12 6 M 6 0 L 6 6" stroke="{c_refr_ln}" stroke-width="0.9" opacity="0.7" />
+            <circle cx="3" cy="9" r="0.8" fill="{c_refr_dot}" opacity="0.65" />
+            <circle cx="9" cy="3" r="0.8" fill="{c_refr_dot}" opacity="0.65" />
           </pattern>
           <marker id="flecha_ini" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
-            <polygon points="8 0, 0 3, 8 6" fill="#1d4ed8" />
+            <polygon points="8 0, 0 3, 8 6" fill="{c_flecha}" />
           </marker>
           <marker id="flecha_fin" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#1d4ed8" />
+            <polygon points="0 0, 8 3, 0 6" fill="{c_flecha}" />
           </marker>
         </defs>
         """
@@ -353,44 +462,52 @@ class LienzoSVG:
         w: float,
         h: float,
         relleno: str = "none",
-        borde: str = "#111827",
+        borde: str | None = None,
         grosor: float = 1.5,
         tooltip: str = "",
         opacidad: float = 1.0,
     ) -> None:
+        borde_c = borde if borde is not None else ("#abb2bf" if self.oscuro else "#111827")
         title = f"<title>{_html.escape(tooltip)}</title>" if tooltip else ""
         self.elementos.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
-            f'fill="{relleno}" stroke="{borde}" stroke-width="{grosor}" opacity="{opacidad}">{title}</rect>'
+            f'fill="{relleno}" stroke="{borde_c}" stroke-width="{grosor}" opacity="{opacidad}">{title}</rect>'
         )
 
     def linea_eje(self, x1: float, y1: float, x2: float, y2: float) -> None:
+        c_eje = "#e06c75" if self.oscuro else "#dc2626"
         self.elementos.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="#dc2626" stroke-width="1.1" stroke-dasharray="14,4,3,4" />'
+            f'stroke="{c_eje}" stroke-width="1.15" stroke-dasharray="14,4,3,4" />'
         )
 
     def cota_horizontal(self, x1: float, x2: float, y_obj: float, y_cota: float, texto: str) -> None:
+        c_aux = "#5c6370" if self.oscuro else "#60a5fa"
+        c_ln = "#61afef" if self.oscuro else "#1d4ed8"
+        c_txt = "#61afef" if self.oscuro else "#1e3a8a"
         self.elementos.append(
-            f'<line x1="{x1:.1f}" y1="{y_obj:.1f}" x2="{x1:.1f}" y2="{y_cota:.1f}" stroke="#60a5fa" stroke-width="0.9" />'
-            f'<line x1="{x2:.1f}" y1="{y_obj:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" stroke="#60a5fa" stroke-width="0.9" />'
+            f'<line x1="{x1:.1f}" y1="{y_obj:.1f}" x2="{x1:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
+            f'<line x1="{x2:.1f}" y1="{y_obj:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x1:.1f}" y1="{y_cota:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" '
-            f'stroke="#1d4ed8" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
+            f'stroke="{c_ln}" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
             f'<text x="{(x1 + x2) / 2:.1f}" y="{y_cota - 5:.1f}" text-anchor="middle" '
-            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#1e3a8a">{texto}</text>'
+            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_txt}">{_html.escape(texto)}</text>'
         )
 
     def cota_vertical(self, x_obj: float, x_cota: float, y1: float, y2: float, texto: str) -> None:
         ym = (y1 + y2) / 2
         offset_txt = 14 if x_cota >= x_obj else -14
+        c_aux = "#5c6370" if self.oscuro else "#60a5fa"
+        c_ln = "#61afef" if self.oscuro else "#1d4ed8"
+        c_txt = "#61afef" if self.oscuro else "#1e3a8a"
         self.elementos.append(
-            f'<line x1="{x_obj:.1f}" y1="{y1:.1f}" x2="{x_cota:.1f}" y2="{y1:.1f}" stroke="#60a5fa" stroke-width="0.9" />'
-            f'<line x1="{x_obj:.1f}" y1="{y2:.1f}" x2="{x_cota:.1f}" y2="{y2:.1f}" stroke="#60a5fa" stroke-width="0.9" />'
+            f'<line x1="{x_obj:.1f}" y1="{y1:.1f}" x2="{x_cota:.1f}" y2="{y1:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
+            f'<line x1="{x_obj:.1f}" y1="{y2:.1f}" x2="{x_cota:.1f}" y2="{y2:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x_cota:.1f}" y1="{y1:.1f}" x2="{x_cota:.1f}" y2="{y2:.1f}" '
-            f'stroke="#1d4ed8" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
+            f'stroke="{c_ln}" stroke-width="1.2" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
             f'<text x="{x_cota + offset_txt:.1f}" y="{ym:.1f}" text-anchor="middle" '
             f'transform="rotate(-90 {x_cota + offset_txt:.1f} {ym:.1f})" '
-            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#1e3a8a">{texto}</text>'
+            f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_txt}">{_html.escape(texto)}</text>'
         )
 
     def texto(
@@ -399,21 +516,23 @@ class LienzoSVG:
         y: float,
         txt: str,
         size: float = 11.5,
-        color: str = "#111827",
+        color: str | None = None,
         anchor: str = "middle",
         bold: bool = False,
     ) -> None:
         fw = "bold" if bold else "normal"
+        c_txt = color if color is not None else ("#abb2bf" if self.oscuro else "#111827")
         self.elementos.append(
             f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" '
-            f'font-family="sans-serif" font-size="{size}" font-weight="{fw}" fill="{color}">{_html.escape(txt)}</text>'
+            f'font-family="sans-serif" font-size="{size}" font-weight="{fw}" fill="{c_txt}">{_html.escape(txt)}</text>'
         )
 
     def to_svg(self) -> str:
         cuerpo = "\n  ".join(self.elementos)
+        borde_svg = "#3b4252" if self.oscuro else "#e5e7eb"
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.ancho} {self.alto}" '
-            f'width="100%" style="max-width:{self.ancho}px; border:1px solid #e5e7eb; border-radius:8px; background:{self.fondo};">\n'
+            f'width="100%" style="max-width:{self.ancho}px; border:1px solid {borde_svg}; border-radius:8px; background:{self.fondo};">\n'
             f"{self._defs()}\n  {cuerpo}\n</svg>"
         )
 
@@ -429,13 +548,14 @@ def croquis_corte_cubilote_svg(
     h_util_mm: float,
     d_tobera_mm: float,
     n_toberas: int,
+    tema: str = "oceano_oscuro",
 ) -> LienzoSVG:
     """Dibuja un corte longitudinal paramétrico acotado del cubilote en tiempo real."""
-    svg = LienzoSVG(ancho=540, alto=490)
+    svg = LienzoSVG(ancho=540, alto=490, tema=tema)
+    osc = svg.oscuro
     d_ext_mm = d_int_mm + 2.0 * (esp_refr_mm + esp_chapa_mm)
     h_total_mm = h_crisol_mm + h_util_mm
 
-    # Escala automática para encajar siempre prolijo en el área de dibujo
     escala = min(230.0 / max(d_ext_mm, 1.0), 330.0 / max(h_total_mm, 1.0))
     cx = 250.0
     y_base = 415.0
@@ -443,8 +563,7 @@ def croquis_corte_cubilote_svg(
 
     w_int = d_int_mm * escala
     w_refr = esp_refr_mm * escala
-    w_chapa = max(esp_chapa_mm * escala, 3.0)  # espesor visual mínimo legible
-    w_ext = w_int + 2 * (w_refr + w_chapa)
+    w_chapa = max(esp_chapa_mm * escala, 3.0)
 
     x_int_izq = cx - w_int / 2
     x_int_der = cx + w_int / 2
@@ -452,39 +571,32 @@ def croquis_corte_cubilote_svg(
     x_chapa_izq = x_refr_izq - w_chapa
     x_chapa_der = x_int_der + w_refr + w_chapa
 
-    svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, bold=True)
+    svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, color=("#56b6c2" if osc else "#111827"), bold=True)
 
-    # Zonas térmicas internas (colores didácticos suaves)
     y_toberas = y_base - h_crisol_mm * escala
     h_comb = min(0.28 * h_util_mm * escala, y_toberas - y_tope)
-    svg.rect(x_int_izq, y_toberas, w_int, h_crisol_mm * escala, relleno="#fee2e2", borde="none", tooltip="Crisol (metal líquido + escoria)")
-    svg.rect(x_int_izq, y_toberas - h_comb, w_int, h_comb, relleno="#ffedd5", borde="none", tooltip="Zona de combustión / fusión")
-    svg.rect(x_int_izq, y_tope, w_int, (y_toberas - h_comb) - y_tope, relleno="#f3f4f6", borde="none", tooltip="Zona de precalentamiento y carga")
+    svg.rect(x_int_izq, y_toberas, w_int, h_crisol_mm * escala, relleno=("#3c2429" if osc else "#fee2e2"), borde="none", tooltip="Crisol (metal líquido + escoria)")
+    svg.rect(x_int_izq, y_toberas - h_comb, w_int, h_comb, relleno=("#3a2e22" if osc else "#ffedd5"), borde="none", tooltip="Zona de combustión / fusión")
+    svg.rect(x_int_izq, y_tope, w_int, (y_toberas - h_comb) - y_tope, relleno=("#262a32" if osc else "#f3f4f6"), borde="none", tooltip="Zona de precalentamiento y carga")
 
-    # Paredes de refractario (izquierda, derecha y solera inferior)
     svg.rect(x_refr_izq, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
     svg.rect(x_int_der, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
     svg.rect(x_refr_izq, y_base, w_int + 2 * w_refr, 16, relleno="url(#trama_refractario)", tooltip="Solera refractaria")
 
-    # Virola exterior de chapa de acero
     svg.rect(x_chapa_izq, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
     svg.rect(x_int_der + w_refr, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
 
-    # Pasos de toberas a izquierda y derecha
     h_tob_px = max(d_tobera_mm * escala, 6.0)
     y_tob_sup = y_toberas - h_tob_px / 2
-    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_refr + 14, h_tob_px, relleno="#dbeafe", borde="#1d4ed8", grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
-    svg.rect(x_int_der, y_tob_sup, w_refr + w_chapa + 14, h_tob_px, relleno="#dbeafe", borde="#1d4ed8", grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_refr + 14, h_tob_px, relleno=("#213845" if osc else "#dbeafe"), borde=("#56b6c2" if osc else "#1d4ed8"), grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_int_der, y_tob_sup, w_refr + w_chapa + 14, h_tob_px, relleno=("#213845" if osc else "#dbeafe"), borde=("#56b6c2" if osc else "#1d4ed8"), grosor=1.3, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
 
-    # Eje de simetría (IRAM 4502 raya-punto)
     svg.linea_eje(cx, y_tope - 18, cx, y_base + 28)
 
-    # Etiquetas de zonas
-    svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color="#4b5563")
-    svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color="#9a3412", bold=True)
-    svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color="#991b1b", bold=True)
+    svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color=("#abb2bf" if osc else "#4b5563"))
+    svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color=("#e5c07b" if osc else "#9a3412"), bold=True)
+    svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color=("#e06c75" if osc else "#991b1b"), bold=True)
 
-    # Cotas dinámicas estilo IRAM
     svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 18, f"Ø int = {d_int_mm:.0f} mm")
     svg.cota_horizontal(x_chapa_izq, x_chapa_der, y_base + 16, y_base + 48, f"Ø ext = {d_ext_mm:.1f} mm")
     svg.cota_vertical(x_chapa_der + 14, x_chapa_der + 52, y_tope, y_toberas, f"H útil = {h_util_mm:.0f} mm")
@@ -495,7 +607,7 @@ def croquis_corte_cubilote_svg(
         482,
         f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm | Refractario: {esp_refr_mm:.0f} mm | Chapa: {esp_chapa_mm:.2f} mm",
         size=10.5,
-        color="#374151",
+        color=("#abb2bf" if osc else "#374151"),
     )
     return svg
 
@@ -987,13 +1099,13 @@ def exportar_html_compartible(
     archivo_py: str | Path,
     interactivo_wasm: bool = True,
     valores_vivos: dict[str, Any] | None = None,
+    formato_vertical_movil: bool = True,
 ) -> Path:
     """Exporta la memoria Marimo a .html inyectando los parámetros ajustados en vivo.
 
-    - Si `valores_vivos` se provee y el notebook contiene el bloque `# INICIO_VALORES_VIVOS`
-      .. `# FIN_VALORES_VIVOS`, el HTML generado arranca con esos valores exactos.
-    - En modo `interactivo_wasm=True`, incrusta `mc_helpers` dentro del notebook temporal
-      para que el archivo `.html` WebAssembly sea 100% autónomo en cualquier navegador/celular.
+    - `formato_vertical_movil=True` (por defecto): quita `layout_file` de la copia exportada
+      para que al abrirse en un teléfono o navegador use formato vertical desplazable,
+      manteniendo intacto el modo Slides en la PC local.
     """
     rutas = resolver_rutas_proyecto(archivo_py)
     dir_out = rutas["export_html"]
@@ -1002,6 +1114,10 @@ def exportar_html_compartible(
 
     codigo_orig = rutas["memoria"].read_text(encoding="utf-8")
     codigo_mod = codigo_orig
+
+    # 0. Forzar formato vertical desplazable en el HTML exportado (cómodo para celular)
+    if formato_vertical_movil:
+        codigo_mod = re.sub(r',?\s*layout_file\s*=\s*["\'][^"\']+["\']\s*,?', "\n", codigo_mod)
 
     # 1. Inyectar valores actuales de los sliders/controles modificados en vivo
     if valores_vivos is not None:
@@ -1066,6 +1182,12 @@ def exportar_html_compartible(
                 "-f",
             ]
         subprocess.run(cmd, check=True, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL)
+        # Inyectar CSS Océano Oscuro en <head> para evitar destello blanco mientras carga WebAssembly
+        if salida.exists():
+            html_out = salida.read_text(encoding="utf-8")
+            if "</head>" in html_out and "--oc-bg:" not in html_out:
+                html_out = html_out.replace("</head>", f"{_CSS_OCEANO_OSCURO_INLINE}\n</head>", 1)
+                salida.write_text(html_out, encoding="utf-8")
     finally:
         if tmp_py.exists():
             tmp_py.unlink()
@@ -1079,29 +1201,31 @@ def tarjeta_qr_y_enlaces(
     interactivo_wasm: bool = True,
     incluir_descarga_directa: bool = True,
 ) -> Any:
-    """Renderiza al pie dos QRs (Abrir HTML en Vivo + Ver en Repo GitHub) y botones de copiado."""
+    """Renderiza dos paneles simétricos (izquierda: App HTML en Vivo | derecha: Repo GitHub)
+    con estética Océano Oscuro, cada uno con su QR, título, leyenda y botón para copiar enlace."""
     ruta_p = Path(ruta_archivo)
     info = detectar_enlaces_github(ruta_p)
-    qr_vivo_svg = generar_qr_svg(info["url_interactivo"], escala=3)
-    qr_gh_svg = generar_qr_svg(info["url_github"], escala=3)
+    qr_vivo_svg = generar_qr_svg(info["url_interactivo"], escala=4)
+    qr_gh_svg = generar_qr_svg(info["url_github"], escala=4)
 
     url_gh_esc = _html.escape(info["url_github"], quote=True)
     url_vivo_esc = _html.escape(info["url_interactivo"], quote=True)
-    ruta_rel_esc = _html.escape(info["ruta_rel"])
     repo_esc = _html.escape(info["repo"])
     rama_esc = _html.escape(info["rama"])
+    archivo_esc = _html.escape(ruta_p.name)
 
     est = info.get("estado_remoto", "desconocido")
     if est == "actualizado":
         badge_sync = (
-            '<span style="background:#dcfce7; color:#166534; font-size:11px; font-weight:700; '
-            'padding:2px 8px; border-radius:999px;">✓ Sincronizado en GitHub (QR activo)</span>'
+            '<span style="background:#26362b; color:#98c379; border:1px solid #98c379; '
+            'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">'
+            '✓ Sincronizado en GitHub Pages</span>'
         )
     elif est in ("no_subido", "desactualizado"):
-        txt_b = "⚠ Pendiente de subir a GitHub (daría 404)" if est == "no_subido" else "⚠ Cambios locales sin subir a GitHub"
+        txt_b = "⚠ Pendiente de subir a GitHub" if est == "no_subido" else "⚠ Cambios locales sin subir"
         badge_sync = (
-            f'<span style="background:#fef3c7; color:#92400e; font-size:11px; font-weight:700; '
-            f'padding:2px 8px; border-radius:999px;">{txt_b}</span>'
+            f'<span style="background:#3a3122; color:#e5c07b; border:1px solid #e5c07b; '
+            f'font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px;">{txt_b}</span>'
         )
     else:
         badge_sync = ""
@@ -1113,80 +1237,87 @@ def tarjeta_qr_y_enlaces(
         tam_kb = ruta_p.stat().st_size / 1024.0
         boton_descarga_html = (
             f'<a download="{nombre_dl}" href="data:text/html;base64,{b64_html}" '
-            f'style="display:inline-block; padding:7px 13px; background:#0f172a; color:#ffffff; '
-            f'text-decoration:none; border-radius:6px; font-size:12.5px; font-weight:600;">'
+            f'style="display:inline-block; padding:8px 13px; background:#2c313c; color:#e5c07b; '
+            f'border:1px solid #e5c07b; text-decoration:none; border-radius:7px; font-size:12px; font-weight:600;">'
             f'⬇ Descargar .html ({tam_kb:.0f} KB)</a>'
         )
 
-    etiqueta_modo = (
-        "HTML Interactivo (sliders vivos)"
+    leyenda_izq = (
+        "Abre la memoria interactiva en el navegador (formato vertical para celular) con los parámetros actuales listos para mover en vivo."
         if interactivo_wasm
-        else "HTML Estático (resultados fijos)"
+        else "Abre la instantánea estática de la memoria de cálculo directamente en el navegador sin instalar Python."
     )
 
     js_copy_vivo = (
         f"navigator.clipboard.writeText('{url_vivo_esc}'); "
-        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace HTML en vivo', 1800);"
+        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace en vivo', 1800);"
     )
     js_copy_gh = (
         f"navigator.clipboard.writeText('{url_gh_esc}'); "
-        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace Repo GitHub', 1800);"
+        "this.innerText='✓ Enlace copiado'; setTimeout(()=>this.innerText='Copiar enlace GitHub', 1800);"
     )
 
     html_card = f"""
-    <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center; padding:18px 20px;
-                border:1px solid #cbd5e1; border-radius:12px; background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-                font-family:system-ui,-apple-system,sans-serif; margin-top:10px;">
-      <div style="display:flex; gap:12px; flex:0 0 auto; flex-wrap:wrap;">
-        <div style="text-align:center; background:#ffffff; padding:9px; border-radius:10px;
-                    border:2px solid #10b981; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-          {qr_vivo_svg}
-          <div style="font-size:10.5px; color:#047857; font-weight:700; margin-top:4px;">Abrir HTML en Vivo</div>
-        </div>
-        <div style="text-align:center; background:#ffffff; padding:9px; border-radius:10px;
-                    border:1px solid #cbd5e1; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-          {qr_gh_svg}
-          <div style="font-size:10.5px; color:#1d4ed8; font-weight:700; margin-top:4px;">Ver en Repo GitHub</div>
-        </div>
+    <div style="font-family:system-ui,-apple-system,sans-serif; margin-top:10px; color:#abb2bf;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <span style="font-size:12px; color:#56b6c2; font-weight:700;">
+          {repo_esc} · rama <code style="background:#2c313c; color:#d19a66; padding:2px 6px; border-radius:4px;">{rama_esc}</code> · {archivo_esc}
+        </span>
+        {badge_sync}
       </div>
 
-      <div style="flex:1 1 300px; min-width:250px;">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-          <span style="background:#dbeafe; color:#1e40af; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">
-            {repo_esc} @ {rama_esc}
-          </span>
-          <span style="background:#e0e7ff; color:#3730a3; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px;">
-            {etiqueta_modo}
-          </span>
-          {badge_sync}
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:stretch;">
+        <!-- PANEL IZQUIERDO: APP HTML EN VIVO -->
+        <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
+                    padding:20px 18px; border-radius:12px; background:#262a32; border:1.5px solid #98c379;
+                    box-shadow:0 4px 14px rgba(0,0,0,0.28);">
+          <div style="font-size:15px; font-weight:700; color:#98c379; margin-bottom:12px;">
+            Abrir Memoria en Vivo (GitHub Pages)
+          </div>
+          <div style="background:#ffffff; padding:10px; border-radius:10px; margin-bottom:12px; display:inline-block;">
+            {qr_vivo_svg}
+          </div>
+          <p style="font-size:12.5px; color:#abb2bf; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
+            {leyenda_izq}
+          </p>
+          <a href="{url_vivo_esc}" target="_blank" rel="noopener"
+             style="font-size:11.5px; color:#56b6c2; word-break:break-all; margin-bottom:14px;">
+            {url_vivo_esc}
+          </a>
+          <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+            <button onclick="{js_copy_vivo}"
+                    style="cursor:pointer; padding:8px 14px; background:#98c379; color:#1e2127; border:none;
+                           border-radius:7px; font-size:12.5px; font-weight:700;">
+              Copiar enlace en vivo
+            </button>
+            {boton_descarga_html}
+          </div>
         </div>
 
-        <div style="font-size:12.5px; color:#0f172a; font-weight:600; margin-bottom:8px; word-break:break-all;">
-          <code style="background:#e2e8f0; padding:2px 6px; border-radius:4px;">{ruta_rel_esc}</code>
-        </div>
-
-        <div style="margin-bottom:7px; font-size:12px;">
-          <strong style="color:#047857;">1. Abrir HTML renderizado con parámetros en vivo (QR verde):</strong><br/>
-          <a href="{url_vivo_esc}" target="_blank" rel="noopener" style="color:#059669; word-break:break-all;">{url_vivo_esc}</a>
-        </div>
-
-        <div style="margin-bottom:11px; font-size:12px;">
-          <strong style="color:#1d4ed8;">2. Ver archivo en el repositorio de GitHub (QR azul):</strong><br/>
-          <a href="{url_gh_esc}" target="_blank" rel="noopener" style="color:#2563eb; word-break:break-all;">{url_gh_esc}</a>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <button onclick="{js_copy_vivo}"
-                  style="cursor:pointer; padding:7px 12px; background:#059669; color:#ffffff; border:none;
-                         border-radius:6px; font-size:12.5px; font-weight:600;">
-            Copiar enlace HTML en vivo
-          </button>
-          <button onclick="{js_copy_gh}"
-                  style="cursor:pointer; padding:7px 12px; background:#2563eb; color:#ffffff; border:none;
-                         border-radius:6px; font-size:12.5px; font-weight:600;">
-            Copiar enlace Repo GitHub
-          </button>
-          {boton_descarga_html}
+        <!-- PANEL DERECHO: REPOSITORIO GITHUB -->
+        <div style="flex:1 1 300px; display:flex; flex-direction:column; align-items:center; text-align:center;
+                    padding:20px 18px; border-radius:12px; background:#262a32; border:1.5px solid #61afef;
+                    box-shadow:0 4px 14px rgba(0,0,0,0.28);">
+          <div style="font-size:15px; font-weight:700; color:#61afef; margin-bottom:12px;">
+            Ver Archivo en Repositorio GitHub
+          </div>
+          <div style="background:#ffffff; padding:10px; border-radius:10px; margin-bottom:12px; display:inline-block;">
+            {qr_gh_svg}
+          </div>
+          <p style="font-size:12.5px; color:#abb2bf; margin:0 0 10px 0; line-height:1.45; max-width:340px;">
+            Accedé al archivo versionado dentro del repositorio <strong>{repo_esc}</strong> (rama <code>{rama_esc}</code>) para revisar historial o descargar el proyecto.
+          </p>
+          <a href="{url_gh_esc}" target="_blank" rel="noopener"
+             style="font-size:11.5px; color:#61afef; word-break:break-all; margin-bottom:14px;">
+            {url_gh_esc}
+          </a>
+          <div style="margin-top:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+            <button onclick="{js_copy_gh}"
+                    style="cursor:pointer; padding:8px 14px; background:#61afef; color:#1e2127; border:none;
+                           border-radius:7px; font-size:12.5px; font-weight:700;">
+              Copiar enlace GitHub
+            </button>
+          </div>
         </div>
       </div>
     </div>

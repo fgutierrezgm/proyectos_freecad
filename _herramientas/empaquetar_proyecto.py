@@ -20,6 +20,7 @@ from pathlib import Path
 ARCHIVOS_HERRAMIENTAS = [
     "fc_helpers.py",
     "mc_helpers.py",
+    "tema_oceano_oscuro.css",
     "planos_iram.py",
     "validar_fcstd.py",
     "verificar_interfaces.py",

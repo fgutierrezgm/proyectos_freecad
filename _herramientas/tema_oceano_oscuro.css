@@ -1,0 +1,93 @@
+/* Paleta Océano Oscuro (Xournal++ oceano_oscuro.gpl) para Marimo + HTML exportado */
+:root {
+  --oc-bg: #1e2127;          /* Fondo Azul Noche (30, 33, 39) */
+  --oc-surface: #262a32;     /* Superficie elevada */
+  --oc-surface-2: #2c313c;   /* Superficie secundaria / encabezados tabla */
+  --oc-fg: #abb2bf;          /* Texto Ceniza (171, 178, 191) */
+  --oc-muted: #5c6370;       /* Gris Secundario (92, 99, 112) */
+  --oc-red: #e06c75;         /* Rojo Suave (224, 108, 117) */
+  --oc-green: #98c379;       /* Verde Menta (152, 195, 121) */
+  --oc-blue: #61afef;        /* Azul Claro (97, 175, 239) */
+  --oc-yellow: #e5c07b;      /* Amarillo Dorado (229, 192, 123) */
+  --oc-purple: #c678dd;      /* Lila (198, 120, 221) */
+  --oc-orange: #d19a66;      /* Naranja Durazno (209, 154, 102) */
+  --oc-cyan: #56b6c2;        /* Cian Aqua (86, 182, 194) */
+  --oc-pink: #e08ca9;        /* Rosa Magenta (224, 140, 169) */
+
+  /* Variables base de interfaz Marimo / Shadcn */
+  --background: 220 13% 13.5%;
+  --foreground: 219 14% 71%;
+  --card: 220 13% 17%;
+  --card-foreground: 219 14% 71%;
+  --popover: 220 13% 17%;
+  --popover-foreground: 219 14% 71%;
+  --primary: 207 82% 66%;
+  --primary-foreground: 220 13% 13.5%;
+  --secondary: 220 13% 21%;
+  --secondary-foreground: 219 14% 71%;
+  --muted: 220 13% 20%;
+  --muted-foreground: 220 9% 55%;
+  --accent: 220 13% 22%;
+  --accent-foreground: 219 14% 85%;
+  --border: 220 10% 28%;
+  --input: 220 10% 28%;
+  --ring: 207 82% 66%;
+}
+
+html, body, #root, #App {
+  background-color: var(--oc-bg) !important;
+  color: var(--oc-fg) !important;
+}
+
+.marimo-cell, [data-testid="marimo-app"] {
+  color: var(--oc-fg);
+}
+
+.markdown h1, .prose h1 {
+  color: var(--oc-blue) !important;
+  border-bottom: 1px solid #353b45;
+  padding-bottom: 0.25em;
+}
+.markdown h2, .prose h2 {
+  color: var(--oc-cyan) !important;
+}
+.markdown h3, .prose h3 {
+  color: var(--oc-yellow) !important;
+}
+.markdown strong, .prose strong {
+  color: #d7dce5 !important;
+}
+.markdown a, .prose a {
+  color: var(--oc-blue) !important;
+}
+.markdown code, .prose code {
+  background-color: var(--oc-surface-2) !important;
+  color: var(--oc-orange) !important;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+}
+.markdown blockquote, .prose blockquote {
+  border-left: 3px solid var(--oc-purple) !important;
+  background-color: var(--oc-surface) !important;
+  color: var(--oc-fg) !important;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0 6px 6px 0;
+}
+.markdown table, .prose table {
+  border-collapse: collapse;
+  width: 100%;
+  background-color: var(--oc-surface) !important;
+  border: 1px solid #353b45 !important;
+}
+.markdown th, .prose th {
+  background-color: var(--oc-surface-2) !important;
+  color: var(--oc-cyan) !important;
+  border: 1px solid #3b4252 !important;
+}
+.markdown td, .prose td {
+  border: 1px solid #353b45 !important;
+  color: var(--oc-fg) !important;
+}
+.katex, .katex-display {
+  color: #d7dce5 !important;
+}
