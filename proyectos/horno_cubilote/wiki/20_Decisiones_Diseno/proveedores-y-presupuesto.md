@@ -6,6 +6,9 @@ fuentes:
   - referencia: "Apunte de cátedra Horno de cubilote.md ([[fuente-apunte-horno-de-cubilote]])"
     archivo: "/home/fgutierrez/obsidian/F/Ms1/Horno de cubilote.md"
     pagina: "líneas 6, 8, 11–12"
+  - referencia: "Catálogos Chicago Blower Argentina S.A. ([[fuente-catalogo-chicago-blower]])"
+    archivo: "wiki/00_Fuentes/fuente-catalogo-chicago-blower.md"
+    pagina: "https://www.chicagoblower.com.ar/ar/"
 ---
 
 # Proveedores Locales y Estructura de Presupuesto
@@ -20,7 +23,7 @@ Consolidación de los proveedores locales mencionados por el Prof. Bayona y de l
 | Ítem asociado | Proveedor / rubro en apunte | Línea fuente | Estado de gestión |
 |---|---|---|---|
 | Virola / carcasa (`Diámetro +-800mm y 10-12mm pared`) | **Chacarita guillén calle Salas** | l. 6 | **Pendiente**: confirmar alcance (chapa/caño/cilindrado) y solicitar cotización tras cerrar diámetro definitivo |
-| `Ventilador radial (determinar)` | **Chicago lower tienda** *(marca comercial por confirmar)* | l. 8 | **Pendiente**: determinar caudal, presión estática y potencia requerida antes de pedir cotización |
+| `Ventilador radial (determinar)` | **Chicago Blower Argentina S.A.** (`Chicago lower tienda` en apunte) — Fragata Heroína 5435, Grand Bourg, Bs. As. · `+54 (3327) 44-4800` / `info@chicagoblower.com.ar` ([[fuente-catalogo-chicago-blower]]) | l. 8 | **Catálogos descargados** (Series **D53** y **D99 SW**); pendiente seleccionar tamaño exacto (~2 HP) y pedir cotización |
 | `vidrio pyrex` (ventanas de inspección) | **Insumos de calderas** *(rubro comercial)* | l. 11 | **Pendiente**: identificar proveedor de mirillas/vidrio templado Pyrex para calderas y definir geometría del visor |
 | `Ladrillos refractarios de cuña silicosos` y `Mortero refractario (cemento)` | *Sin proveedor anotado en apunte* | l. 5, 7 | **Pendiente**: relevar proveedores locales de refractarios ácidos silicosos |
 | `Variador de velocidad (2HP)` | *Sin proveedor anotado en apunte* | l. 9 | **Pendiente**: verificar compatibilidad con motor del ventilador radial y alimentación disponible |

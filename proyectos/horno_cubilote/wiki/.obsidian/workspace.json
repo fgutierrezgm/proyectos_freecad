@@ -11,13 +11,46 @@
             "id": "152f4e211d064206",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "20_Decisiones_Diseno/dudas-abiertas-diseno-mecanico-y-proceso.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "Nueva pestaña"
+              "title": "dudas-abiertas-diseno-mecanico-y-proceso"
+            }
+          },
+          {
+            "id": "29447dbf1f56a0be",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "30_MOC/MOC_Horno_Cubilote.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "MOC_Horno_Cubilote"
+            }
+          },
+          {
+            "id": "b7ce7aa8ab2bbdca",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "10_Notas_Atomicas/presion-soplado-ventiladores.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "presion-soplado-ventiladores"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -51,7 +84,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "evalu",
+                "query": "chicago lower",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -80,7 +113,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "50d9ab4e872bc8da",
@@ -96,6 +130,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "30_MOC/MOC_Horno_Cubilote.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -156,6 +191,7 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "30_MOC/MOC_Horno_Cubilote.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -164,8 +200,7 @@
               "title": "Esquema"
             }
           }
-        ],
-        "currentTab": 4
+        ]
       }
     ],
     "direction": "horizontal",
@@ -182,17 +217,26 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "152f4e211d064206",
+  "active": "29447dbf1f56a0be",
   "lastOpenFiles": [
-    "10_Notas_Atomicas/altura-puerta-carga-cubilote.md",
+    "00_Fuentes/fuente-catalogo-chicago-blower.md",
+    "Bibliografía/Chicago_Blower/FT_IF_16-101.pdf",
+    "Bibliografía/Chicago_Blower/Catalogo-D2300B-SW.pdf",
+    "Bibliografía/Chicago_Blower/FT-D99-SW-S-ALT-101.pdf",
+    "Bibliografía/Chicago_Blower/CATALOGO-D53.pdf",
+    "Bibliografía/Chicago_Blower",
+    "10_Notas_Atomicas/presion-soplado-ventiladores.md",
+    "30_MOC/MOC_Horno_Cubilote.md",
     "00_Fuentes/fuente-norma-din-6920.md",
-    "20_Decisiones_Diseno/dudas-abiertas-diseno-mecanico-y-proceso.md",
     "00_Fuentes/fuente-tecnologia-fundicion-capello.md",
+    "10_Notas_Atomicas/geometria-solera-cama-arena.md",
+    "00_Fuentes/fuente-apunte-horno-de-cubilote.md",
+    "20_Decisiones_Diseno/dudas-abiertas-diseno-mecanico-y-proceso.md",
+    "10_Notas_Atomicas/altura-puerta-carga-cubilote.md",
     "Bibliografía/Tecnologia de La Fundicion Capello.pdf",
     "Bibliografía",
     "30_MOC/MOC_Diseno_Mecanico_y_Proyecto.md",
     "Sin título.md",
-    "00_Fuentes/fuente-apunte-horno-de-cubilote.md",
     "10_Notas_Atomicas/esbeltez-altura-util-cubilote.md",
     "25_Memorias_Calculo/MC_01_Demo_Integral_Cubilote.md"
   ]

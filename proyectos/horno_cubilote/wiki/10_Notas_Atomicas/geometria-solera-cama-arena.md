@@ -24,7 +24,7 @@ El crisol constituye el recinto inferior del cubilote donde se acumula la fundic
 - **Datos verificados en [[fuente-hilly-chaussin-cubilote]] (p. 130):**
   - El crisol está situado inmediatamente debajo de las toberas y **corrientemente tiene fondo móvil**, lo que facilita la limpieza al final de cada jornada.
   - El agujero de colada de la fundición se ubica en el **punto más bajo del crisol** (en equipos industriales, aproximadamente a $1\text{ m}$ por encima del suelo), y un **canal revestido de arena** conduce el metal líquido al recipiente de colada (`Colada` en `FIG. XI, 2`).
-- **Datos provisorios de la guía práctica ([[fuente-apunte-horno-de-cubilote]], líneas 45–46 y 62 — verificar con [[fuente-norma-din-6920]]):**
+- **Datos provisorios de la guía práctica ([[fuente-apunte-horno-de-cubilote]], líneas 45–46 y 62 — verificar con [[fuente-tecnologia-fundicion-capello]]):**
   - **Solera inclinada:** $10^\circ$ de inclinación.
   - **Fondo abierto con puerta abisagrada:** una puerta con bisagra en la placa de la base (quedan por evaluar opciones de diseño para el cierre y la bisagra; ver [[dudas-abiertas-diseno-mecanico-y-proceso]]).
   - **Preparación operativa de la cama de arena:** antes de cargar el cubilote, se construye una **cama de arena de unos $15\text{ cm}$** en el fondo, con una **pendiente de $10^\circ$ hacia la salida del metal**.

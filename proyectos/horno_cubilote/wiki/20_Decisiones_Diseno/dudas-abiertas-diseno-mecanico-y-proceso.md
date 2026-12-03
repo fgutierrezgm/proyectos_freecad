@@ -42,11 +42,12 @@ Consolidación exhaustiva de todas las incógnitas técnicas, decisiones abierta
 3. **Comparativa de tipos de hornos (`Horno de cubilote.md:17`):** *"Comparar opciones"* entre cubilote, rotativos (gas natural o aceite quemado), inducción y arco eléctrico. Ver [[comparativa-tipos-hornos]].
 4. **Uso de antecrisol + precalentador de aire + uso dual como forja (`[[fuente-tecnologia-fundicion-capello]]`, Cap. XII pp. 202, 207–209 / p. 201 PDF):**
    > *"¿Podría utilizarse algo así para precalentar el aire que ingresa al cubilote y poder usarlo de antecrisol de ser necesario (y eventualmente de forja, en el taller, aprovechando al máximo la inversión hecha)?"*
-   - **Respaldo en Capello:** El antecrisol (Figs. 277–278) permite acumular metal líquido fuera del contacto con el coque, reducir la altura de crisol $h$, evitar carburación excesiva y realizar adiciones/mezclas; además existen antecrisoles móviles calentados por gas o fuel-oil (Fig. 278) y cubilotes con precalentamiento de aire en hogar separado (Fig. 283, p. 209).
-   - **Análisis preliminar de viabilidad (a evaluar en diseño):**
-     - **Ventaja:** un módulo auxiliar externo con quemador de gas/fuel-oil o lecho refractario podría cumplir una función modular en taller (precalentar/mantener caldo como antecrisol móvil, o servir de cámara de forja en otras prácticas).
-     - **Precauciones térmicas/constructivas:** en cubilotes pequeños de operación corta (<2 h didácticas), el precalentamiento de aire por recuperador de gases (Fig. 282) es complejo y Capello solo lo recomienda para hornos grandes de 6–8 h; en cambio, un **hogar separado / antecrisol móvil con quemador** es mucho más simple de desacoplar y reutilizar como forja sin comprometer la aerodinámica del cubilote.
-
+   -  **Respaldo en Capello:** El antecrisol (Figs. 277–278) permite acumular metal líquido fuera del contacto con el coque, reducir la altura de crisol $h$, evitar carburación excesiva y realizar adiciones/mezclas; además existen antecrisoles móviles calentados por gas o fuel-oil (Fig. 278) y cubilotes con precalentamiento de aire en hogar separado (Fig. 283, p. 209).
+     -  **Análisis preliminar de viabilidad (a evaluar en diseño):**
+	     - **Ventaja:** un módulo auxiliar externo con quemador de gas/fuel-oil o lecho refractario podría cumplir una función modular en taller (precalentar/mantener caldo como antecrisol móvil, o servir de cámara de forja en otras prácticas).
+	     - **Precauciones térmicas/constructivas:** en cubilotes pequeños de operación corta (<2 h didácticas), el precalentamiento de aire por recuperador de gases (Fig. 282) es complejo y Capello solo lo recomienda para hornos grandes de 6–8 h; en cambio, un **hogar separado / antecrisol móvil con quemador** es mucho más simple de desacoplar y reutilizar como forja sin comprometer la aerodinámica del cubilote. 
+5- Darle una inclinación a las toberas para que no ingrese escoria y metal líquido [[Tecnologia de La Fundicion Capello.pdf#page=206]]
+6- Añadir comprobación de que la sección de las toberas es al menos el doble que la salida del ventilador [[Tecnologia de La Fundicion Capello.pdf#page=206]]
 ## 4. Verificación de dimensiones provisorias de práctica facultad (Fuente real: [[fuente-tecnologia-fundicion-capello]])
 
 La sección `# Práctica facultad (dimensiones provisorias, verificar)` (`Horno de cubilote.md:43-59,62,68-69`) atribuyó por error sus cotas a `D.I.N. 6920`; su fuente real es ***Tecnología de la Fundición*** (**Edoardo Capello**, [[fuente-tecnologia-fundicion-capello]]). Comparativa frente a los valores reales del libro:
@@ -66,7 +67,7 @@ La sección `# Práctica facultad (dimensiones provisorias, verificar)` (`Horno 
 - [ ] Extraer curvas y criterios de selección de ventiladores de Capello Cap. XIII (pp. 223–231) para cotizar el soplador radial — [[fuente-tecnologia-fundicion-capello]].
 
 ### Fuentes citadas en el apunte aún no localizadas localmente
-- [x] ~~Conseguir y verificar **Norma `D.I.N. 6920`**~~ → Corregido el 02/12/2026: la fuente real es **[[fuente-tecnologia-fundicion-capello]]** (ver [[fuente-norma-din-6920]]).
+- [x] ~~Conseguir  **[[fuente-tecnologia-fundicion-capello]]**
 - [ ] Conseguir en biblioteca el libro ***Hierro, aceros y fundiciones*** (para la parte de coque, `Horno de cubilote.md:37`) — [[fuente-hierro-aceros-fundiciones]].
 - [ ] Conseguir la obra ***Sturla / Apraiz Barreiro*** (`Sturla. Praice Barreiro` en `Horno de cubilote.md:71`) — [[fuente-sturla-apraiz-barreiro]].
 

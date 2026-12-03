@@ -109,5 +109,5 @@ Para la parte de coque: `Libro biblioteca: Hierro,aceros y fundiciones`
 ## Fuentes y notas enlazadas en este vault
 - Fuentes transcritas: [[fuente-hilly-chaussin-cubilote]], [[transcripcion-abril-pag-118-gases-salida]], [[fuente-nota-fundicion]], [[fuente-nota-alto-horno]]
 - Fuentes PDF pendientes de lectura: [[fuente-procesos-fundicion-hornos]], [[fuente-abril-metalurgia]], [[fuente-siderurgia-pezzano]]
-- Fuentes pendientes de conseguir: [[fuente-norma-din-6920]], [[fuente-hierro-aceros-fundiciones]], [[fuente-sturla-apraiz-barreiro]]
+- Fuentes pendientes de conseguir: [[fuente-hierro-aceros-fundiciones]], [[fuente-sturla-apraiz-barreiro]]
 - Decisiones y mapa principal: [[requisitos-prof-bayona]], [[proveedores-y-presupuesto]], [[MOC_Horno_Cubilote]]

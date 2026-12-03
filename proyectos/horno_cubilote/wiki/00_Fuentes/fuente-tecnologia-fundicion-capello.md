@@ -11,9 +11,7 @@ url_drive: ""
 
 # Fuente: *Tecnología de la Fundición* — Capello (Secciones de Cubilotes)
 
-> [!NOTE] Corrección de fuente del apunte original
-> Esta obra reemplaza la cita errónea `Medidas norma D.I.N. 6920` del apunte `Horno de cubilote.md` (ver [[fuente-norma-din-6920]]). Varias reglas prácticas anotadas allí (`0,75 kg/(h·cm²)`, escoriadero `15–20 cm` bajo toberas, inclinación de `10°`, cama de arena y carga por capas) provienen directamente de este libro.
-> *(Nota sobre numeración: la página `N` impresa en el libro corresponde aproximadamente a la página `N - 1` del archivo PDF).*
+> [!NOTE]  *(Nota sobre numeración: la página `N` impresa en el libro corresponde aproximadamente a la página `N - 1` del archivo PDF).*
 
 ---
 
@@ -146,7 +144,6 @@ En el cubilote, el contacto íntimo entre metal, coque y gases produce cambios q
 - **Capítulo XIII — Ventiladores (pp. 223–231 libro / pp. 222–230 PDF):** clasificación (centrífugos vs. émbolos rotativos), curvas de presión/caudal y regulación; relevante cuando se dimensione el ventilador radial (`Chicago lower tienda`) en [[dudas-abiertas-diseno-mecanico-y-proceso]].
 
 ## Enlaces en este vault
-- [[fuente-norma-din-6920]] *(cita corregida hacia esta fuente)*
 - [[ritmo-fusion-seccion-crisol]]
 - [[geometria-solera-cama-arena]]
 - [[escoriadero-nivel-y-operacion]]

@@ -10,6 +10,9 @@ fuentes:
   - referencia: "Apunte Horno de cubilote (Obsidian F/Ms1)"
     archivo: "wiki/00_Fuentes/fuente-apunte-horno-de-cubilote.md"
     pagina: "líneas 8-9, 20, 57"
+  - referencia: "Catálogos Chicago Blower Argentina S.A. (Series D53 y D99 SW)"
+    archivo: "wiki/00_Fuentes/fuente-catalogo-chicago-blower.md"
+    pagina: "CATALOGO-D53.pdf / FT-D99-SW-S-ALT-101.pdf"
 ---
 
 # Presión de soplado y selección de ventiladores
@@ -23,7 +26,7 @@ El aire comburente se suministra al cubilote mediante ventiladores hacia el cond
 - **Régimen de inyección ([[fuente-hilly-chaussin-cubilote]], p. 132, `estado: verificado`):**
   - Se impide que se produzca una nueva reducción ($\mathrm{CO}_2 + \mathrm{C} \rightarrow 2\,\mathrm{CO}$) **inyectando el aire en exceso a baja presión, pero a gran velocidad** (junto con el empleo de coque compacto y aire frío; ver [[reacciones-combustion-cubilote]]).
 - **Equipamiento requerido en el proyecto ([[fuente-apunte-horno-de-cubilote]], líneas 8–9, 20 y 57 — `estado: borrador` por estar pendiente de dimensionamiento):**
-  - **Ventilador radial** (a determinar; referencia anotada en el apunte: `Chicago lower tienda`, marca comercial por confirmar — ver [[proveedores-y-presupuesto]]).
+  - **Ventilador radial** (a determinar; proveedor confirmado: **Chicago Blower Argentina S.A.**, series candidatas **D53** y **D99 SW** — ver [[fuente-catalogo-chicago-blower]], [[proveedores-y-presupuesto]]).
   - **Variador de velocidad de $2\text{ HP}$** para regular caudal/presión según la marcha.
   - Queda abierto si el aire ingresa **frío o precalentado** (ver [[dudas-abiertas-diseno-mecanico-y-proceso]]).
 
