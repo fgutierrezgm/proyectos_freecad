@@ -3,9 +3,9 @@
 > **Regla de campaña:** En cada corrida se parametriza **exactamente una (1) pieza** (sólido CSG sin `BaseSTEP` + plano TechDraw IRAM embebido en el mismo `.FCStd` + conmutador `ver_alias_cota` + vistas de detalle), se actualiza esta tabla con `PROYECTO=horno_cubilote _herramientas/auditar_parametricidad.py` y se muestra el resultado en vivo en la sesión abierta de FreeCAD. Cuando todas las piezas estén `[x]`, se ejecuta el cierre de versión (`cierre-release-proyecto`) antes de fusionar a `main`.
 
 ## Resumen de Avance
-- **Piezas 100% Completas (Sólido CSG + Plano Embebido + `ver_alias_cota`):** `2 / 2`
-- **Piezas con Sólido CSG Paramétrico (sin `BaseSTEP`):** `2 / 2`
-- **Piezas con `BaseSTEP` estático o sin expresiones CSG:** `0 / 2`
+- **Piezas 100% Completas (Sólido CSG + Plano Embebido + `ver_alias_cota`):** `3 / 3`
+- **Piezas con Sólido CSG Paramétrico (sin `BaseSTEP`):** `3 / 3`
+- **Piezas con `BaseSTEP` estático o sin expresiones CSG:** `0 / 3`
 - **Siguiente pieza en cola (1 por corrida):** `NINGUNA (100% COMPLETADO)`
 
 ## Tabla Checklist de Piezas
@@ -14,3 +14,4 @@
 | :-: | :-: | :--- | :---: | :-: | :-: | :-: | :-: | :--- |
 | 1 | [x] | `Campana_Chimenea_02.FCStd` | Nominal 1:1 | [x] | [x] (2) | [x] (1 hoja) | [x] (8/8 cotas) | `generar_campana_chimenea_02.py` |
 | 2 | [x] | `Cuerpo_Cubilote_01.FCStd` | Nominal 1:1 | [x] | [x] (7) | [x] (1 hoja) | [x] (11/11 cotas) | `generar_cuerpo_cubilote_01.py` |
+| 3 | [x] | `Pata_Soporte_03.FCStd` | Nominal 1:1 | [x] | [x] (3) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_pata_soporte_03.py` |
