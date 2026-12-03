@@ -37,15 +37,15 @@ Punto de entrada maestro al Vault Zettelkasten del proyecto **Horno de Cubilote 
 - [[transcripcion-abril-pag-118-gases-salida]] — Transcripción literal de `Abril pdf page 118.png` (composición de gases de salida y altura de coke de relleno, *Metalurgia técnica y fundición*, p. 118).
 - [[fuente-tecnologia-fundicion-capello]] — *Tecnología de la Fundición*, Edoardo Capello (`wiki/Bibliografía/Tecnologia de La Fundicion Capello.pdf`): extracción completa de Cap. XII (Cubilotes, pp. 200–222 + Tabla XIX) y Cap. XVII (Cálculo y disposición de cargas, pp. 302–311). *(Fuente real que corrige la cita `D.I.N. 6920`)*.
 - [[fuente-catalogo-chicago-blower]] — Catálogos oficiales de **Chicago Blower Argentina S.A.** (`Series D53, D99 SW, D2300B SW, D16A SW`), descargados en `wiki/Bibliografía/Chicago_Blower/`.
+- [[fuente-cubilote-ingenieria-mecanica]] — Tesis Ing. Mecánica EPN Quito (Medina & Taco, **2009**, 250 pp.): cubilote didáctico `Ø230 mm` con aire precalentado `300 °C`, aislamiento compuesto y cuba desmontable (`estado: relevado`, fuente secundaria experimental).
+- [[fuente-cubilote-ingenieria-quimica]] — Tesis Ing. Química Metalúrgica UNAM (Bautista & Sandoval, **1992**, 123 pp.): cubilote planta piloto `Ø254 mm` (`~100 kg/h`) y 6 lecciones reales de arranque/falla (`estado: relevado`, fuente secundaria experimental).
 
-### 1.2 Fuentes PDF inventariadas pendientes de lectura (`estado: pendiente_lectura` — 7)
+### 1.2 Fuentes PDF inventariadas pendientes de lectura (`estado: pendiente_lectura` — 5)
 - [[fuente-procesos-fundicion-hornos]] — `Procesos de Fundición Hornos.pdf` (citado en p. 2 y p. 4; lectura pendiente desde p. 13 según tarea `#Tarea/Tec_materiales`).
 - [[fuente-abril-metalurgia]] — *Metalurgia técnica y fundición* — Eduardo R. Abril (`Abril.pdf`, 192 pp.; citado en p. 68, p. 116 y p. 118 transcrita).
 - [[fuente-siderurgia-pezzano]] — *Siderurgia* — Pezzano (`Siderurgia Pezzano.pdf`, pp. 183–195; citado en p. 183 para chimenea).
 - [[fuente-tp-integrador-horno-cubilote]] — `TP Integrador horno de cubilote.pdf` (práctica Bayona, sin relevar aún).
 - [[fuente-procesos-fundicion]] — `Procesos de Fundición.pdf` (teoría Bayona, sin relevar aún).
-- [[fuente-cubilote-ingenieria-mecanica]] — `Cubilote Ingeniería Mecánica .pdf` (bibliografía externa, sin relevar aún).
-- [[fuente-cubilote-ingenieria-quimica]] — `Cubilote Ingeniería Química.pdf` (bibliografía externa, sin relevar aún).
 
 ### 1.3 Referencias citadas pendientes de conseguir (`estado: pendiente_conseguir` — 2 + 1 corregida)
 - [[fuente-hierro-aceros-fundiciones]] — *Hierro, aceros y fundiciones* (libro de biblioteca citado para coque).
@@ -85,9 +85,12 @@ Punto de entrada maestro al Vault Zettelkasten del proyecto **Horno de Cubilote 
 - [[presion-soplado-ventiladores]] — Sobrepresión de referencia (`50 cm` de columna de agua en Hilly & Chaussin, p. 130), inyección a gran velocidad y selección de ventilador radial (`borrador`).
 - [[ladrillos-refractarios-cuna-silicosos]] — Ladrillos de cuña silicosos (número = ángulo) y mortero refractario (`borrador`).
 
-### 2.4 Comparativas y Evaluación de Proceso (2)
+### 2.4 Comparativas, Operación Didáctica y Evaluación de Proceso (5)
 - [[ventajas-desventajas-cubilote]] — Alta eficiencia térmica y trabajo continuo vs contaminación por S y bajo control químico (`verificado`).
 - [[comparativa-alto-horno-vs-cubilote]] — Contraste operativo, químico y constructivo entre reducción primaria y segunda fusión (`verificado`).
+- [[comparativa-cubilotes-didacticos-construidos]] — Benchmark entre cubilotes didácticos probados en caliente (`EPN 2009 Ø230`, `UNAM 1992 Ø254`), prototipo CAD actual y objetivo `2 HP` (`verificado`).
+- [[lecciones-arranque-operacion-cubilotes-pequenos]] — 6 fallas y correcciones reales en cubilotes pequeños (`H_crisol ≤ 1,5·D`, `4–6` toberas, granulometría de coque/chatarra, purga térmica, dotación de 4 operadores) (`verificado`).
+- [[precalentamiento-aire-y-cuba-desmontable-didactico]] — Precalentado de aire a `300 °C` (30 % ahorro coque), aislamiento refractario + diatomita `97+25 mm` y cuba dividida desmontable (`verificado`).
 
 ### 2.5 Moldeo y Defectos de Fundición (1)
 - [[principios-moldeo-y-defectos-fundicion]] — Principios de moldeo (modelo, molde, colada en arena y en coquilla) y defecto de sopladuras (`§ XI,7` y `§ XI,8` de Hilly & Chaussin, p. 133) (`verificado`).
