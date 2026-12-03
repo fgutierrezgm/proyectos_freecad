@@ -16,6 +16,10 @@ proyectos/*/piezas/*.stl
 __pycache__/
 *.pyc
 .venv*/
+# Bibliografía pesada local (se sincroniza aparte en Google Drive)
+proyectos/*/wiki/Bibliografía/
+# Temporales de coordinación multiagente
+.agents/teamwork/
 # Temporales
 *.tmp
 .~lock*
