@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""
+Ensamblaje completo modular del Horno de Cubilote Didáctico (Prototipo Base).
+Usa `Assembly::AssemblyObject` nativo (Solver Ondsel MbD) vinculando por `App::Link`
+las 11 piezas paramétricas (18 instancias totales) mediante sus conectores `LCS_*`:
+- Cuerpo_Cubilote_01 (×1, base fija)
+- Campana_Chimenea_02 (×1)
+- Pata_Soporte_03 (×4)
+- Aro_Fondo_04 (×1)
+- Puerta_Fondo_05 (×2)
+- Bisagra_Fondo_06 (×4)
+- Canal_Colada_07 (×1)
+- Canal_Escoriadero_08 (×1)
+- Caja_Viento_Toberas_09 (×1)
+- Tapa_Boca_Carga_10 (×1)
+- Guia_Puerta_Carga_11 (×2)
+
+Ejecutar:
+  /snap/bin/freecad.cmd proyectos/horno_cubilote/ensamblajes/generar_ensamblaje_cubilote.py
+"""
+import math
+import os
+import sys
+import FreeCAD as App
+
+AQUI = os.path.dirname(
+    os.path.abspath(
+        globals().get(
+            "__file__",
+            "proyectos/horno_cubilote/ensamblajes/generar_ensamblaje_cubilote.py",
+        )
+    )
+)
+RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
+sys.path.insert(0, os.path.join(RAIZ, "_herramientas"))
+from fc_helpers import EnsamblajeNativo
+
+DIR_PROYECTO = os.path.abspath(os.path.join(AQUI, ".."))
+DIR_PIEZAS = os.path.join(DIR_PROYECTO, "piezas")
+RUTA_SALIDA = os.path.join(DIR_PROYECTO, "ensamblajes", "Ensamblaje_Horno_Cubilote.FCStd")
+
+
+def p(nombre):
+    return os.path.join(DIR_PIEZAS, nombre)
+
+
+def main():
+    ens = EnsamblajeNativo(
+        "Ensamblaje_Horno_Cubilote",
+        RUTA_SALIDA,
+        modo_diseno_global=2,
+        desc_modo="2 = CNC / Planos (calderería — prototipo base fiel)",
+        incremental=False,
+    )
+
+    # =========================================================================
+    # 1. BASE FIJA: Cuerpo_Cubilote_01
+    # =========================================================================
+    lnk_cuerpo = ens.asegurar_link(p("Cuerpo_Cubilote_01.FCStd"), "Cuerpo_Cubilote_01")
+    ens.asegurar_grounded(lnk_cuerpo, "Grounded_Cuerpo_Cubilote")
+
+    # =========================================================================
+    # 2. CAMPANA SUPERIOR: Campana_Chimenea_02
+    # =========================================================================
+    lnk_campana = ens.asegurar_link(p("Campana_Chimenea_02.FCStd"), "Campana_Chimenea_02")
+    ens.asegurar_junta(
+        "Joint_Campana_Superior", "Fixed",
+        lnk_cuerpo, "LCS_Brida_Superior",
+        lnk_campana, "LCS_Base_Inferior",
+    )
+
+    # =========================================================================
+    # 3. 4 PATAS DE SOPORTE INCLINADAS: Pata_Soporte_03 (×4 en -Y, +X, +Y, -X)
+    # =========================================================================
+    r_base_patas = 460.0  # d_base_patas / 2 (920 / 2)
+    for idx, ang_deg in enumerate((0.0, 90.0, 180.0, 270.0), 1):
+        rad = math.radians(ang_deg)
+        px = r_base_patas * math.sin(rad)
+        py = -r_base_patas * math.cos(rad)
+        lnk_pata = ens.asegurar_link(p("Pata_Soporte_03.FCStd"), f"Pata_Soporte_03_{idx}")
+        ens.asegurar_junta(
+            f"Joint_Pata_{idx}", "Fixed",
+            lnk_cuerpo, "LCS_Asiento_Aro_Fondo",
+            lnk_pata, "LCS_Asiento_Superior",
+            off1=App.Placement(App.Vector(px, py, 0.0), App.Rotation(App.Vector(0, 0, 1), ang_deg)),
+        )
+
+    # =========================================================================
+    # 4. ARO DE FONDO: Aro_Fondo_04
+    # =========================================================================
+    lnk_aro = ens.asegurar_link(p("Aro_Fondo_04.FCStd"), "Aro_Fondo_04")
+    ens.asegurar_junta(
+        "Joint_Aro_Fondo", "Fixed",
+        lnk_cuerpo, "LCS_Asiento_Aro_Fondo",
+        lnk_aro, "LCS_Cara_Inferior",
+    )
+
+    # =========================================================================
+    # 5. DOS MEDIAS PUERTAS DE FONDO: Puerta_Fondo_05 (×2 simétricas)
+    # =========================================================================
+    lnk_puerta_der = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Der")
+    ens.asegurar_junta(
+        "Joint_Puerta_Fondo_Der", "Fixed",
+        lnk_aro, "LCS_Cara_Inferior",
+        lnk_puerta_der, "LCS_Encuentro_Central",
+    )
+
+    lnk_puerta_izq = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Izq")
+    ens.asegurar_junta(
+        "Joint_Puerta_Fondo_Izq", "Fixed",
+        lnk_aro, "LCS_Cara_Inferior",
+        lnk_puerta_izq, "LCS_Encuentro_Central",
+        off1=App.Placement(App.Vector(0, 0, 0), App.Rotation(App.Vector(0, 0, 1), 180.0)),
+    )
+
+    # =========================================================================
+    # 6. CUATRO BISAGRAS DE FONDO: Bisagra_Fondo_06 (×4, 2 por hoja bajo Z=0)
+    # =========================================================================
+    # Montadas debajo del encuentro Aro_Fondo_04 / Puerta_Fondo_05 (X=±400, Y=±180, Z=-10)
+    bisagras_pos = [
+        ("Bisagra_Fondo_06_Der_1",  400.0,  180.0,   0.0),
+        ("Bisagra_Fondo_06_Der_2",  400.0, -180.0,   0.0),
+        ("Bisagra_Fondo_06_Izq_1", -400.0,  180.0, 180.0),
+        ("Bisagra_Fondo_06_Izq_2", -400.0, -180.0, 180.0),
+    ]
+    for nm_b, bx, by, bang in bisagras_pos:
+        lnk_b = ens.asegurar_link(p("Bisagra_Fondo_06.FCStd"), nm_b)
+        ens.asegurar_junta(
+            f"Joint_{nm_b}", "Fixed",
+            lnk_aro, "LCS_Cara_Inferior",
+            lnk_b, "LCS_Eje_Giro",
+            off1=App.Placement(App.Vector(bx, by, -10.0), App.Rotation(App.Vector(0, 0, 1), bang)),
+        )
+
+    # =========================================================================
+    # 7. CANAL DE COLADA (-Y): Canal_Colada_07
+    # =========================================================================
+    lnk_colada = ens.asegurar_link(p("Canal_Colada_07.FCStd"), "Canal_Colada_07")
+    ens.asegurar_junta(
+        "Joint_Canal_Colada", "Fixed",
+        lnk_cuerpo, "LCS_Boca_Colada",
+        lnk_colada, "LCS_Acople_Virola",
+    )
+
+    # =========================================================================
+    # 8. CANAL DE ESCORIADERO (+X): Canal_Escoriadero_08
+    # =========================================================================
+    lnk_escoria = ens.asegurar_link(p("Canal_Escoriadero_08.FCStd"), "Canal_Escoriadero_08")
+    ens.asegurar_junta(
+        "Joint_Canal_Escoriadero", "Fixed",
+        lnk_cuerpo, "LCS_Escoriadero",
+        lnk_escoria, "LCS_Acople_Virola",
+    )
+
+    # =========================================================================
+    # 9. CAJA DE VIENTO TOROIDAL Y 20 TOBERAS: Caja_Viento_Toberas_09
+    # =========================================================================
+    lnk_caja = ens.asegurar_link(p("Caja_Viento_Toberas_09.FCStd"), "Caja_Viento_Toberas_09")
+    ens.asegurar_junta(
+        "Joint_Caja_Viento", "Fixed",
+        lnk_cuerpo, "LCS_Corona_Toberas",
+        lnk_caja, "LCS_Centro_Toberas",
+    )
+
+    # =========================================================================
+    # 10. TAPA DE BOCA DE CARGA (+Y): Tapa_Boca_Carga_10
+    # =========================================================================
+    lnk_tapa = ens.asegurar_link(p("Tapa_Boca_Carga_10.FCStd"), "Tapa_Boca_Carga_10")
+    ens.asegurar_junta(
+        "Joint_Tapa_Boca_Carga", "Fixed",
+        lnk_cuerpo, "LCS_Boca_Carga",
+        lnk_tapa, "LCS_Acople_Boca_Carga",
+    )
+
+    # =========================================================================
+    # 11. DOS GUÍAS VERTICALES DE PUERTA DE CARGA: Guia_Puerta_Carga_11 (×2)
+    # =========================================================================
+    # En LCS_Boca_Carga (0, 485, 1600): bordes de la puerta en X = ±200, Y_rel = sqrt(485²-200²)-485 = -43.16 mm
+    # Se ubican tangencialmente por fuera de la virola en X = ±204 mm, Z_rel = 0 (Z=1600..2400)
+    r_ext = 485.0
+    x_borde = 200.0
+    ang_borde = math.degrees(math.asin(x_borde / r_ext))  # ~24.35°
+    y_borde_rel = math.sqrt(r_ext * r_ext - x_borde * x_borde) - r_ext  # -43.16 mm
+
+    # Guía Izquierda (-X): perfil U abierto hacia +X (hacia la puerta), espalda en X=-218
+    lnk_guia_izq = ens.asegurar_link(p("Guia_Puerta_Carga_11.FCStd"), "Guia_Puerta_Carga_11_Izq")
+    ens.asegurar_junta(
+        "Joint_Guia_Carga_Izq", "Fixed",
+        lnk_cuerpo, "LCS_Boca_Carga",
+        lnk_guia_izq, "LCS_Base_Inferior",
+        off1=App.Placement(
+            App.Vector(-218.0, y_borde_rel + 10.0, 0.0),
+            App.Rotation(App.Vector(0, 0, 1), ang_borde),
+        ),
+    )
+
+    # Guía Derecha (+X): perfil U rotado 180° (abierto hacia -X, hacia la puerta)
+    lnk_guia_der = ens.asegurar_link(p("Guia_Puerta_Carga_11.FCStd"), "Guia_Puerta_Carga_11_Der")
+    ens.asegurar_junta(
+        "Joint_Guia_Carga_Der", "Fixed",
+        lnk_cuerpo, "LCS_Boca_Carga",
+        lnk_guia_der, "LCS_Base_Inferior",
+        off1=App.Placement(
+            App.Vector(218.0, y_borde_rel + 10.0, 0.0),
+            App.Rotation(App.Vector(0, 0, 1), 180.0 - ang_borde),
+        ),
+    )
+
+    # =========================================================================
+    # INTERFACES CONOCIDAS DEL PROTOTIPO (documentadas en fichas de diseño)
+    # =========================================================================
+    interferencias_plano = [
+        {
+            "par": ["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
+            "motivo": "Encuentro soldado de 20 caños de tobera Ø22 sobre virola cilíndrica Ø970 (sin boca de pescado)",
+        },
+        {
+            "par": ["Cuerpo_Cubilote_01", "Canal_Colada_07"],
+            "motivo": "Encuentro soldado de canal inclinado 10° sobre virola cilíndrica Ø970 (pendiente boca de pescado)",
+        },
+        {
+            "par": ["Cuerpo_Cubilote_01", "Canal_Escoriadero_08"],
+            "motivo": "Encuentro soldado de escoriadero inclinado 10° sobre virola cilíndrica Ø970 (pendiente boca de pescado)",
+        },
+        {
+            "par": ["Cuerpo_Cubilote_01", "Guia_Puerta_Carga_11_Izq"],
+            "motivo": "Defecto prototipo: guías montadas sobre virola curva (se resolverá en Subensamblaje_Boca_Carga con marco plano)",
+        },
+        {
+            "par": ["Cuerpo_Cubilote_01", "Guia_Puerta_Carga_11_Der"],
+            "motivo": "Defecto prototipo: guías montadas sobre virola curva (se resolverá en Subensamblaje_Boca_Carga con marco plano)",
+        },
+        {
+            "par": ["Tapa_Boca_Carga_10", "Guia_Puerta_Carga_11_Izq"],
+            "motivo": "Defecto prototipo: tapa curva sin marco plano (se resolverá en Subensamblaje_Boca_Carga)",
+        },
+        {
+            "par": ["Tapa_Boca_Carga_10", "Guia_Puerta_Carga_11_Der"],
+            "motivo": "Defecto prototipo: tapa curva sin marco plano (se resolverá en Subensamblaje_Boca_Carga)",
+        },
+    ]
+
+    ens.declarar_interfaces(
+        pares_rosca_ajuste=[],
+        interferencias_plano=interferencias_plano,
+    )
+
+    ens.resolver_y_guardar(transp_insp_map={"Cuerpo_Cubilote_01": 65})
+    print(f"Ensamblaje generado con éxito: {RUTA_SALIDA}")
+
+
+if __name__ in ("__main__", "generar_ensamblaje_cubilote"):
+    main()
