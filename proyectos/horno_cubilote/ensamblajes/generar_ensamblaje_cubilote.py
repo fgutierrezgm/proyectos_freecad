@@ -116,12 +116,14 @@ def main():
     # =========================================================================
     # 6. CUATRO BISAGRAS DE FONDO: Bisagra_Fondo_06 (×4, 2 por hoja bajo Z=0)
     # =========================================================================
-    # Montadas debajo del encuentro Aro_Fondo_04 / Puerta_Fondo_05 (X=±400, Y=±180, Z=-10)
+    # Ejes de giro colineales en X = ±400 mm (tangentes al encuentro Aro Ø800 / Puerta R400)
+    # Centradas en Y = ±80 mm (Y in [30..130] y [-130..-30]) para que ambas planchuelas
+    # apoyen 100% dentro del Aro_Fondo_04 (R=475) y Puerta_Fondo_05 (R=400)
     bisagras_pos = [
-        ("Bisagra_Fondo_06_Der_1",  400.0,  180.0,   0.0),
-        ("Bisagra_Fondo_06_Der_2",  400.0, -180.0,   0.0),
-        ("Bisagra_Fondo_06_Izq_1", -400.0,  180.0, 180.0),
-        ("Bisagra_Fondo_06_Izq_2", -400.0, -180.0, 180.0),
+        ("Bisagra_Fondo_06_Der_1",  400.0,   80.0,   0.0),
+        ("Bisagra_Fondo_06_Der_2",  400.0,  -80.0,   0.0),
+        ("Bisagra_Fondo_06_Izq_1", -400.0,   80.0, 180.0),
+        ("Bisagra_Fondo_06_Izq_2", -400.0,  -80.0, 180.0),
     ]
     for nm_b, bx, by, bang in bisagras_pos:
         lnk_b = ens.asegurar_link(p("Bisagra_Fondo_06.FCStd"), nm_b)
@@ -163,45 +165,58 @@ def main():
     )
 
     # =========================================================================
-    # 10. TAPA DE BOCA DE CARGA (+Y): Tapa_Boca_Carga_10
+    # 10. TAPA DE BOCA DE CARGA (+Y): Tapa_Boca_Carga_10 (desplazada +15 mm en +Y
+    #     por fuera de la virola y apoyada en Z=+5 mm sobre el tope de las guías)
     # =========================================================================
+    dy_tapa = 20.0  # despeje radial exterior respecto a la virola (evita choque al deslizar)
+    dz_tope = 5.0   # espesor e_tope inferior de Guia_Puerta_Carga_11
     lnk_tapa = ens.asegurar_link(p("Tapa_Boca_Carga_10.FCStd"), "Tapa_Boca_Carga_10")
     ens.asegurar_junta(
         "Joint_Tapa_Boca_Carga", "Fixed",
         lnk_cuerpo, "LCS_Boca_Carga",
         lnk_tapa, "LCS_Acople_Boca_Carga",
+        off1=App.Placement(App.Vector(0.0, dy_tapa, dz_tope), App.Rotation()),
     )
 
     # =========================================================================
     # 11. DOS GUÍAS VERTICALES DE PUERTA DE CARGA: Guia_Puerta_Carga_11 (×2)
     # =========================================================================
-    # En LCS_Boca_Carga (0, 485, 1600): bordes de la puerta en X = ±200, Y_rel = sqrt(485²-200²)-485 = -43.16 mm
-    # Se ubican tangencialmente por fuera de la virola en X = ±204 mm, Z_rel = 0 (Z=1600..2400)
+    # En X = ±200, la tapa desplazada +dy_tapa ocupa Y_global in [430.84+dy, 441.84+dy],
+    # con centro medio en Y_mid_rel = (436.34 + dy_tapa) - 485.0 = -33.66 mm.
+    # Centramos LCS_Centro_Canal (luz 21 mm, ala 15 mm) abrazando ambos bordes de la tapa.
     r_ext = 485.0
+    r_int = 475.0
     x_borde = 200.0
     ang_borde = math.degrees(math.asin(x_borde / r_ext))  # ~24.35°
-    y_borde_rel = math.sqrt(r_ext * r_ext - x_borde * x_borde) - r_ext  # -43.16 mm
+    y_ext_b = math.sqrt(r_ext * r_ext - x_borde * x_borde)
+    y_int_b = math.sqrt(r_int * r_int - x_borde * x_borde)
+    y_mid_rel = 0.5 * (y_ext_b + y_int_b) + dy_tapa - r_ext
+    # Penetración de la tapa dentro del canal U (~4 mm desde el borde X=±200 hacia adentro)
+    pen_canal = 4.0
+    rad_b = math.radians(ang_borde)
+    gx_rel = x_borde - pen_canal * math.cos(rad_b)
+    gy_rel = y_mid_rel + pen_canal * math.sin(rad_b)
 
-    # Guía Izquierda (-X): perfil U abierto hacia +X (hacia la puerta), espalda en X=-218
+    # Guía Izquierda (-X): perfil U abierto hacia +X (abrazando borde izquierdo de la tapa)
     lnk_guia_izq = ens.asegurar_link(p("Guia_Puerta_Carga_11.FCStd"), "Guia_Puerta_Carga_11_Izq")
     ens.asegurar_junta(
         "Joint_Guia_Carga_Izq", "Fixed",
         lnk_cuerpo, "LCS_Boca_Carga",
-        lnk_guia_izq, "LCS_Base_Inferior",
+        lnk_guia_izq, "LCS_Centro_Canal",
         off1=App.Placement(
-            App.Vector(-218.0, y_borde_rel + 10.0, 0.0),
+            App.Vector(-gx_rel, gy_rel, dz_tope),
             App.Rotation(App.Vector(0, 0, 1), ang_borde),
         ),
     )
 
-    # Guía Derecha (+X): perfil U rotado 180° (abierto hacia -X, hacia la puerta)
+    # Guía Derecha (+X): perfil U rotado 180° (abierto hacia -X, abrazando borde derecho)
     lnk_guia_der = ens.asegurar_link(p("Guia_Puerta_Carga_11.FCStd"), "Guia_Puerta_Carga_11_Der")
     ens.asegurar_junta(
         "Joint_Guia_Carga_Der", "Fixed",
         lnk_cuerpo, "LCS_Boca_Carga",
-        lnk_guia_der, "LCS_Base_Inferior",
+        lnk_guia_der, "LCS_Centro_Canal",
         off1=App.Placement(
-            App.Vector(218.0, y_borde_rel + 10.0, 0.0),
+            App.Vector(gx_rel, gy_rel, dz_tope),
             App.Rotation(App.Vector(0, 0, 1), 180.0 - ang_borde),
         ),
     )
