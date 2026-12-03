@@ -96,21 +96,38 @@ def main():
     )
 
     # =========================================================================
-    # 5. DOS MEDIAS PUERTAS DE FONDO: Puerta_Fondo_05 (×2 simétricas)
+    # 5. DOS MEDIAS PUERTAS DE FONDO: Puerta_Fondo_05 (×2 abatibles Revolute -90°..0°)
     # =========================================================================
+    # En Assembly::JointObject, Revolute gira alrededor del eje Z del frame de la junta.
+    # Rotamos X=-90° para alinear +Z_junta con +Y_global (eje colineal de las bisagras en X=±400).
+    # Con AngleMin=-90°, AngleMax=0°, ambas hojas abren hacia abajo (-Z) de 0° (cerrada) a -90° (abierta).
+    rot_eje_y = App.Rotation(App.Vector(1, 0, 0), -90.0)
+    rot_z_180 = App.Rotation(App.Vector(0, 0, 1), 180.0)
+    lim_puerta = {
+        "EnableAngleMin": True,
+        "AngleMin": -90.0,
+        "EnableAngleMax": True,
+        "AngleMax": 0.0,
+    }
+
     lnk_puerta_der = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Der")
     ens.asegurar_junta(
-        "Joint_Puerta_Fondo_Der", "Fixed",
+        "Joint_Puerta_Fondo_Der", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
-        lnk_puerta_der, "LCS_Encuentro_Central",
+        lnk_puerta_der, "LCS_Borde_Bisagra",
+        off1=App.Placement(App.Vector(400.0, 0.0, 0.0), rot_eje_y),
+        off2=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_eje_y),
+        propiedades_extra=lim_puerta,
     )
 
     lnk_puerta_izq = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Izq")
     ens.asegurar_junta(
-        "Joint_Puerta_Fondo_Izq", "Fixed",
+        "Joint_Puerta_Fondo_Izq", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
-        lnk_puerta_izq, "LCS_Encuentro_Central",
-        off1=App.Placement(App.Vector(0, 0, 0), App.Rotation(App.Vector(0, 0, 1), 180.0)),
+        lnk_puerta_izq, "LCS_Borde_Bisagra",
+        off1=App.Placement(App.Vector(-400.0, 0.0, 0.0), rot_z_180.multiply(rot_eje_y)),
+        off2=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_eje_y),
+        propiedades_extra=lim_puerta,
     )
 
     # =========================================================================
@@ -165,17 +182,18 @@ def main():
     )
 
     # =========================================================================
-    # 10. TAPA DE BOCA DE CARGA (+Y): Tapa_Boca_Carga_10 (desplazada +15 mm en +Y
-    #     por fuera de la virola y apoyada en Z=+5 mm sobre el tope de las guías)
+    # 10. TAPA DE BOCA DE CARGA (+Y): Tapa_Boca_Carga_10 (deslizante Slider Z: 0..400 mm)
     # =========================================================================
     dy_tapa = 20.0  # despeje radial exterior respecto a la virola (evita choque al deslizar)
     dz_tope = 5.0   # espesor e_tope inferior de Guia_Puerta_Carga_11
     lnk_tapa = ens.asegurar_link(p("Tapa_Boca_Carga_10.FCStd"), "Tapa_Boca_Carga_10")
     ens.asegurar_junta(
-        "Joint_Tapa_Boca_Carga", "Fixed",
+        "Joint_Tapa_Boca_Carga", "Slider",
         lnk_cuerpo, "LCS_Boca_Carga",
         lnk_tapa, "LCS_Acople_Boca_Carga",
         off1=App.Placement(App.Vector(0.0, dy_tapa, dz_tope), App.Rotation()),
+        min_len=0.0,
+        max_len=400.0,
     )
 
     # =========================================================================
