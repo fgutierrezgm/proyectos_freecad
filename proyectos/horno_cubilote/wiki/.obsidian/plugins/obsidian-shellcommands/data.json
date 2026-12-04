@@ -13,29 +13,53 @@
   "execution_notification_mode": "quick",
   "output_channel_clipboard_also_outputs_to_notification": true,
   "output_channel_notification_decorates_output": true,
-  "output_channel_order": "stdout-first",
-  "max_visible_lines_in_notification": 10,
+  "enable_events": true,
+  "approve_modals_by_pressing_enter_key": true,
+  "command_palette": {
+    "re_execute_last_shell_command": {
+      "enabled": true,
+      "prefix": "Re-execute: "
+    }
+  },
+  "max_visible_lines_in_shell_command_fields": false,
   "shell_commands": [
     {
       "id": "sc_marimo",
       "platform_specific_commands": {
-        "default": "nohup bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 &",
-        "linux": "nohup bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 &",
+        "default": "setsid -f bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 < /dev/null",
+        "linux": "setsid -f bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 < /dev/null",
         "win32": "start \"\" cmd /c \"\"{{vault_path}}\\..\\abrir_calculos.bat\"\""
       },
       "shells": {},
       "alias": "Abrir Memoria de Cálculo (Marimo)",
-      "icon": "calculator",
+      "icon": "lucide-calculator",
       "confirm_execution": false,
       "ignore_error_codes": [],
-      "input_contents": { "stdin": null },
-      "output_handlers": {
-        "stdout": { "handler": "ignore", "convert_ansi_code": true },
-        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      "input_contents": {
+        "stdin": null
       },
-      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_handlers": {
+        "stdout": {
+          "handler": "ignore",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
       "output_channel_order": "stdout-first",
-      "output_handling_mode": "buffered"
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
     },
     {
       "id": "sc_freecad",
@@ -46,17 +70,34 @@
       },
       "shells": {},
       "alias": "Abrir Ensamblaje en FreeCAD",
-      "icon": "box",
+      "icon": "lucide-box",
       "confirm_execution": false,
       "ignore_error_codes": [],
-      "input_contents": { "stdin": null },
-      "output_handlers": {
-        "stdout": { "handler": "ignore", "convert_ansi_code": true },
-        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      "input_contents": {
+        "stdin": null
       },
-      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_handlers": {
+        "stdout": {
+          "handler": "ignore",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
       "output_channel_order": "stdout-first",
-      "output_handling_mode": "buffered"
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
     },
     {
       "id": "sc_diff_cad",
@@ -70,14 +111,31 @@
       "icon": "git-compare",
       "confirm_execution": false,
       "ignore_error_codes": [],
-      "input_contents": { "stdin": null },
-      "output_handlers": {
-        "stdout": { "handler": "modal", "convert_ansi_code": true },
-        "stderr": { "handler": "modal", "convert_ansi_code": true }
+      "input_contents": {
+        "stdin": null
       },
-      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_handlers": {
+        "stdout": {
+          "handler": "modal",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "modal",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
       "output_channel_order": "stdout-first",
-      "output_handling_mode": "buffered"
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
     },
     {
       "id": "sc_carpeta",
@@ -88,17 +146,34 @@
       },
       "shells": {},
       "alias": "Abrir Carpeta del Proyecto",
-      "icon": "folder-open",
+      "icon": "lucide-folder-open",
       "confirm_execution": false,
       "ignore_error_codes": [],
-      "input_contents": { "stdin": null },
-      "output_handlers": {
-        "stdout": { "handler": "ignore", "convert_ansi_code": true },
-        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      "input_contents": {
+        "stdin": null
       },
-      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_handlers": {
+        "stdout": {
+          "handler": "ignore",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
       "output_channel_order": "stdout-first",
-      "output_handling_mode": "buffered"
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
     }
   ],
   "prompts": [],
@@ -108,5 +183,8 @@
     "obsidian_uri": true,
     "output_assignment": true
   },
-  "custom_shells": []
+  "custom_shells": [],
+  "output_wrappers": [],
+  "output_channel_order": "stdout-first",
+  "max_visible_lines_in_notification": 10
 }

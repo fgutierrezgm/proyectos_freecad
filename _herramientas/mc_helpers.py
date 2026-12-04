@@ -1443,14 +1443,37 @@ def exportar_html_compartible(
                 "-f",
             ]
         subprocess.run(cmd, check=True, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL)
-        # Inyectar CSS del tema activo de la Familia Océano en <head> para evitar destello al cargar
+        # Inyectar CSS del tema activo de la Familia Océano y desclavar wheels CPython en WASM (Pyodide)
         if salida.exists():
             html_out = salida.read_text(encoding="utf-8")
+            if interactivo_wasm and "<marimo-code" in html_out:
+                import urllib.parse as _up
+
+                def _limpiar_deps_pyodide(match_obj: re.Match[str]) -> str:
+                    tag_open, body_enc, tag_close = match_obj.group(1), match_obj.group(2), match_obj.group(3)
+                    codigo_dec = _up.unquote(body_enc)
+                    # Pyodide no tiene wheels para numpy==2.4.x / matplotlib==3.10+: usar paquetes nativos de Pyodide
+                    codigo_dec = re.sub(
+                        r'# dependencies = \[[^\]]*\]',
+                        '# dependencies = ["pint", "matplotlib", "numpy", "sympy", "segno"]',
+                        codigo_dec,
+                        count=1,
+                    )
+                    codigo_dec = re.sub(r'# \[tool\.marimo\.export\]\n# lock_kind = "observed"\n', "", codigo_dec)
+                    return f"{tag_open}{_up.quote(codigo_dec, safe='')}{tag_close}"
+
+                html_out = re.sub(
+                    r"(<marimo-code[^>]*>)(.*?)(</marimo-code>)",
+                    _limpiar_deps_pyodide,
+                    html_out,
+                    count=1,
+                    flags=re.DOTALL,
+                )
             tema_eff = normalizar_tema(oscuro if oscuro is not None else tema)
             css_head = generar_css_tema(tema_eff)
             if "</head>" in html_out and "--oc-bg:" not in html_out:
                 html_out = html_out.replace("</head>", f"{css_head}\n</head>", 1)
-                salida.write_text(html_out, encoding="utf-8")
+            salida.write_text(html_out, encoding="utf-8")
     finally:
         if tmp_py.exists():
             tmp_py.unlink()

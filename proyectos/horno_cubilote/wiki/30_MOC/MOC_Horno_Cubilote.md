@@ -19,12 +19,110 @@ Centro de control del proyecto **Horno de Cubilote Didáctico** (Ingeniería Mec
 
 ## Acciones Rápidas (1 clic — Linux y Windows)
 
-> [!tip] Herramientas del Proyecto (requiere activar Plugins Comunitarios en Obsidian la primera vez)
-> - **[🧮 Abrir Memoria de Cálculo (Marimo local)](obsidian://shell-commands/?vault=wiki&execute=sc_marimo)** — Lanza `abrir_calculos.sh` (Linux) / `abrir_calculos.bat` (Windows) en el navegador.
-> - **[🌐 Abrir Memoria Interactiva Online (GitHub Pages)](https://fgutierrezgm.github.io/proyectos_freecad/horno_cubilote/01_demo_integral_cubilote_interactivo_wasm.html)** — 1 clic sin instalar nada (también apta para celular/tablet).
-> - **[⚙️ Abrir Ensamblaje Completo en FreeCAD](obsidian://shell-commands/?vault=wiki&execute=sc_freecad)** — Abre `ensamblajes/Ensamblaje_Horno_Cubilote.FCStd` (19 instancias con juntas móviles).
-> - **[🔄 Ver Diferencias Marimo → FreeCAD (Paso 1)](obsidian://shell-commands/?vault=wiki&execute=sc_diff_cad)** — Muestra en ventana emergente qué parámetros cambiaron antes de tocar el CAD.
-> - **[📁 Abrir Carpeta del Proyecto](obsidian://shell-commands/?vault=wiki&execute=sc_carpeta)** — Abre `proyectos/horno_cubilote/` (fichas `FICHA_*.md`, `piezas/`, `calculos/`, `ensamblajes/`).
+```dataviewjs
+const path = require("path");
+const fs = require("fs");
+const cp = require("child_process");
+const { shell } = require("electron");
+
+const vaultDir = app.vault.adapter.basePath;
+const proyDir = path.resolve(vaultDir, "..");
+const repoDir = path.resolve(proyDir, "..", "..");
+const isWin = process.platform === "win32";
+
+const wrap = dv.el("div", "", {
+  attr: {
+    style: "display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 12px 0; align-items:center;"
+  }
+});
+
+const outBox = dv.el("pre", "", {
+  attr: {
+    style: "display:none; padding:12px; border-radius:8px; background:var(--background-secondary); border:1px solid var(--background-modifier-border); font-size:12px; white-space:pre-wrap; max-height:280px; overflow:auto;"
+  }
+});
+
+function crearBoton(texto, colorBorde, onClick) {
+  const btn = document.createElement("button");
+  btn.textContent = texto;
+  btn.style.cssText = `cursor:pointer; padding:8px 14px; border-radius:8px; font-weight:600; font-size:13px; border:1.5px solid ${colorBorde}; background:var(--background-secondary); color:var(--text-normal);`;
+  btn.addEventListener("mouseenter", () => { btn.style.background = "var(--background-modifier-hover)"; });
+  btn.addEventListener("mouseleave", () => { btn.style.background = "var(--background-secondary)"; });
+  btn.addEventListener("click", onClick);
+  wrap.appendChild(btn);
+}
+
+// 1. Abrir Marimo local editable
+crearBoton("🧮 Abrir Memoria en Marimo (Local)", "#2ea043", () => {
+  new Notice("🧮 Iniciando Marimo local... se abrirá en tu navegador en unos segundos.");
+  if (isWin) {
+    const bat = path.join(proyDir, "abrir_calculos.bat");
+    const child = cp.spawn("cmd.exe", ["/c", "start", "", bat], { cwd: proyDir, detached: true, stdio: "ignore" });
+    child.unref();
+  } else {
+    const sh = path.join(proyDir, "abrir_calculos.sh");
+    const child = cp.spawn("bash", [sh], { cwd: proyDir, detached: true, stdio: "ignore" });
+    child.unref();
+  }
+});
+
+// 2. Abrir HTML estático instantáneo en GitHub Pages
+crearBoton("🌐 Memoria Online Rápida", "#388bfd", () => {
+  shell.openExternal("https://fgutierrezgm.github.io/proyectos_freecad/horno_cubilote/01_demo_integral_cubilote_estado.html");
+});
+
+// 3. Abrir HTML interactivo WASM (sliders en navegador)
+crearBoton("🎛️ Memoria Online Interactiva (WASM)", "#8957e5", () => {
+  new Notice("🎛️ Abriendo versión WebAssembly (tarda ~10-15 s en iniciar Python en el navegador)...");
+  shell.openExternal("https://fgutierrezgm.github.io/proyectos_freecad/horno_cubilote/01_demo_integral_cubilote_interactivo_wasm.html");
+});
+
+// 4. Abrir Ensamblaje en FreeCAD
+crearBoton("⚙️ Abrir Ensamblaje en FreeCAD", "#d29922", () => {
+  const fcstd = path.join(proyDir, "ensamblajes", "Ensamblaje_Horno_Cubilote.FCStd");
+  if (!fs.existsSync(fcstd)) {
+    new Notice("❌ No se encontró: " + fcstd);
+    return;
+  }
+  new Notice("⚙️ Abriendo Ensamblaje_Horno_Cubilote.FCStd en FreeCAD...");
+  if (isWin) {
+    shell.openPath(fcstd);
+  } else {
+    const bin = fs.existsSync("/snap/bin/freecad") ? "/snap/bin/freecad" : "freecad";
+    const child = cp.spawn(bin, [fcstd], { cwd: proyDir, detached: true, stdio: "ignore" });
+    child.unref();
+  }
+});
+
+// 5. Ver diferencias Marimo -> FreeCAD (Paso 1)
+crearBoton("🔄 Ver Diferencias Marimo → FreeCAD", "#3fb950", () => {
+  const scriptSync = fs.existsSync(path.join(proyDir, "_herramientas", "sincronizar_calculos.py"))
+    ? path.join(proyDir, "_herramientas", "sincronizar_calculos.py")
+    : path.join(repoDir, "_herramientas", "sincronizar_calculos.py");
+  const candsPy = isWin
+    ? [
+        path.join(proyDir, ".venv_calculos", "Scripts", "python.exe"),
+        path.join(repoDir, ".venv_calculos", "Scripts", "python.exe"),
+        "python"
+      ]
+    : [
+        path.join(proyDir, ".venv_calculos", "bin", "python"),
+        path.join(repoDir, ".venv_calculos", "bin", "python"),
+        "python3"
+      ];
+  const pyBin = candsPy.find(p => p === "python" || p === "python3" || fs.existsSync(p));
+  outBox.style.display = "block";
+  outBox.textContent = "⏳ Comparando parámetros de Marimo contra FreeCAD...";
+  cp.execFile(pyBin, [scriptSync], { cwd: repoDir, env: { ...process.env, PROYECTO: "horno_cubilote" } }, (err, stdout, stderr) => {
+    outBox.textContent = (stdout || "") + (stderr ? "\n" + stderr : "") + (err ? "\nError: " + err.message : "");
+  });
+});
+
+// 6. Abrir carpeta del proyecto
+crearBoton("📁 Abrir Carpeta del Proyecto", "#8b949e", () => {
+  shell.openPath(proyDir);
+});
+```
 
 > [!note]- Respaldo por terminal (si usás Obsidian sin plugins comunitarios o desde GitHub web)
 > - **Linux/macOS (Marimo):** `./proyectos/horno_cubilote/abrir_calculos.sh`
