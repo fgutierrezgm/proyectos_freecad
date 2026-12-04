@@ -1,0 +1,112 @@
+{
+  "settings_version": "0.23.0",
+  "debug": false,
+  "obsidian_command_palette_prefix": "Cubilote: ",
+  "preview_variables_in_command_palette": true,
+  "show_autocomplete_menu": true,
+  "working_directory": "",
+  "default_shells": {},
+  "environment_variable_path_augmentations": {},
+  "show_installation_warnings": false,
+  "error_message_duration": 20,
+  "notification_message_duration": 8,
+  "execution_notification_mode": "quick",
+  "output_channel_clipboard_also_outputs_to_notification": true,
+  "output_channel_notification_decorates_output": true,
+  "output_channel_order": "stdout-first",
+  "max_visible_lines_in_notification": 10,
+  "shell_commands": [
+    {
+      "id": "sc_marimo",
+      "platform_specific_commands": {
+        "default": "nohup bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 &",
+        "linux": "nohup bash \"{{vault_path}}/../abrir_calculos.sh\" >/dev/null 2>&1 &",
+        "win32": "start \"\" cmd /c \"\"{{vault_path}}\\..\\abrir_calculos.bat\"\""
+      },
+      "shells": {},
+      "alias": "Abrir Memoria de Cálculo (Marimo)",
+      "icon": "calculator",
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": { "stdin": null },
+      "output_handlers": {
+        "stdout": { "handler": "ignore", "convert_ansi_code": true },
+        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      },
+      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered"
+    },
+    {
+      "id": "sc_freecad",
+      "platform_specific_commands": {
+        "default": "nohup bash -c '(command -v /snap/bin/freecad >/dev/null && /snap/bin/freecad \"$1\" || freecad \"$1\")' _ \"{{vault_path}}/../ensamblajes/Ensamblaje_Horno_Cubilote.FCStd\" >/dev/null 2>&1 &",
+        "linux": "nohup bash -c '(command -v /snap/bin/freecad >/dev/null && /snap/bin/freecad \"$1\" || freecad \"$1\")' _ \"{{vault_path}}/../ensamblajes/Ensamblaje_Horno_Cubilote.FCStd\" >/dev/null 2>&1 &",
+        "win32": "start \"\" \"{{vault_path}}\\..\\ensamblajes\\Ensamblaje_Horno_Cubilote.FCStd\""
+      },
+      "shells": {},
+      "alias": "Abrir Ensamblaje en FreeCAD",
+      "icon": "box",
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": { "stdin": null },
+      "output_handlers": {
+        "stdout": { "handler": "ignore", "convert_ansi_code": true },
+        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      },
+      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered"
+    },
+    {
+      "id": "sc_diff_cad",
+      "platform_specific_commands": {
+        "default": "PROYECTO=horno_cubilote \"{{vault_path}}/../../../.venv_calculos/bin/python\" \"{{vault_path}}/../../../_herramientas/sincronizar_calculos.py\"",
+        "linux": "PROYECTO=horno_cubilote \"{{vault_path}}/../../../.venv_calculos/bin/python\" \"{{vault_path}}/../../../_herramientas/sincronizar_calculos.py\"",
+        "win32": "set PROYECTO=horno_cubilote&& python \"{{vault_path}}\\..\\..\\..\\_herramientas\\sincronizar_calculos.py\""
+      },
+      "shells": {},
+      "alias": "Ver Diferencias Marimo -> FreeCAD (Paso 1)",
+      "icon": "git-compare",
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": { "stdin": null },
+      "output_handlers": {
+        "stdout": { "handler": "modal", "convert_ansi_code": true },
+        "stderr": { "handler": "modal", "convert_ansi_code": true }
+      },
+      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered"
+    },
+    {
+      "id": "sc_carpeta",
+      "platform_specific_commands": {
+        "default": "xdg-open \"{{vault_path}}/..\"",
+        "linux": "xdg-open \"{{vault_path}}/..\"",
+        "win32": "explorer \"{{vault_path}}\\..\""
+      },
+      "shells": {},
+      "alias": "Abrir Carpeta del Proyecto",
+      "icon": "folder-open",
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": { "stdin": null },
+      "output_handlers": {
+        "stdout": { "handler": "ignore", "convert_ansi_code": true },
+        "stderr": { "handler": "notification", "convert_ansi_code": true }
+      },
+      "output_wrappers": { "stdout": null, "stderr": null },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered"
+    }
+  ],
+  "prompts": [],
+  "builtin_variables": {},
+  "custom_variables": [],
+  "custom_variables_notify_changes_via": {
+    "obsidian_uri": true,
+    "output_assignment": true
+  },
+  "custom_shells": []
+}
