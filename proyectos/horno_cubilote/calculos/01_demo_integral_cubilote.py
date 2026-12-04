@@ -16,6 +16,7 @@ __generated_with = "0.26.0"
 app = marimo.App(
     width="medium",
     app_title="Demo Integral Cubilote — Marimo + Obsidian + FreeCAD",
+    layout_file="layouts/01_demo_integral_cubilote.slides.json",
 )
 
 
@@ -224,21 +225,40 @@ def _(
     A_tob_real = (n_tob * np.pi * (d_tob_adop / 2) ** 2).to("cm**2")
     r_tob_real = float((A_tob_real / A_horno).to("dimensionless").magnitude)
     Q_aire = (q_esp * A_horno.to("m**2")).to("m**3 / min")
+    Q_aire_m3h = Q_aire.to("m**3 / hour")
     v_tob_real = (Q_aire / A_tob_real.to("m**2")).to("m / s")
+
+    # 5. Verificaciones incorporadas de Capello, EPN (2009), UNAM (1992) y Chicago Blower
+    rel_h_crisol = float((h_crisol / D_int).to("dimensionless").magnitude)
+    A_caja_viento = (2.15 * A_tob_real).to("cm**2")  # UNAM p.63: A_cv = (2.0..2.5) * A_tt
+    A_conducto = (1.15 * A_tob_real).to("cm**2")  # EPN p.50: A_c = 1.15 * S_1
+    d_conducto = (2 * np.sqrt(A_conducto / np.pi)).to("mm")
+    W_fusion_kgh = float(0.75 * A_horno.magnitude)  # Capello / Hilly & Chaussin: ~0.75 kg/(h·cm²)
+    dP_soplado_mmca = 400.0  # Rango típico cubilotes chicos (350–500 mmCA, Hilly & Chaussin / Capello)
+    eta_vent = 0.60  # Rendimiento global ventilador centrífugo + transmisión
+    P_soplador_kw = float((Q_aire.to("m**3 / s").magnitude) * (dP_soplado_mmca * 9.80665) / (eta_vent * 1000.0))
+    P_soplador_hp = P_soplador_kw / 0.7457
     tema_css
     return (
+        A_caja_viento,
+        A_conducto,
         A_horno,
         A_tob_real,
         A_tob_teo,
         D_ext_virola,
         D_int,
         H_util,
+        P_soplador_hp,
+        P_soplador_kw,
         Q_aire,
+        Q_aire_m3h,
+        W_fusion_kgh,
         adop_cano,
+        dP_soplado_mmca,
+        d_conducto,
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
-        es_oscuro,
         esbeltez,
         esp_chapa,
         esp_refr,
@@ -249,6 +269,7 @@ def _(
         q_esp,
         r_tob,
         r_tob_real,
+        rel_h_crisol,
         v_tob_real,
     )
 
@@ -260,6 +281,7 @@ def _(
     A_tob_teo,
     D_int,
     H_util,
+    P_soplador_hp,
     Q_aire,
     d_tob_teo,
     esbeltez,
@@ -269,6 +291,7 @@ def _(
     q_esp,
     r_tob,
     r_tob_real,
+    rel_h_crisol,
     v_tob_real,
 ):
     # Slide 2 — Módulo 1: Ecuaciones estilo Mathcad + Semáforos con citas a Obsidian
@@ -352,6 +375,40 @@ def _(
         criterio_ok="Proporción adecuada para precalentamiento y operación segura en laboratorio.",
         criterio_alerta="Esbeltez atípica: menor a 3.5 pierde eficiencia térmica; mayor a 6.0 dificulta carga didáctica.",
     )
+    sem_crisol = mch.semaforo_verificacion(
+        mo,
+        parametro="Relación altura de crisol h_crisol / D_int (EPN / UNAM)",
+        valor=rel_h_crisol,
+        minimo=0.80,
+        maximo=1.50,
+        decimales=2,
+        ref_wiki="lecciones-arranque-operacion-cubilotes-pequenos",
+        criterio_ok="Dentro del límite experimental (0.8–1.5): evita enfriamiento del metal en la caída al crisol.",
+        criterio_alerta="Fuera de 0.8–1.5: si >1.5 el hierro sale pastoso/frío (falla comprobada en UNAM 1992 con 700 mm).",
+    )
+    sem_pot = mch.semaforo_verificacion(
+        mo,
+        parametro="Potencia estimada de ventilador centrífugo (400 mmCA, η=60%)",
+        valor=P_soplador_hp,
+        minimo=0.40,
+        maximo=2.00,
+        unidad="HP",
+        decimales=2,
+        ref_wiki="fuente-catalogo-chicago-blower",
+        criterio_ok="Compatible con el variador de velocidad disponible (≤ 2.0 HP). Ver Chicago Blower D53 / D99.",
+        criterio_alerta="Supera los 2.0 HP del variador disponible (o resulta insuficiente): ajustá D_int o q_esp.",
+    )
+    sem_ntob = mch.semaforo_verificacion(
+        mo,
+        parametro="Cantidad de toberas equidistantes n (UNAM / EPN / Capello)",
+        valor=n_tob,
+        minimo=4,
+        maximo=6,
+        decimales=0,
+        ref_wiki="comparativa-cubilotes-didacticos-construidos",
+        criterio_ok="Distribución homogénea probada en caliente (EPN: 4 toberas; UNAM: 6 toberas).",
+        criterio_alerta="Con n < 4 se forman plastas frías en paredes opuestas (falla UNAM con 2 toberas); con n > 6 se complica la fabricación.",
+    )
 
     mo.vstack(
         [
@@ -360,10 +417,13 @@ def _(
             eq2,
             eq3,
             eq4,
-            mo.md("### Semáforos de verificación automática"),
+            mo.md("### Semáforos de verificación automática (Capello + Tesis EPN 2009 / UNAM 1992)"),
             sem_vel,
             sem_rel,
             sem_esb,
+            sem_crisol,
+            sem_pot,
+            sem_ntob,
         ]
     )
 
@@ -576,10 +636,80 @@ def _(
 
 @app.cell
 def _(
+    A_caja_viento,
+    A_conducto,
     D_ext_virola,
     D_int,
     H_util,
+    P_soplador_hp,
+    P_soplador_kw,
+    Q_aire,
+    Q_aire_m3h,
+    W_fusion_kgh,
+    dP_soplado_mmca,
+    d_conducto,
+    d_tob_adop,
+    esp_chapa,
+    esp_refr,
+    h_crisol,
+    mo,
+    n_tob,
+    r_tob_real,
+    rel_h_crisol,
+):
+    # Slide 5B — Validación Experimental (Tesis EPN 2009 & UNAM 1992), Soplador ≤2 HP y Checklist Operativo
+    _h_tot_boca = h_crisol.magnitude + H_util.magnitude
+    tabla_benchmark = f"""
+    ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992`), Soplador (`≤ 2 HP`) y Operación
+
+    Comparativa en vivo de **tu diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`):
+
+    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Prototipo CAD actual |
+    |---|---:|---:|---:|---:|
+    | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `230 mm` | `254 mm` | `800 mm` *(industrial)* |
+    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.0f} mm`** | `480 mm` | `508 mm` | `970 mm` |
+    | **Chapa carcasa / Refractario** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `10 / 75 mm` |
+    | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `874 mm` (`1,09`) |
+    | **Altura total a boca de carga** | **`{_h_tot_boca:.0f} mm`** | `1380 mm` | `2040 mm` | `1600 mm` |
+    | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`)** | `4` (`20,0 %`) | `6` (`16,7 %`) | `20×Ø20` (`1,25 %` ⚠️) |
+    | **Producción estimada** | **`~{W_fusion_kgh:.0f} kg/h`** | Didáctico | `~100 kg/h` | `~4000 kg/h` |
+    """
+
+    caja_y_soplador = mo.callout(
+        mo.md(
+            f"**Dimensionamiento de Caja de Viento, Conducto y Ventilador (Capello + EPN + UNAM + Chicago Blower):**  \n"
+            f"- **Sección caja de viento anular rectangular (`2,15 × A_tob,real`):** **`{A_caja_viento.magnitude:.1f} cm²`** *(UNAM p. 63: rango `2,0–2,5 × A_tt`)*  \n"
+            f"- **Conducto circular recto (`1,15 × A_tob,real`, entrada tangencial):** **`{A_conducto.magnitude:.1f} cm²`** → **`Ø {d_conducto.magnitude:.0f} mm`** *(EPN p. 50)*  \n"
+            f"- **Caudal de aire requerido:** **`{Q_aire.magnitude:.2f} m³/min`** (**`{Q_aire_m3h.magnitude:.0f} m³/h`**) a **`{dP_soplado_mmca:.0f} mmCA`**  \n"
+            f"- **Potencia estimada en eje (η = 60 %):** **`{P_soplador_hp:.2f} HP`** (`{P_soplador_kw:.2f} kW`) — **Límite variador disponible: `2,00 HP`** *(ver `[[fuente-catalogo-chicago-blower]]`: Series D53 / D99 SW / D2300B)*"
+        ),
+        kind="info" if P_soplador_hp <= 2.0 else "danger",
+    )
+
+    checklist_op = mo.callout(
+        mo.md(
+            f"**Checklist Operativo Didáctico (`[[lecciones-arranque-operacion-cubilotes-pequenos]]` y `[[precalentamiento-aire-y-cuba-desmontable-didactico]]`):**  \n"
+            f"- **Granulometría máxima del coque:** **`≤ {d_tob_adop.magnitude:.0f} mm`** *(no superar Ø interno de tobera para evitar taponamiento — UNAM p. 88; usar coque `≥90–95 %` C fijo)*  \n"
+            f"- **Chatarra recomendada en primeras hornadas:** fundición gris común troceada a **`1\"–2\"`** *(evitar camisas de motor aleadas al inicio — UNAM p. 88)*  \n"
+            f"- **Dilatación refractaria:** prever **`15–20 mm`** de arena seca o diatomita entre ladrillo y virola *(Capello Cap. XII / EPN p. 62)*  \n"
+            f"- **Arranque y seguridad:** dejar fluir el primer metal para calentar solera, prever lanza de O₂ en aire frío, cubrir piso bajo solera con **arena seca** y operar con **mín. 4 personas** *(EPN pp. 179–180)*  \n"
+            f"- **Mejora modular futura:** precalentar aire a `300 °C` ahorró **`30 %` de coque** en EPN (2009); prever brida tangencial y cuba desmontable abulonada."
+        ),
+        kind="neutral",
+    )
+
+    mo.vstack([mo.md(tabla_benchmark), caja_y_soplador, checklist_op])
+
+
+@app.cell
+def _(
+    A_caja_viento,
+    D_ext_virola,
+    D_int,
+    H_util,
+    P_soplador_hp,
     adop_cano,
+    d_conducto,
     d_tob_adop,
     d_tob_ext_adop,
     d_tob_teo,
@@ -594,7 +724,7 @@ def _(
     # Construcción del Registro Trazable para FreeCAD + Obsidian
     reg = mch.RegistroMemoria(
         nombre_memoria="MC_01_Demo_Integral_Cubilote",
-        titulo="MC-01: Predimensionamiento Geométrico y Toberas del Cubilote Didáctico",
+        titulo="MC-01: Predimensionamiento Geométrico, Toberas y Soplador del Cubilote Didáctico",
         archivo_py=__file__,
         proyecto="horno_cubilote",
     )
@@ -603,8 +733,8 @@ def _(
         valor_adoptado=D_int,
         unidad="mm",
         descripcion="Diámetro interno libre del revestimiento refractario",
-        ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Revestimiento_Refractario", "Virola_Cubilote"],
+        ref_wiki="comparativa-cubilotes-didacticos-construidos",
+        piezas_destino=["Cuerpo_Cubilote_01", "Aro_Fondo_04", "Puerta_Fondo_05"],
     )
     reg.registrar(
         alias="esp_refractario",
@@ -612,8 +742,8 @@ def _(
         unidad="mm",
         descripcion="Espesor radial de pared refractaria",
         designacion_comercial=dd_refractario.selected_key,
-        ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Revestimiento_Refractario", "Virola_Cubilote"],
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Cuerpo_Cubilote_01", "Aro_Fondo_04"],
     )
     reg.registrar(
         alias="esp_chapa_virola",
@@ -621,24 +751,24 @@ def _(
         unidad="mm",
         descripcion="Espesor de chapa de acero de la carcasa exterior",
         designacion_comercial=dd_chapa.selected_key,
-        ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Virola_Cubilote"],
+        ref_wiki="comparativa-cubilotes-didacticos-construidos",
+        piezas_destino=["Cuerpo_Cubilote_01"],
     )
     reg.registrar(
         alias="d_ext_virola",
         valor_adoptado=D_ext_virola,
         unidad="mm",
         descripcion="Diámetro exterior nominal de la virola metálica",
-        ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Virola_Cubilote"],
+        ref_wiki="comparativa-cubilotes-didacticos-construidos",
+        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02"],
     )
     reg.registrar(
         alias="h_crisol",
         valor_adoptado=h_crisol,
         unidad="mm",
-        descripcion="Altura desde solera hasta eje de toberas",
-        ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Virola_Cubilote", "Revestimiento_Refractario"],
+        descripcion="Altura desde solera hasta eje de toberas (<= 1.5*D_int)",
+        ref_wiki="lecciones-arranque-operacion-cubilotes-pequenos",
+        piezas_destino=["Cuerpo_Cubilote_01"],
     )
     reg.registrar(
         alias="h_util_cuba",
@@ -646,15 +776,15 @@ def _(
         unidad="mm",
         descripcion="Altura útil desde eje de toberas hasta boca de carga",
         ref_wiki="esbeltez-altura-util-cubilote",
-        piezas_destino=["Virola_Cubilote", "Revestimiento_Refractario"],
+        piezas_destino=["Cuerpo_Cubilote_01"],
     )
     reg.registrar(
         alias="n_toberas",
         valor_adoptado=n_tob,
         unidad="",
-        descripcion="Cantidad de toberas radiales equiespaciadas",
+        descripcion="Cantidad de toberas radiales equiespaciadas (4–6 recomendadas)",
         ref_wiki="relacion-area-toberas",
-        piezas_destino=["Virola_Cubilote", "Tobera_Inyeccion"],
+        piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
     reg.registrar(
         alias="d_int_tobera",
@@ -664,7 +794,7 @@ def _(
         descripcion="Diámetro interno efectivo de cada tobera",
         designacion_comercial=adop_cano["designacion"],
         ref_wiki="relacion-area-toberas",
-        piezas_destino=["Tobera_Inyeccion"],
+        piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
     reg.registrar(
         alias="d_ext_tobera",
@@ -673,7 +803,31 @@ def _(
         descripcion="Diámetro exterior del caño de tobera (alojamiento en virola)",
         designacion_comercial=adop_cano["designacion"],
         ref_wiki="relacion-area-toberas",
-        piezas_destino=["Virola_Cubilote", "Tobera_Inyeccion"],
+        piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="a_caja_viento",
+        valor_adoptado=A_caja_viento,
+        unidad="cm^2",
+        descripcion="Sección transversal mínima caja de viento rectangular (2.15 * A_tob)",
+        ref_wiki="fuente-cubilote-ingenieria-quimica",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="d_conducto_aire",
+        valor_adoptado=d_conducto,
+        unidad="mm",
+        descripcion="Diámetro mínimo conducto tangencial de entrada de aire (1.15 * A_tob)",
+        ref_wiki="fuente-cubilote-ingenieria-mecanica",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="p_soplador_hp",
+        valor_adoptado=round(P_soplador_hp, 2),
+        unidad="HP",
+        descripcion="Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP)",
+        ref_wiki="fuente-catalogo-chicago-blower",
+        piezas_destino=["Caja_Viento_Toberas_09"],
     )
     return (reg,)
 
