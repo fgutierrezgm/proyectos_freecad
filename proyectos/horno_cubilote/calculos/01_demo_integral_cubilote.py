@@ -306,6 +306,94 @@ def _(
     luz_guia_carga = Q_(round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0, "mm")
     l_guia_carga = Q_(2.0 * l_boca_carga.magnitude, "mm")
 
+    # 7. Parámetros secundarios de piezas + TODA la geometría/trigonometría de montaje de ensamblajes
+    #    (CERO cálculos en los scripts de FreeCAD: todo nace, se verifica y se exporta desde aquí)
+    _r_ext_v = _d_ext_v / 2.0
+    _r_int_tapa = _r_ext_v - float(e_tapa_carga.magnitude)
+    _x_borde_carga = float(l_boca_carga.magnitude) / 2.0
+    _ang_borde_rad = float(np.arcsin(min(0.95, _x_borde_carga / _r_ext_v)))
+    _ang_borde_deg = float(np.degrees(_ang_borde_rad))
+    _y_ext_b = float(np.sqrt(max(1.0, _r_ext_v**2 - _x_borde_carga**2)))
+    _y_int_b = float(np.sqrt(max(1.0, _r_int_tapa**2 - _x_borde_carga**2)))
+    _ala_guia = 15.0
+    _e_guia = 3.0
+    _e_tope = 5.0
+    _dy_tapa = float(np.ceil((float(e_tapa_carga.magnitude) + 0.5 * float(luz_guia_carga.magnitude) + _e_guia + 4.0) / max(0.5, float(np.cos(_ang_borde_rad)))))
+    _pen_canal = 5.0
+    _y_mid_rel = 0.5 * (_y_ext_b + _y_int_b) + _dy_tapa - _r_ext_v
+    _gx_guia = _x_borde_carga - _pen_canal * float(np.cos(_ang_borde_rad))
+    _gy_guia = _y_mid_rel + _pen_canal * float(np.sin(_ang_borde_rad))
+
+    _holg_axial = 0.25
+    _holg_perno = 0.20
+    _gap_ar = float(e_arandela_bisagra.magnitude) + 2.0 * _holg_axial
+    _l_bis = float(l_bisagra_fondo.magnitude)
+    _l_nud = (_l_bis - 4.0 * _gap_ar) / 5.0
+    _h_lado = float(lado_abertura_fondo.magnitude) / 2.0
+    _y_bis = min(_h_lado - 0.5 * _l_bis - 6.0, max(0.55 * _h_lado, 0.5 * _l_bis + 18.0))
+
+    _r2_cv = float(np.sqrt(float(A_caja_viento.magnitude) * 100.0 / np.pi))
+    _r1_cv = _r_ext_v + float(l_tobera.magnitude) + _r2_cv - 10.0
+    _r_base_patas = float(d_base_patas.magnitude) / 2.0
+    _xy_pata_diag = _r_base_patas * float(np.sin(np.radians(45.0)))
+
+    # Verificaciones geométricas y de despeje en ensamblaje (100% en Marimo)
+    _margen_apoyo_refr = (_d_int_v - float(lado_abertura_fondo.magnitude) * float(np.sqrt(2.0))) / 2.0
+    _luz_piso_puerta = float(h_patas.magnitude) - (_h_lado + float(r_vastago_bisagra.magnitude))
+    _z_min_cv = _h_cris_v - _r2_cv
+    _z_max_esc = float(a_escoriadero.magnitude) + float(d_escoriadero.magnitude) + float(e_canal.magnitude)
+    _despeje_cv_esc = _z_min_cv - _z_max_esc
+    _margen_guia_virola = float(l_cubilote.magnitude) - (float(a_boca_carga.magnitude) + float(l_guia_carga.magnitude))
+
+    cad_extra = {
+        # Parámetros secundarios de piezas (antes fijos en FreeCAD)
+        "holgura_axial": (Q_(_holg_axial, "mm"), "Holgura axial por lado entre nudillo y arandela de bronce", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
+        "holgura_perno": (Q_(_holg_perno, "mm"), "Holgura radial entre perno y alojamiento de nudillo (anti-engrane)", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
+        "d_taladro_ala": (Q_(6.5, "mm"), "Diámetro taladro fijación M6 o soldadura tapón en alas de bisagra (×2)", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
+        "d_cabeza_perno": (Q_(12.0, "mm"), "Diámetro exterior cabezas tope del perno comercial de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "h_cabeza_perno": (Q_(3.0, "mm"), "Altura axial de cada cabeza terminal del perno de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "holgura_cabeza": (Q_(0.20, "mm"), "Holgura axial entre cabeza del perno y nudillo extremo", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "holgura_arandela": (Q_(0.15, "mm"), "Holgura radial interior de arandela de bronce respecto al perno", "geometria-solera-cama-arena", ["Bisagra_06D_Arandela_Bronce"]),
+        "ancho_traba": (Q_(32.0, "mm"), "Ancho exterior (Y) de la horquilla de traba inferior de puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "alto_traba": (Q_(14.0, "mm"), "Altura exterior (Z) de la horquilla de traba bajo la puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "e_traba": (Q_(4.0, "mm"), "Espesor de pared de la horquilla de traba inferior reforzada", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "prof_traba": (Q_(12.0, "mm"), "Ancho axial (X) de la horquilla de traba inferior", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "l_boca_aire": (Q_(220.0, "mm"), "Longitud del tramo tangencial de entrada de aire desde soplador", "fuente-catalogo-chicago-blower", ["Caja_Viento_Toberas_09"]),
+        "l_agarre": (Q_(50.0, "mm"), "Longitud radial total del pomo de agarre de compuerta de carga", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "d_agarre_ext": (Q_(36.0, "mm"), "Diámetro exterior de base y cabeza del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "d_agarre_cint": (Q_(22.0, "mm"), "Diámetro de cintura del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "ala_guia": (Q_(_ala_guia, "mm"), "Profundidad libre interior de las alas del perfil U guía", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
+        "e_guia": (Q_(_e_guia, "mm"), "Espesor de pared del perfil U plegado de guía vertical", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
+        "e_tope": (Q_(_e_tope, "mm"), "Espesor del tope inferior soldado en cada guía vertical", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
+        # Cotas de montaje precalculadas para Ensamblaje_Horno_Cubilote y Subensamblaje_Bisagra_Comercial_06
+        "r2_toro_caja_viento": (Q_(round(_r2_cv, 2), "mm"), "Radio transversal de sección del colector toroidal (sqrt(A_cv/pi))", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
+        "r1_toro_caja_viento": (Q_(round(_r1_cv, 2), "mm"), "Radio mayor al eje del colector toroidal (R_ext+l_tob+r2-10)", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
+        "ang_desfase_toberas": (round(180.0 / max(1, n_tob), 2), "Desfase angular de la corona de toberas [deg] (despeja piquera y escoria)", "altura-y-distribucion-toberas", ["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"]),
+        "r_base_patas": (Q_(round(_r_base_patas, 2), "mm"), "Radio de apoyo superior de las 4 patas bajo Aro_Fondo_04", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
+        "xy_pata_diag": (Q_(round(_xy_pata_diag, 2), "mm"), "Coordenada X/Y de apoyo de las 4 patas a 45°/135°/225°/315°", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
+        "gap_arandela_bisagra": (Q_(round(_gap_ar, 2), "mm"), "Intersticio axial entre nudillos de bisagra comercial (arandela + 2*holgura)", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "l_nudillo_bisagra": (Q_(round(_l_nud, 2), "mm"), "Longitud axial de cada uno de los 5 nudillos de la bisagra comercial", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_1": (Q_(round(1 * _l_nud + 0.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #1 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_2": (Q_(round(2 * _l_nud + 1.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #2 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_3": (Q_(round(3 * _l_nud + 2.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #3 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_4": (Q_(round(4 * _l_nud + 3.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #4 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "x_eje_bisagra_fondo": (Q_(round(_h_lado, 2), "mm"), "Posición ±X del eje de bisagra y borde de abertura cuadrada", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
+        "y_montaje_bisagra_fondo": (Q_(round(_y_bis, 2), "mm"), "Posición ±Y de montaje de cada par de bisagras en borde de puerta", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
+        "ang_borde_boca_carga": (round(_ang_borde_deg, 3), "Ángulo tangente del borde de la compuerta curva sobre virola [deg]", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "dy_tapa_carga": (Q_(round(_dy_tapa, 2), "mm"), "Despeje radial exterior de compuerta de carga respecto a virola", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "pen_canal_guia": (Q_(_pen_canal, "mm"), "Penetración del borde de la compuerta dentro del canal U de guía", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "gx_guia_carga": (Q_(round(_gx_guia, 3), "mm"), "Coordenada ±X de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "gy_guia_carga": (Q_(round(_gy_guia, 3), "mm"), "Coordenada Y de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+    }
+    verif_montaje = {
+        "margen_apoyo_refr": round(_margen_apoyo_refr, 1),
+        "luz_piso_puerta": round(_luz_piso_puerta, 1),
+        "despeje_cv_esc": round(_despeje_cv_esc, 1),
+        "margen_guia_virola": round(_margen_guia_virola, 1),
+        "y_bis": round(_y_bis, 1),
+        "dy_tapa": round(_dy_tapa, 1),
+    }
+
     tema_css
     return (
         A_caja_viento,
@@ -327,6 +415,7 @@ def _(
         adop_cano,
         angulo_colada,
         angulo_escoriadero,
+        cad_extra,
         dP_soplado_mmca,
         d_base_patas,
         d_chimenea,
@@ -374,6 +463,7 @@ def _(
         r_vastago_bisagra,
         rel_h_crisol,
         v_tob_real,
+        verif_montaje,
     )
 
 
@@ -564,6 +654,7 @@ def _(
     luz_guia_carga,
     mch,
     mo,
+    verif_montaje,
 ):
     # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (11 Piezas CAD)
     tarj_cano = mch.tarjeta_adopcion_comercial(
@@ -599,12 +690,24 @@ def _(
         kind="info",
     )
 
+    verif_cad = mo.callout(
+        mo.md(
+            f"**Verificaciones Mecánicas y de Montaje (100 % calculadas en Marimo):**  \n"
+            f"- **Apoyo del refractario en las 4 esquinas del aro cuadrado:** margen **`+{verif_montaje['margen_apoyo_refr']:.1f} mm`** *(100 % apoyado)*  \n"
+            f"- **Luz libre al piso con puertas abatidas a -90°:** **`{verif_montaje['luz_piso_puerta']:.0f} mm`**  \n"
+            f"- **Despeje vertical Caja de Viento ↔ Escoriadero:** **`+{verif_montaje['despeje_cv_esc']:.1f} mm`**  \n"
+            f"- **Margen superior guías de carga ↔ brida campana:** **`+{verif_montaje['margen_guia_virola']:.0f} mm`** · despeje radial compuerta: **`{verif_montaje['dy_tapa']:.0f} mm`** · montaje bisagras: **`Y = ±{verif_montaje['y_bis']:.1f} mm`**"
+        ),
+        kind="success" if min(verif_montaje["margen_apoyo_refr"], verif_montaje["despeje_cv_esc"], verif_montaje["margen_guia_virola"]) > 0 else "warn",
+    )
+
     mo.vstack(
         [
             mo.md("## Módulo 3: Puente Cálculo Teórico → Estándar Comercial Argentino y CAD"),
             tarj_cano,
             resumen_virola,
             tabla_cad_derivado,
+            verif_cad,
         ]
     )
 
@@ -858,6 +961,7 @@ def _(
     adop_cano,
     angulo_colada,
     angulo_escoriadero,
+    cad_extra,
     d_base_patas,
     d_chimenea,
     d_colada,
@@ -1304,15 +1408,37 @@ def _(
         ref_wiki="dec-tapa-carga-guillotina",
         piezas_destino=["Guia_Puerta_Carga_11"],
     )
+    for _alias_ex, (_val_ex, _desc_ex, _ref_ex, _dest_ex) in cad_extra.items():
+        _unid_ex = "mm" if hasattr(_val_ex, "magnitude") else ""
+        reg.registrar(
+            alias=_alias_ex,
+            valor_adoptado=_val_ex,
+            unidad=_unid_ex,
+            descripcion=_desc_ex,
+            ref_wiki=_ref_ex,
+            piezas_destino=_dest_ex,
+        )
     return (reg,)
 
 
 @app.cell
 def _(mo, reg):
-    # Slide 6 — Sincronización en 2 Pasos (FreeCAD) + Nota Espejo Obsidian + Exportación HTML (Opción 5)
+    # Slide 6 — Sincronización Rápida FreeCAD (1 clic) + Nota Espejo Obsidian + Exportación HTML
     btn_sync_archivos = mo.ui.run_button(
         label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian",
         kind="success",
+    )
+    btn_actualizar_cad = mo.ui.run_button(
+        label="3) Actualizar y Mostrar Ensamblaje Actualizado en FreeCAD (modo rápido)",
+        kind="warn",
+    )
+    chk_reg_planos = mo.ui.checkbox(
+        value=False,
+        label="Reconstruir también los planos TechDraw IRAM desde cero (más lento; sin tildar conserva los planos y actualiza el 3D en segundos)",
+    )
+    chk_abrir_sub_bisagra = mo.ui.checkbox(
+        value=False,
+        label="Abrir también Subensamblaje_Bisagra_Comercial_06.FCStd para probar la bisagra aparte",
     )
     dd_tipo_html = mo.ui.dropdown(
         options={
@@ -1333,23 +1459,39 @@ def _(mo, reg):
 
     mo.vstack(
         [
-            mo.md("## Módulo 5: Puente en 2 Pasos a FreeCAD, Espejo en Obsidian y HTML para Terceros"),
+            mo.md("## Módulo 5: Puente Directo a FreeCAD (1 clic), Espejo en Obsidian y HTML para Terceros"),
             mo.md(reg.tabla_diferencias_markdown()),
+            mo.md("---"),
+            mo.md("### Vista rápida del ensamblaje 3D actualizado en FreeCAD"),
+            btn_actualizar_cad,
+            chk_reg_planos,
+            chk_abrir_sub_bisagra,
             mo.md("---"),
             btn_sync_archivos,
             mo.hstack([dd_tipo_html, btn_export_html], align="end", gap=1.5),
             chk_push_gh,
         ]
     )
-    return btn_export_html, btn_sync_archivos, chk_push_gh, dd_tipo_html
+    return (
+        btn_actualizar_cad,
+        btn_export_html,
+        btn_sync_archivos,
+        chk_abrir_sub_bisagra,
+        chk_push_gh,
+        chk_reg_planos,
+        dd_tipo_html,
+    )
 
 
 @app.cell
 def _(
     Path,
+    btn_actualizar_cad,
     btn_export_html,
     btn_sync_archivos,
+    chk_abrir_sub_bisagra,
     chk_push_gh,
+    chk_reg_planos,
     croquis_svg,
     dd_chapa,
     dd_modo_cano,
@@ -1397,7 +1539,38 @@ def _(
         else reg.rutas["export_html"] / nombre_html_obj
     )
 
-    bloques_pie = [mo.md("## Compartir Memoria de Cálculo (QR a GitHub + Enlace Interactivo)")]
+    bloques_pie = [mo.md("## Vista 3D del Ensamblaje y Compartir Memoria (QR + Enlace)")]
+
+    if btn_actualizar_cad.value and not es_wasm_browser:
+        res_cad = mch.actualizar_y_mostrar_ensamblaje(
+            reg,
+            regenerar_planos=bool(chk_reg_planos.value),
+            abrir_subensamblaje=bool(chk_abrir_sub_bisagra.value),
+            diagrama_mermaid=diagrama_mermaid_str,
+            croquis_svg=croquis_svg,
+        )
+        if res_cad.get("ok"):
+            bloques_pie.append(
+                mo.callout(
+                    mo.md(
+                        f"**Ensamblaje actualizado y abierto en FreeCAD** *(vía {res_cad.get('canal', 'FreeCAD')})*:  \n"
+                        f"- **Tiempo total:** `{res_cad.get('tiempo_s', '?')} s` (`{res_cad.get('modo', '')}`)  \n"
+                        f"- **Piezas actualizadas:** `{res_cad.get('piezas_actualizadas', '?')}` · **Instancias ensamblaje:** `{res_cad.get('instancias_ensamblaje', '?')}`  \n"
+                        f"- **Masa metálica total resultante:** **`{res_cad.get('masa_total_kg', '?')} kg`**"
+                    ),
+                    kind="success",
+                )
+            )
+        else:
+            bloques_pie.append(
+                mo.callout(
+                    mo.md(f"**Error al actualizar FreeCAD:** `{res_cad.get('error', 'Error desconocido')}`"),
+                    kind="danger",
+                )
+            )
+
+    if not es_wasm_browser:
+        bloques_pie.append(mch.tarjeta_preview_ensamblaje(mo, reg, tema=nombre_tema))
 
     if btn_sync_archivos.value and not es_wasm_browser:
         salidas = reg.guardar_json_y_obsidian(

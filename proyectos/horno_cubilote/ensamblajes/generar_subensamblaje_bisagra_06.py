@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
 Subensamblaje Articulado de Bisagra Comercial Munición 75×75×3 mm (Mercado AR).
-Usa `Assembly::AssemblyObject` nativo (Solver Ondsel MbD) con 7 instancias reales:
+CERO cálculos geométricos locales: todas las posiciones (`dy_arandela_1..4`)
+se leen directamente de `calculos/parametros_calculados.json` (calculadas en Marimo).
+
+Instancias nativas `Assembly::AssemblyObject` (Solver Ondsel MbD):
 - Bisagra_06A_Hoja_Fija (×1, base fija, 3 nudillos + ala soldable/abulonable)
 - Bisagra_06B_Hoja_Movil (×1, junta Revolute -180°..0°, 2 nudillos intercalados)
 - Bisagra_06C_Perno (×1, Acero SAE 1045 Ø8 mm, Fixed coaxial al eje)
 - Bisagra_06D_Arandela_Bronce (×4, Bronce SAE 841 Ø14/Ø8,3×1 mm en los 4 intersticios)
 
-Al abrir en FreeCAD (AssemblyWorkbench), arrastrá `Bisagra_06B_Hoja_Movil` para
-ver la articulación real de 0° a -180° con 0 mm³ de colisión.
-
 Ejecutar:
   /snap/bin/freecad.cmd proyectos/horno_cubilote/ensamblajes/generar_subensamblaje_bisagra_06.py
 """
+import json
 import os
 import sys
 import FreeCAD as App
@@ -31,6 +32,7 @@ from fc_helpers import EnsamblajeNativo
 
 DIR_PROYECTO = os.path.abspath(os.path.join(AQUI, ".."))
 DIR_PIEZAS = os.path.join(DIR_PROYECTO, "piezas")
+RUTA_JSON_MARIMO = os.path.join(DIR_PROYECTO, "calculos", "parametros_calculados.json")
 RUTA_SALIDA = os.path.join(DIR_PROYECTO, "ensamblajes", "Subensamblaje_Bisagra_Comercial_06.FCStd")
 
 
@@ -38,34 +40,29 @@ def p(nombre):
     return os.path.join(DIR_PIEZAS, nombre)
 
 
-def _leer_mm(lnk, alias, default):
-    try:
-        doc_lnk = lnk.LinkedObject.Document
-        ss = doc_lnk.getObject("Parametros")
-        val = ss.get(alias)
-        return float(val.Value) if hasattr(val, "Value") else float(val)
-    except Exception:
-        return float(default)
+def _cargar_marimo():
+    with open(RUTA_JSON_MARIMO, "r", encoding="utf-8") as f:
+        return json.load(f).get("parametros", {})
+
+
+def _m(params, alias):
+    return float(params[alias]["valor_adoptado"])
 
 
 def main():
+    pm = _cargar_marimo()
+
     ens = EnsamblajeNativo(
         "Subensamblaje_Bisagra_Comercial_06",
         RUTA_SALIDA,
         modo_diseno_global=2,
-        desc_modo="2 = CNC / Planos (Bisagra comercial munición 75×75×3 mm articulada)",
+        desc_modo="2 = CNC / Planos (Bisagra comercial 75×75×3 mm — 100% SSOT Marimo)",
         incremental=False,
     )
 
     # 1. Hoja Fija (3 nudillos) — base fija
     lnk_fija = ens.asegurar_link(p("Bisagra_06A_Hoja_Fija.FCStd"), "Bisagra_06A_Hoja_Fija")
     ens.asegurar_grounded(lnk_fija, "Grounded_Hoja_Fija")
-
-    L = _leer_mm(lnk_fija, "l_bisagra_fondo", 75.0)
-    e_ar = _leer_mm(lnk_fija, "e_arandela_bisagra", 1.0)
-    h_ax = _leer_mm(lnk_fija, "holgura_axial", 0.25)
-    gap = e_ar + 2.0 * h_ax
-    l_nud = (L - 4.0 * gap) / 5.0
 
     # 2. Perno pasante de acero SAE 1045 (coaxial en LCS_Eje_Giro)
     lnk_perno = ens.asegurar_link(p("Bisagra_06C_Perno.FCStd"), "Bisagra_06C_Perno")
@@ -75,12 +72,9 @@ def main():
         lnk_perno, "LCS_Eje_Giro",
     )
 
-    # 3. Cuatro arandelas antifricción de bronce SAE 841 en los 4 intersticios entre nudillos
-    # Centros respecto a LCS_Eje_Giro (Y = L/2):
-    # gap_k (k=1..4) empieza en k*l_nud + (k-1)*gap y su centro está en +gap/2
+    # 3. Cuatro arandelas antifricción de bronce SAE 841 (posiciones precalculadas en Marimo)
     for k in range(1, 5):
-        y_abs = k * l_nud + (k - 1) * gap + 0.5 * gap
-        dy_rel = y_abs - 0.5 * L
+        dy_rel = _m(pm, f"dy_arandela_{k}")
         lnk_ar = ens.asegurar_link(p("Bisagra_06D_Arandela_Bronce.FCStd"), f"Arandela_Bronce_{k}")
         ens.asegurar_junta(
             f"Joint_Arandela_{k}", "Fixed",
@@ -108,7 +102,7 @@ def main():
 
     ens.declarar_interfaces(pares_rosca_ajuste=[], interferencias_plano=[])
     ens.resolver_y_guardar()
-    print(f"Subensamblaje Bisagra Comercial generado con éxito: {RUTA_SALIDA}")
+    print(f"Subensamblaje Bisagra Comercial generado con éxito (SSOT Marimo): {RUTA_SALIDA}")
 
 
 if __name__ in ("__main__", "generar_subensamblaje_bisagra_06"):

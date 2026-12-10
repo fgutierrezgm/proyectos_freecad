@@ -1638,3 +1638,195 @@ def tarjeta_qr_y_enlaces(
     </div>
     """
     return mo.Html(html_card)
+
+
+# ==============================================================================
+# 6. PUENTE RÁPIDO MARIMO -> FREECAD (ACTUALIZAR Y MOSTRAR ENSAMBLAJE EN 1 CLIC)
+# ==============================================================================
+def _llamar_freecad_bridge(codigo_py: str, puerto: int = 39280, timeout_s: int = 120) -> tuple[bool, str]:
+    """Envía Python a una instancia abierta de FreeCAD con MCP Bridge activo (solo stdlib)."""
+    import socket
+    import urllib.error
+    import urllib.request
+
+    # Sonda TCP instantánea (<0.25 s) para no demorar si FreeCAD está cerrado
+    try:
+        with socket.create_connection(("127.0.0.1", puerto), timeout=0.25):
+            pass
+    except OSError:
+        return False, "FreeCAD MCP Bridge no detectado"
+
+    proto = "2026-07-28"
+    url = f"http://127.0.0.1:{puerto}/mcp"
+
+    def _rpc(method: str, params: dict, req_id: int) -> dict:
+        full_params = {
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": proto,
+                "io.modelcontextprotocol/clientInfo": {"name": "marimo_cad_bridge", "version": "1.0"},
+                "io.modelcontextprotocol/clientCapabilities": {},
+            },
+            **params,
+        }
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "MCP-Protocol-Version": proto,
+            "Mcp-Method": method,
+        }
+        if method == "tools/call":
+            headers["Mcp-Name"] = params["name"]
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": full_params}).encode("utf-8"),
+            headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            ctype = resp.headers.get("Content-Type", "")
+            body = resp.read().decode("utf-8")
+        if "text/event-stream" in ctype:
+            for line in body.splitlines():
+                if line.startswith("data:"):
+                    body = line[len("data:"):].strip()
+                    break
+        return json.loads(body)
+
+    try:
+        resp = _rpc("tools/call", {"name": "execute_python", "arguments": {"code": codigo_py}}, 1)
+        if "error" in resp:
+            return False, str(resp["error"])
+        page = json.loads(resp["result"]["content"][0]["text"])
+        chunks = [c.get("text", "") for c in page.get("page", [])]
+        req_id = 2
+        while page.get("has_more"):
+            next_no = 0 if page.get("page_no") is None else int(page["page_no"]) + 1
+            r2 = _rpc(
+                "tools/call",
+                {"name": "get_output_page", "arguments": {"job_token": page["job_token"], "page_no": next_no}},
+                req_id,
+            )
+            page = json.loads(r2["result"]["content"][0]["text"])
+            chunks.extend(c.get("text", "") for c in page.get("page", []))
+            req_id += 1
+        if page.get("error"):
+            return False, str(page["error"])
+        return True, "".join(chunks)
+    except Exception as exc:
+        return False, str(exc)
+
+
+def _buscar_binario_freecad(cli: bool = False) -> str | None:
+    """Localiza FreeCAD GUI o FreeCADCmd de forma multiplataforma (Linux/Snap/Windows)."""
+    import shutil
+
+    if cli:
+        cands = ["/snap/bin/freecad.cmd", shutil.which("freecadcmd"), shutil.which("freecad.cmd"), "FreeCADCmd.exe"]
+    else:
+        cands = ["/snap/bin/freecad", shutil.which("freecad"), shutil.which("FreeCAD"), "FreeCAD.exe"]
+    for c in cands:
+        if c and (Path(c).exists() or shutil.which(c)):
+            return str(c)
+    return None
+
+
+def actualizar_y_mostrar_ensamblaje(
+    reg: RegistroMemoria,
+    regenerar_planos: bool = False,
+    abrir_subensamblaje: bool = False,
+    diagrama_mermaid: str = "",
+    croquis_svg: LienzoSVG | None = None,
+) -> dict[str, Any]:
+    """Guarda JSON + actualiza piezas/ensamblajes en 1 clic + abre/refresca FreeCAD y captura vista 3D."""
+    # 1. Siempre persistir primero el estado actual de los sliders en JSON + Obsidian
+    reg.guardar_json_y_obsidian(diagrama_mermaid=diagrama_mermaid, croquis_svg=croquis_svg)
+
+    dir_proy = reg.rutas["proyecto"]
+    dir_herr = reg.rutas["herramientas"]
+    ruta_script = dir_herr / "actualizar_cad_rapido.py"
+    ruta_png = reg.rutas["export_html"] / "preview_ensamblaje.png"
+
+    # 2. Vía ultrarrápida: si FreeCAD GUI ya está abierto con MCP Bridge, actualizar en vivo + capturar PNG
+    codigo_gui = (
+        f"import importlib, sys\n"
+        f"if {str(dir_herr)!r} not in sys.path: sys.path.insert(0, {str(dir_herr)!r})\n"
+        f"import actualizar_cad_rapido as _acr\n"
+        f"importlib.reload(_acr)\n"
+        f"_acr.actualizar_proyecto_cad(\n"
+        f"    {str(dir_proy)!r},\n"
+        f"    regenerar_planos={bool(regenerar_planos)!r},\n"
+        f"    capturar_preview_png={str(ruta_png)!r},\n"
+        f"    abrir_en_gui=True,\n"
+        f"    abrir_subensamblaje={bool(abrir_subensamblaje)!r},\n"
+        f")\n"
+    )
+    ok_gui, salida_gui = _llamar_freecad_bridge(codigo_gui, timeout_s=240 if regenerar_planos else 90)
+    if ok_gui:
+        res = {"ok": True, "canal": "FreeCAD GUI en vivo (MCP Bridge)", "salida": salida_gui}
+        for line in salida_gui.splitlines():
+            if line.startswith("ACTUALIZAR_CAD_RESUMEN:"):
+                res.update(json.loads(line.split("ACTUALIZAR_CAD_RESUMEN:", 1)[1]))
+        return res
+
+    # 3. Vía autónoma sin IA ni puente (cualquier PC con FreeCAD instalado): CLI rápido + abrir GUI
+    fc_cmd = _buscar_binario_freecad(cli=True)
+    if not fc_cmd:
+        return {"ok": False, "error": "No se encontró FreeCAD CLI (/snap/bin/freecad.cmd o freecadcmd) ni FreeCAD abierto."}
+
+    env = dict(_os.environ)
+    env["PROYECTO"] = reg.proyecto
+    env["REGENERAR_PLANOS"] = "1" if regenerar_planos else "0"
+    env["ABRIR_SUBENSAMBLAJE"] = "1" if abrir_subensamblaje else "0"
+    proc = subprocess.run([fc_cmd, str(ruta_script)], cwd=str(dir_proy.parent.parent), env=env, capture_output=True, text=True)
+    if proc.returncode != 0:
+        return {"ok": False, "error": (proc.stderr or proc.stdout)[-800:]}
+
+    res: dict[str, Any] = {"ok": True, "canal": "FreeCAD CLI + lanzamiento GUI", "salida": proc.stdout}
+    for line in proc.stdout.splitlines():
+        if line.startswith("ACTUALIZAR_CAD_RESUMEN:"):
+            res.update(json.loads(line.split("ACTUALIZAR_CAD_RESUMEN:", 1)[1]))
+
+    # Abrir FreeCAD GUI apuntando al ensamblaje recién actualizado
+    fc_gui = _buscar_binario_freecad(cli=False)
+    ens_path = res.get("ensamblaje") or str(dir_proy / "ensamblajes" / "Ensamblaje_Horno_Cubilote.FCStd")
+    if fc_gui and Path(ens_path).is_file():
+        args_gui = [fc_gui, ens_path]
+        sub_path = dir_proy / "ensamblajes" / "Subensamblaje_Bisagra_Comercial_06.FCStd"
+        if abrir_subensamblaje and sub_path.is_file():
+            args_gui.append(str(sub_path))
+        try:
+            subprocess.Popen(args_gui, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            res["gui_lanzada"] = True
+        except Exception as exc:
+            res["gui_aviso"] = str(exc)
+    return res
+
+
+def tarjeta_preview_ensamblaje(mo: Any, reg: RegistroMemoria, tema: str = "oceano_oscuro") -> Any:
+    """Muestra dentro de Marimo la última captura 3D del ensamblaje actualizado (si existe)."""
+    p = PALETAS_OCEANO.get(tema, PALETAS_OCEANO["oceano_oscuro"])
+    ruta_png = reg.rutas["export_html"] / "preview_ensamblaje.png"
+    if not ruta_png.is_file():
+        return mo.callout(
+            mo.md(
+                "Todavía no hay una vista previa 3D capturada. Presioná **3) Actualizar y Mostrar Ensamblaje en FreeCAD** "
+                "(con FreeCAD abierto y MCP Bridge activo) para refrescar el 3D aquí y en la ventana de FreeCAD."
+            ),
+            kind="neutral",
+        )
+    b64 = _b64.b64encode(ruta_png.read_bytes()).decode("ascii")
+    ts = _dt.datetime.fromtimestamp(ruta_png.stat().st_mtime).strftime("%d/%m/%Y %H:%M:%S")
+    return mo.Html(
+        f"""
+        <div style="margin:12px 0; padding:14px 16px; border-radius:12px;
+                    background:{p['superficie']}; border:1.5px solid {p['borde']}; text-align:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
+                      font-size:12.5px; color:{p['titulo_h2']}; font-weight:700;">
+            <span>Vista Previa 3D — Ensamblaje Actualizado (FreeCAD)</span>
+            <span style="font-weight:500; color:{p['gris']};">Última captura: {ts}</span>
+          </div>
+          <img src="data:image/png;base64,{b64}"
+               alt="Vista 3D del Ensamblaje del Horno de Cubilote"
+               style="max-width:100%; max-height:420px; border-radius:8px; border:1px solid {p['borde']};" />
+        </div>
+        """
+    )

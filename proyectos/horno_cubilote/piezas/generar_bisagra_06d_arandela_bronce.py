@@ -40,7 +40,7 @@ DIMS = [
     ("r_vastago_bisagra",  "Radio exterior de la arandela (Ø14 mm)",            "7.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("d_perno_bisagra",    "Diámetro nominal del perno pasante (Ø8 mm)",        "8.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("e_arandela_bisagra", "Espesor axial de la arandela antifricción (1 mm)",  "1.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
-    ("holgura_arandela",   "Holgura radial interior respecto al perno",         "0.15 mm", "L", None, "norma",     "Juego libre Ø8.3 sobre perno Ø8.0"),
+    ("holgura_arandela",   "Holgura radial interior respecto al perno",         "0.15 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("ver_alias_cota",     "0=valor cota | 1=nombre parámetro en plano",        "0",       "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

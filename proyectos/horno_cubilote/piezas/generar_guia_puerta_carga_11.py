@@ -38,9 +38,9 @@ MATERIAL_ACERO_F24 = {
 DIMS = [
     ("l_guia_carga",   "Longitud vertical total de la guía (2 * l_boca_carga)", "440.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
     ("luz_guia_carga", "Ancho interior del canal U (e_tapa_carga + holgura)",   "10.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
-    ("ala_guia",       "Profundidad libre interior de las alas",                "15.0 mm",   "L", None, "usuario",   "Ala U de retención de compuerta"),
-    ("e_guia",         "Espesor de pared del perfil U",                         "3.0 mm",    "L", None, "usuario",   "Perfil U chapa plegada e=3 mm"),
-    ("e_tope",         "Espesor de la tapa/tope inferior soldada",              "5.0 mm",    "L", None, "usuario",   "Tope inferior de apoyo compuerta"),
+    ("ala_guia",       "Profundidad libre interior de las alas",                "15.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("e_guia",         "Espesor de pared del perfil U",                         "3.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("e_tope",         "Espesor de la tapa/tope inferior soldada",              "5.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
     ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",            "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

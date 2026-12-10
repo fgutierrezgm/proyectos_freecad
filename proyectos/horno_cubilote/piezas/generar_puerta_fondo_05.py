@@ -39,10 +39,10 @@ DIMS = [
     ("lado_abertura_fondo", "Lado de la abertura cuadrada (largo Y de cada hoja)", "200.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("e_tapa_fondo",        "Espesor de la chapa de la puerta de fondo",           "12.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("d_oreja_fondo",       "Distancia X desde borde de encuentro a la traba",     "30.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
-    ("ancho_traba",         "Ancho exterior (Y) de la horquilla de traba",         "32.0 mm",   "L", None, "usuario",   "Horquilla de traba inferior (Y=-16..+16)"),
-    ("alto_traba",          "Altura exterior (Z) de la horquilla bajo la puerta",  "14.0 mm",   "L", None, "usuario",   "Horquilla reforzada bajo hoja (Z=-14..0)"),
-    ("e_traba",             "Espesor de pared de la horquilla de traba",           "4.0 mm",    "L", None, "usuario",   "Refuerzo de horquilla (antes 2 mm en prototipo)"),
-    ("prof_traba",          "Ancho axial (X) de la horquilla de traba",            "12.0 mm",   "L", None, "usuario",   "Ancho axial planchuela de traba"),
+    ("ancho_traba",         "Ancho exterior (Y) de la horquilla de traba",         "32.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("alto_traba",          "Altura exterior (Z) de la horquilla bajo la puerta",  "14.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("e_traba",             "Espesor de pared de la horquilla de traba",           "4.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("prof_traba",          "Ancho axial (X) de la horquilla de traba",            "12.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("ver_alias_cota",      "0=valor cota | 1=nombre parámetro en plano",          "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

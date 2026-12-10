@@ -39,9 +39,9 @@ MATERIAL_ACERO_1045 = {
 DIMS = [
     ("l_bisagra_fondo", "Longitud útil del cuerpo del perno (75 mm)",        "75.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("d_perno_bisagra", "Diámetro nominal del vástago del perno (Ø8 mm)",    "8.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
-    ("d_cabeza_perno",  "Diámetro exterior de cabezas remachadas/bocha",     "12.00 mm", "L", None, "norma",     "Cabeza tope comercial Ø12 mm"),
-    ("h_cabeza_perno",  "Altura de cada cabeza terminal del perno",          "3.00 mm",  "L", None, "norma",     "Tope axial comercial 3 mm"),
-    ("holgura_cabeza",  "Holgura axial entre cabeza y nudillo extremo",      "0.20 mm",  "L", None, "norma",     "Juego axial anti-colisión"),
+    ("d_cabeza_perno",  "Diámetro exterior de cabezas remachadas/bocha",     "12.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("h_cabeza_perno",  "Altura de cada cabeza terminal del perno",          "3.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("holgura_cabeza",  "Holgura axial entre cabeza y nudillo extremo",      "0.20 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",        "0",        "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

@@ -43,9 +43,9 @@ DIMS = [
     ("r_vastago_bisagra",    "Radio exterior del nudo/barril (Ø14 mm)",           "7.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("d_perno_bisagra",      "Diámetro nominal del perno pasante (Ø8 mm)",        "8.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("e_arandela_bisagra",   "Espesor de arandela de bronce entre nudillos",      "1.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
-    ("holgura_axial",        "Holgura axial por lado entre nudillo y arandela",   "0.25 mm",  "L", None, "norma",     "Juego axial funcional térmico"),
-    ("holgura_perno",        "Holgura radial entre perno y alojamiento nudillo",  "0.20 mm",  "L", None, "norma",     "Juego radial anti-engrane en caliente"),
-    ("d_taladro_ala",        "Diámetro taladro fijación opcional M6 en ala (×2)", "6.50 mm",  "L", None, "usuario",   "Fijación abulonada M6 o soldadura de tapón"),
+    ("holgura_axial",        "Holgura axial por lado entre nudillo y arandela",   "0.25 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("holgura_perno",        "Holgura radial entre perno y alojamiento nudillo",  "0.20 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("d_taladro_ala",        "Diámetro taladro fijación opcional M6 en ala (×2)", "6.50 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
     ("ver_alias_cota",       "0=valor cota | 1=nombre parámetro en plano",        "0",        "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

@@ -41,9 +41,9 @@ DIMS = [
     ("e_tapa_carga",    "Espesor radial de la chapa de la compuerta",           "6.35 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
     ("l_boca_carga",    "Ancho proyectado (X) y altura (Z) de la compuerta",    "220.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
     ("dx_agarre_carga", "Desplazamiento lateral (-X) del pomo desde el centro", "65.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
-    ("l_agarre",        "Longitud radial total del pomo de agarre",             "50.0 mm",   "L", None, "usuario",   "Pomo ergonómico proporcionado a boca carga"),
-    ("d_agarre_ext",    "Diámetro de base y cabeza del pomo",                   "36.0 mm",   "L", None, "usuario",   "Pomo torneado Ø36/Ø22"),
-    ("d_agarre_cint",   "Diámetro de cintura del pomo",                         "22.0 mm",   "L", None, "usuario",   "Pomo torneado Ø36/Ø22"),
+    ("l_agarre",        "Longitud radial total del pomo de agarre",             "50.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("d_agarre_ext",    "Diámetro de base y cabeza del pomo",                   "36.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("d_agarre_cint",   "Diámetro de cintura del pomo",                         "22.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
     ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",           "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 

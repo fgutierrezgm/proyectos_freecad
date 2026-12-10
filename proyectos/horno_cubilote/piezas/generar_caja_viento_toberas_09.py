@@ -47,7 +47,7 @@ DIMS = [
     ("d_conducto_aire", "Diámetro interior conducto tangencial entrada de aire",    "134.48 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-mecanica]]"),
     ("e_caja_viento",   "Espesor de pared del colector y conducto de entrada",      "3.20 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-quimica]]"),
     ("p_soplador_hp",   "Potencia estimada soplador [HP] (referencia Chicago Bl.)", "1.41",      "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
-    ("l_boca_aire",     "Longitud del tramo tangencial de entrada de aire (+Y)",    "220.0 mm",  "L", None, "usuario",   "Brida/acople conducto ventilador centrífugo"),
+    ("l_boca_aire",     "Longitud del tramo tangencial de entrada de aire (+Y)",    "220.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
     ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",               "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
