@@ -1,5 +1,7 @@
-# FICHA DE DISEÑO - Aro de Fondo (Anillo de Solera) — Pieza 04
-Proyecto: `horno_cubilote` | Estado: borrador (incorporación fiel al prototipo original)
+# FICHA DE DISEÑO - Aro de Fondo (Anillo de Solera con Abertura Cuadrada) — Pieza 04
+Proyecto: `horno_cubilote` | Rama: `prueba/aro-cuadrado-diametro-ext-800`
+
+> **Rama de prueba `prueba/aro-cuadrado-diametro-ext-800`:** `d_ext_aro = 800 mm` (coincidente con `Ø_ext` de la virola, montado **debajo** de `Cuerpo_Cubilote_01` en `Z = -20..0 mm` de modo que soporta chapa + arena + ladrillos + las 4 patas en `Ø750 mm`) y **abertura interior cuadrada `lado_abertura = 400 × 400 mm`** (diagonal `565,7 mm < 590 mm`, asegurando 100 % de apoyo del refractario en las 4 esquinas y aprovechamiento directo del recorte central para fabricar las 2 puertas de fondo). Masa resultante: **`53,8 kg`**.
 
 ## 1. Entradas utilizadas
 - `proyectos/horno_cubilote/Bandeja de entrada/Cubilote_FreeCAD/ensamblaje3/Horno Cubilote.FCStd` (`Body012 (Aro fondo)`, `Sketch029`, `Pad009`, `Spreadsheet "Tabla dimensiones"`).

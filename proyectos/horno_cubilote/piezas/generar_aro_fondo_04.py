@@ -1,4 +1,4 @@
-# Aro de Fondo (Anillo de Solera) — Pieza 04 — 100% Paramétrico (Sólido + Plano IRAM embebido)
+# Aro de Fondo (Anillo de Solera con Abertura Cuadrada) — Pieza 04 (Rama de Prueba)
 # Ejecución: /snap/bin/freecad.cmd proyectos/horno_cubilote/piezas/generar_aro_fondo_04.py
 import os
 import sys
@@ -37,10 +37,10 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_interno",       "Diámetro interior libre (abertura descarga fondo)", "800.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B4"),
-    ("e_recubrimiento", "Ancho radial de la corona (apoyo refractario)",     "75.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B6"),
-    ("e_tapa_fondo",    "Espesor axial del aro de fondo",                    "20.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B41"),
-    ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",        "0",        "N", None, "usuario", "Conmutador plano IRAM"),
+    ("d_ext_aro",      "Diámetro exterior del aro (igual a Ø_ext virola Bayona)", "800.0 mm", "L", None, "usuario", "Rama prueba: Ø_ext cilindro chacarita ≈ 800 mm"),
+    ("lado_abertura",  "Lado de la abertura cuadrada interior (mismo chapón)",   "400.0 mm", "L", None, "usuario", "Rama prueba: inscrito en Ø590 crisol (diag. 565,7 mm)"),
+    ("e_tapa_fondo",   "Espesor axial del aro de fondo",                         "20.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B41"),
+    ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",             "0",        "N", None, "usuario", "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Aro_Fondo_04", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -48,14 +48,22 @@ pz.parametros(DIMS, modo=MODO_DISENO, escala="1.0", holgura_fdm="0.20 mm")
 pz.materiales(MATERIAL_ACERO_F24, origen="norma")
 p = pz.p
 
-r_int_expr = f"({p('d_interno')} / 2)"
-r_ext_expr = f"({p('d_interno')} / 2 + {p('e_recubrimiento')})"
+r_ext_expr = f"({p('d_ext_aro')} / 2)"
+lado_expr = p("lado_abertura")
 
 cil_ext = pz.cil("Aro_Ext", r_ext_expr, p("e_tapa_fondo"), z="0 mm")
-cil_int = pz.cil("Aro_Int_Corte", r_int_expr, f"{p('e_tapa_fondo')} + 20 mm", z="-10 mm")
-solido = pz.corte("Aro_Fondo_04_Solido", cil_ext, cil_int)
+caja_int = pz.caja(
+    "Aro_Cuadrado_Corte",
+    lado_expr,
+    lado_expr,
+    f"({p('e_tapa_fondo')} + 20 mm)",
+    x=f"-({lado_expr} / 2)",
+    y=f"-({lado_expr} / 2)",
+    z="-10 mm",
+)
+solido = pz.corte("Aro_Fondo_04_Solido", cil_ext, caja_int)
 
-for aux in (cil_ext, cil_int):
+for aux in (cil_ext, caja_int):
     aux.Visibility = False
 
 # Conectores LCS para ensamblaje modular
@@ -90,17 +98,17 @@ tpl.EditableTexts = {
     "CATEDRA": "Ciencia y Tecnología de los Materiales",
     "CURSO": "Proyecto Didáctico - Horno de Cubilote",
     "PROFESOR": "Cátedra CyTM",
-    "PROYECTO": "Horno de Cubilote Didáctico (Prototipo Base)",
-    "TITULO": "Aro de Fondo (Anillo de Solera)",
+    "PROYECTO": "Horno de Cubilote Didáctico (Rama Prueba)",
+    "TITULO": "Aro de Fondo (Abertura Cuadrada)",
     "NUM_PLANO": "HC-04 - Pieza N° 04",
     "ESCALA": "1:10",
     "HOJA": "4/11",
-    "FECHA": "03/12/2026",
+    "FECHA": "10/12/2026",
     "MATERIAL": "Acero F-24 (Chapa 20 mm)",
     "TOL_GRAL": "ISO 2768-cK",
     "MASA": masa_txt,
     "AUTOR": "Dib.: F. Gutiérrez",
-    "APROBADO": "Rev.: Pendiente",
+    "APROBADO": "Rev.: Prueba",
 }
 
 resetear_colisiones_pagina(page.Name)
@@ -112,7 +120,7 @@ v_planta.Source = [sol_doc]
 v_planta.Direction = App.Vector(0, 0, 1)
 v_planta.XDirection = App.Vector(1, 0, 0)
 v_planta.ScaleType = "Custom"
-v_planta.Scale = 0.10  # 1:10 -> Ø950 = 95 mm
+v_planta.Scale = 0.10  # 1:10 -> Ø800 = 80 mm
 v_planta.X = 115.0
 v_planta.Y = 105.0
 v_planta.Caption = ""
@@ -129,7 +137,7 @@ v_corte.XDirection = App.Vector(1, 0, 0)
 v_corte.SectionOrigin = App.Vector(0, 0, 10)
 v_corte.SectionSymbol = "A"
 v_corte.ScaleType = "Custom"
-v_corte.Scale = 0.10  # 1:10
+v_corte.Scale = 0.10
 v_corte.X = 115.0
 v_corte.Y = 228.0
 v_corte.Caption = ""
@@ -174,11 +182,11 @@ crear_cuadro_cotas_editable_iram(
     [
         ("Cantidad", "1 unidad"),
         ("Fabricación", "Corte plasma/oxicorte CNC en chapa LAC F-24 e=20 mm"),
-        ("Acople", "Interior base Cuerpo_Cubilote_01 (Ø950) | Paso Puerta_Fondo_05 (Ø800)"),
-        ("Estado prototipo", "Fiel a Body012 — Ver FICHA_aro_fondo_04.md (ala exterior y holgura)"),
+        ("Abertura interior", "Cuadrada 400×400 mm (inscrita en Ø590 crisol -> 100% apoyo ladrillos)"),
+        ("Rama prueba", "Ø_ext = 800 mm (diámetro exterior virola Bayona)"),
     ],
     notas_taller=[
-        "Aprovechar el disco central Ø800 recortado para fabricar las 2 medias puertas de fondo.",
+        "El recorte cuadrado central 400×400 mm se divide en 2 mitades de 200×400 mm para las puertas.",
     ],
     y_base_min=64.5,
 )
@@ -190,51 +198,52 @@ _esperar_hlr_vista(doc_p, v_corte, 10.0)
 agregar_ejes_simetria_iram(v_planta, es_revolucion=True, dx_ext=5.0, dy_ext=5.0, eje_h=True, eje_v=True)
 agregar_ejes_simetria_iram(v_corte, es_revolucion=True, dx_ext=4.0, dy_ext=6.0, eje_h=False, eje_v=True)
 
-d_int = float(ss.get("d_interno").Value)
-e_rec = float(ss.get("e_recubrimiento").Value)
+d_ext = float(ss.get("d_ext_aro").Value)
+lado = float(ss.get("lado_abertura").Value)
 e_tf = float(ss.get("e_tapa_fondo").Value)
-d_ext = d_int + 2.0 * e_rec
-r_int = d_int / 2.0
 r_ext = d_ext / 2.0
+h_l = lado / 2.0
 zc = 0.5 * e_tf
 
 # Cotas sobre Corte A-A
-cotas_corte = [
-    ("Cota_04_Espesor", (-r_ext, -zc), (-r_ext,  e_tf - zc), "DistanceY", -14.0,  0.0, "", "e_tapa_fondo"),
-    ("Cota_04_Ancho",   ( r_int,  zc), ( r_ext,  zc),        "DistanceX",   0.0, 12.0, "", "e_recubrimiento"),
-]
-for nm_c, p1_2d, p2_2d, tipo_c, ox_c, oy_c, pref_c, alias_c in cotas_corte:
-    dim_c = acotar_distancia_coords_iram(
-        doc_p, page, v_corte, nm_c,
-        p1_2d, p2_2d, tipo=tipo_c,
-        offset_x=ox_c, offset_y=oy_c,
-        prefijo_txt=pref_c, fmt="%.0f",
-        tol_busqueda=15.0, permitir_cosmetico=True, despejar_colisiones=True,
-    )
-    vincular_alias_cota_iram(dim_c, alias_c)
+dim_esp = acotar_distancia_coords_iram(
+    doc_p, page, v_corte, "Cota_04_Espesor",
+    (-r_ext, -zc), (-r_ext, e_tf - zc),
+    tipo="DistanceY", offset_x=-14.0, offset_y=0.0,
+    prefijo_txt="", fmt="%.0f",
+    tol_busqueda=15.0, permitir_cosmetico=True, despejar_colisiones=True,
+)
+vincular_alias_cota_iram(dim_esp, "e_tapa_fondo")
 
-# Cotas diametrales en Planta
+# Cotas en Planta: diámetro exterior y lado cuadrado interior
 acotar_diametro_exacto_iram(
     doc_p, page, v_planta, "Cota_04_Dext",
     cx_math=0.0, cy_math=0.0, d_objetivo=d_ext,
-    ang_deg=35.0, r_offset=56.0, cantidad=1, fmt="%.0f", despejar_colisiones=True,
+    ang_deg=35.0, r_offset=52.0, cantidad=1, fmt="%.0f", despejar_colisiones=True,
 )
 dim_de = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_04_Dext")),
     None,
 )
-vincular_alias_cota_iram(dim_de, "d_interno+2*e_recubrimiento")
+vincular_alias_cota_iram(dim_de, "d_ext_aro")
 
-acotar_diametro_exacto_iram(
-    doc_p, page, v_planta, "Cota_04_Dint",
-    cx_math=0.0, cy_math=0.0, d_objetivo=d_int,
-    ang_deg=-40.0, r_offset=34.0, cantidad=1, fmt="%.0f", despejar_colisiones=True,
+dim_lh = acotar_distancia_coords_iram(
+    doc_p, page, v_planta, "Cota_04_LadoH",
+    (-h_l, -h_l), (h_l, -h_l),
+    tipo="DistanceX", offset_x=0.0, offset_y=-28.0,
+    prefijo_txt="", fmt="%.0f",
+    tol_busqueda=12.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
-dim_di = next(
-    (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_04_Dint")),
-    None,
+vincular_alias_cota_iram(dim_lh, "lado_abertura")
+
+dim_lv = acotar_distancia_coords_iram(
+    doc_p, page, v_planta, "Cota_04_LadoV",
+    (-h_l, -h_l), (-h_l, h_l),
+    tipo="DistanceY", offset_x=-28.0, offset_y=0.0,
+    prefijo_txt="", fmt="%.0f",
+    tol_busqueda=12.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
-vincular_alias_cota_iram(dim_di, "d_interno")
+vincular_alias_cota_iram(dim_lv, "lado_abertura")
 
 doc_p.recompute()
 time.sleep(2.0)

@@ -18,8 +18,8 @@
 | 4 | [x] | `Campana_Chimenea_02.FCStd` | Nominal 1:1 | [x] | [x] (2) | [x] (1 hoja) | [x] (8/8 cotas) | `generar_campana_chimenea_02.py` |
 | 5 | [x] | `Canal_Colada_07.FCStd` | Nominal 1:1 | [x] | [x] (3) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_canal_colada_07.py` |
 | 6 | [x] | `Canal_Escoriadero_08.FCStd` | Nominal 1:1 | [x] | [x] (3) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_canal_escoriadero_08.py` |
-| 7 | [x] | `Cuerpo_Cubilote_01.FCStd` | Nominal 1:1 | [x] | [x] (7) | [x] (1 hoja) | [x] (11/11 cotas) | `generar_cuerpo_cubilote_01.py` |
+| 7 | [x] | `Cuerpo_Cubilote_01.FCStd` | Nominal 1:1 | [x] | [x] (7) | [x] (1 hoja) | [x] (12/12 cotas) | `generar_cuerpo_cubilote_01.py` |
 | 8 | [x] | `Guia_Puerta_Carga_11.FCStd` | Nominal 1:1 | [x] | [x] (2) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_guia_puerta_carga_11.py` |
 | 9 | [x] | `Pata_Soporte_03.FCStd` | Nominal 1:1 | [x] | [x] (3) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_pata_soporte_03.py` |
-| 10 | [x] | `Puerta_Fondo_05.FCStd` | Nominal 1:1 | [x] | [x] (4) | [x] (1 hoja) | [x] (6/6 cotas) | `generar_puerta_fondo_05.py` |
+| 10 | [x] | `Puerta_Fondo_05.FCStd` | Nominal 1:1 | [x] | [x] (3) | [x] (1 hoja) | [x] (5/5 cotas) | `generar_puerta_fondo_05.py` |
 | 11 | [x] | `Tapa_Boca_Carga_10.FCStd` | Nominal 1:1 | [x] | [x] (7) | [x] (1 hoja) | [x] (3/3 cotas) | `generar_tapa_boca_carga_10.py` |

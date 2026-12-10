@@ -40,9 +40,10 @@ MATERIAL_ACERO_F24 = {
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
     ("l_cubilote",      "Altura total de la virola desde solera Z=0",             "2500.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B3"),
-    ("d_interno",       "Diámetro interno libre (interior de refractario)",       "800.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B4"),
-    ("e_recubrimiento", "Espesor radial del revestimiento refractario",           "75.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B6"),
-    ("e_acero",         "Parámetro espesor acero prototipo (pared radial = e/2)", "20.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 B5 (DEFECTO #1: 10 mm radial)"),
+    ("d_ext_virola",    "Diámetro exterior del cilindro metálico (Bayona)",       "800.0 mm",  "L", None, "usuario", "Rama prueba: Ø_ext cilindro chacarita ≈ 800 mm"),
+    ("e_chapa",         "Espesor radial real de chapa de acero",                  "10.0 mm",   "L", None, "usuario", "Rama prueba: pared radial 10 mm (Bayona 10–12 mm)"),
+    ("e_arena",         "Holgura radial de arena seca para dilatación térmica",   "20.0 mm",   "L", None, "norma",   "Capello Cap. XII: junta de dilatación refractario"),
+    ("e_recubrimiento", "Espesor radial del revestimiento refractario",           "75.0 mm",   "L", None, "usuario", "Prototipo B6 -> Ø_int crisol = 800-2*(10+20+75) = 590 mm"),
     ("a_boca_carga",    "Cota Z inferior de la boca de carga (+Y)",               "1600.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B15"),
     ("l_boca_carga",    "Lado de la boca de carga cuadrada (+Y)",                 "400.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B16"),
     ("d_colada",        "Diámetro de la boca de colada (-Y)",                     "40.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B19"),
@@ -61,9 +62,10 @@ pz.parametros(DIMS, modo=MODO_DISENO, escala="1.0", holgura_fdm="0.20 mm")
 pz.materiales(MATERIAL_ACERO_F24, origen="norma")
 p = pz.p
 
-# Expresiones derivadas fieles al prototipo (ensamblaje3/Horno Cubilote.FCStd)
-d_ext_expr = f"({p('d_interno')} + 2 * {p('e_recubrimiento')} + {p('e_acero')})"
-d_int_virola_expr = f"({d_ext_expr} - {p('e_acero')})"
+# Expresiones derivadas (Rama prueba: Ø_ext_virola = 800 mm, e_chapa radial = 10 mm -> Ø_int_virola = 780 mm)
+# Con e_arena = 20 mm y e_recubrimiento = 75 mm -> Ø_int_crisol = 590 mm
+d_ext_expr = p("d_ext_virola")
+d_int_virola_expr = f"({p('d_ext_virola')} - 2 * {p('e_chapa')})"
 r_ext_expr = f"({d_ext_expr} / 2)"
 r_int_virola_expr = f"({d_int_virola_expr} / 2)"
 a_colada_expr = f"({p('l_canal_colada')} * sin({p('angulo_colada')} * 1 deg))"
@@ -245,12 +247,12 @@ crear_cuadro_cotas_editable_iram(
     "VP_01_Cuadro_Cotas",
     [
         ("Cantidad", "1 unidad"),
-        ("Fabricación", "Chapa LAC F-24 rolada (e=10 mm actual) + soldadura longitudinal"),
+        ("Fabricación", "Cilindro acero Ø800×10 mm (chacarita Bayona) + calado aberturas"),
+        ("Capas internas", "Arena dilatación 20 mm + refractario 75 mm -> Ø_int crisol = 590 mm"),
         ("Aberturas", "Carga 400×400 (+Y) | Colada Ø40 (-Y) | Escoria Ø100 (+X) | 20×Ø20 toberas"),
-        ("Estado prototipo", "Fiel a ensamblaje3 — Ver FICHA_cuerpo_cubilote_01.md (defectos)"),
     ],
     notas_taller=[
-        "ATENCIÓN: Pared radial actual 10 mm (e_acero/2). Verificar espesor definitivo antes de cortar.",
+        "Rama prueba: Ø_ext = 800 mm (cilindro exterior). Ø_int libre resultante = 590 mm.",
     ],
     y_base_min=64.5,
 )
@@ -266,11 +268,9 @@ agregar_ejes_simetria_iram(v_planta, es_revolucion=True, dx_ext=5.0, dy_ext=5.0,
 
 # Lectura numérica de parámetros efectivos para posicionar cotas 2D
 l_cub = float(ss.get("l_cubilote").Value)
-d_int = float(ss.get("d_interno").Value)
-e_rec = float(ss.get("e_recubrimiento").Value)
-e_ac = float(ss.get("e_acero").Value)
-d_ext = d_int + 2.0 * e_rec + e_ac
-d_int_v = d_ext - e_ac
+d_ext = float(ss.get("d_ext_virola").Value)
+e_ch = float(ss.get("e_chapa").Value)
+d_int_v = d_ext - 2.0 * e_ch
 r_ext = d_ext / 2.0
 a_carga = float(ss.get("a_boca_carga").Value)
 l_carga = float(ss.get("l_boca_carga").Value)
@@ -291,7 +291,7 @@ zc = 0.5 * l_cub
 # Cotas sobre VP_01_Frente (X = coord X, Y = Z - zc)
 cotas_frente = [
     ("Cota_01_Altura",   (-r_ext, -zc),            (-r_ext, l_cub - zc),       "DistanceY", -14.0, 0.0, "",  "l_cubilote"),
-    ("Cota_01_Dext",     (-r_ext, l_cub - zc),     (r_ext,  l_cub - zc),       "DistanceX",   0.0, 10.0, "⌀", "d_interno+2*e_recubrimiento+e_acero"),
+    ("Cota_01_Dext",     (-r_ext, l_cub - zc),     (r_ext,  l_cub - zc),       "DistanceX",   0.0, 10.0, "⌀", "d_ext_virola"),
     ("Cota_01_A_Tob",    (r_ext,  -zc),            (r_ext,  a_tob - zc),       "DistanceY",  12.0, 0.0, "",  "a_toberas"),
 ]
 for nm_c, p1_2d, p2_2d, tipo_c, ox_c, oy_c, pref_c, alias_c in cotas_frente:
@@ -331,7 +331,7 @@ vincular_alias_cota_iram(dim_tob, "d_toberas")
 # Cotas sobre VP_01_Lateral (X = coord Y, Y = Z - zc)
 y_borde_carga = math.sqrt(max(1.0, r_ext * r_ext - (l_carga / 2.0) ** 2))
 cotas_lat = [
-    ("Cota_01_A_Esc",    (-r_ext, -zc),                  (-r_ext, a_esc - zc),                "DistanceY", -12.0, 0.0, "", "a_escoriadero"),
+    ("Cota_01_A_Esc",    (-r_ext, -zc),                  (0.0, a_esc - zc),                   "DistanceY", -14.0, 0.0, "", "a_escoriadero"),
     ("Cota_01_A_Carga",  (r_ext,  -zc),                  (y_borde_carga, a_carga - zc),       "DistanceY",  22.0, 0.0, "", "a_boca_carga"),
     ("Cota_01_L_CargaV", (y_borde_carga, a_carga - zc),  (y_borde_carga, a_carga + l_carga - zc), "DistanceY", 12.0, 0.0, "", "l_boca_carga"),
 ]
@@ -377,7 +377,7 @@ dim_pext = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_01_Planta_Dext")),
     None,
 )
-vincular_alias_cota_iram(dim_pext, "d_interno+2*e_recubrimiento+e_acero")
+vincular_alias_cota_iram(dim_pext, "d_ext_virola")
 
 acotar_diametro_exacto_iram(
     doc_p, page, v_planta, "Cota_01_Planta_Dint",
@@ -388,7 +388,7 @@ dim_pint = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_01_Planta_Dint")),
     None,
 )
-vincular_alias_cota_iram(dim_pint, "d_interno+2*e_recubrimiento")
+vincular_alias_cota_iram(dim_pint, "d_ext_virola-2*e_chapa")
 
 doc_p.recompute()
 time.sleep(2.0)

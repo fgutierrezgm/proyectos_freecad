@@ -39,8 +39,8 @@ MATERIAL_ACERO_F24 = {
 DIMS = [
     ("h_patas",        "Altura vertical libre de la pata (piso Z=0 a apoyo Z=h)", "500.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B9"),
     ("d_patas",        "Diámetro exterior de la pata",                            "50.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B11"),
-    ("d_base_patas",   "Diámetro circunferencia de apoyo superior bajo aro",      "920.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B12"),
-    ("d_piso_patas",   "Diámetro circunferencia de apoyo en piso",                "1120.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B13"),
+    ("d_base_patas",   "Diámetro circunferencia de apoyo superior bajo aro",      "750.0 mm",  "L", None, "usuario", "Rama prueba: d_ext_virola - d_patas = 800 - 50"),
+    ("d_piso_patas",   "Diámetro circunferencia de apoyo en piso",                "950.0 mm",  "L", None, "usuario", "Rama prueba: d_base_patas + 200 mm (11,31°)"),
     ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",              "0",         "N", None, "usuario", "Conmutador plano IRAM"),
 ]
 
@@ -209,7 +209,7 @@ crear_cuadro_cotas_editable_iram(
     [
         ("Cantidad", "4 unidades por cubilote"),
         ("Fabricación", "Barra redonda Acero F-24 Ø50, cortes paralelos a 11,31°"),
-        ("Montaje", "Apoyo superior Ø920 mm | Apoyo piso Ø1120 mm (desp. 100 mm)"),
+        ("Montaje", "Apoyo superior Ø750 mm | Apoyo piso Ø950 mm (desp. 100 mm)"),
         ("Estado prototipo", "Fiel a Body001 — Ver FICHA_pata_soporte_03.md (propuesta caño 2\")"),
     ],
     notas_taller=[

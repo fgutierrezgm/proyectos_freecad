@@ -70,9 +70,20 @@ def main():
     )
 
     # =========================================================================
-    # 3. 4 PATAS DE SOPORTE INCLINADAS: Pata_Soporte_03 (×4 en -Y, +X, +Y, -X)
+    # 3. ARO DE FONDO (BAJO LA VIROLA): Aro_Fondo_04 (Ø800 ext., abertura 400×400)
     # =========================================================================
-    r_base_patas = 460.0  # d_base_patas / 2 (920 / 2)
+    # Apoya debajo de Cuerpo_Cubilote_01 (Z = -20..0) para sostener chapa + arena + ladrillos
+    lnk_aro = ens.asegurar_link(p("Aro_Fondo_04.FCStd"), "Aro_Fondo_04")
+    ens.asegurar_junta(
+        "Joint_Aro_Fondo", "Fixed",
+        lnk_cuerpo, "LCS_Asiento_Aro_Fondo",
+        lnk_aro, "LCS_Cara_Superior",
+    )
+
+    # =========================================================================
+    # 4. 4 PATAS DE SOPORTE INCLINADAS: Pata_Soporte_03 (×4 bajo Aro_Fondo_04)
+    # =========================================================================
+    r_base_patas = 375.0  # d_base_patas / 2 = (800 - 50) / 2
     for idx, ang_deg in enumerate((0.0, 90.0, 180.0, 270.0), 1):
         rad = math.radians(ang_deg)
         px = r_base_patas * math.sin(rad)
@@ -80,27 +91,15 @@ def main():
         lnk_pata = ens.asegurar_link(p("Pata_Soporte_03.FCStd"), f"Pata_Soporte_03_{idx}")
         ens.asegurar_junta(
             f"Joint_Pata_{idx}", "Fixed",
-            lnk_cuerpo, "LCS_Asiento_Aro_Fondo",
+            lnk_aro, "LCS_Cara_Inferior",
             lnk_pata, "LCS_Asiento_Superior",
             off1=App.Placement(App.Vector(px, py, 0.0), App.Rotation(App.Vector(0, 0, 1), ang_deg)),
         )
 
     # =========================================================================
-    # 4. ARO DE FONDO: Aro_Fondo_04
+    # 5. DOS MEDIAS PUERTAS DE FONDO: Puerta_Fondo_05 (×2 rectangulares 200×400, Revolute -90°..0°)
     # =========================================================================
-    lnk_aro = ens.asegurar_link(p("Aro_Fondo_04.FCStd"), "Aro_Fondo_04")
-    ens.asegurar_junta(
-        "Joint_Aro_Fondo", "Fixed",
-        lnk_cuerpo, "LCS_Asiento_Aro_Fondo",
-        lnk_aro, "LCS_Cara_Inferior",
-    )
-
-    # =========================================================================
-    # 5. DOS MEDIAS PUERTAS DE FONDO: Puerta_Fondo_05 (×2 abatibles Revolute -90°..0°)
-    # =========================================================================
-    # En Assembly::JointObject, Revolute gira alrededor del eje Z del frame de la junta.
-    # Rotamos X=-90° para alinear +Z_junta con +Y_global (eje colineal de las bisagras en X=±400).
-    # Con AngleMin=-90°, AngleMax=0°, ambas hojas abren hacia abajo (-Z) de 0° (cerrada) a -90° (abierta).
+    # Ejes colineales en X = ±200 mm (lado_abertura / 2). Abren hacia abajo (-Z) de 0° a -90°.
     rot_eje_y = App.Rotation(App.Vector(1, 0, 0), -90.0)
     rot_z_180 = App.Rotation(App.Vector(0, 0, 1), 180.0)
     lim_puerta = {
@@ -115,8 +114,8 @@ def main():
         "Joint_Puerta_Fondo_Der", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
         lnk_puerta_der, "LCS_Borde_Bisagra",
-        off1=App.Placement(App.Vector(400.0, 0.0, 0.0), rot_eje_y),
-        off2=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_eje_y),
+        off1=App.Placement(App.Vector(200.0, 0.0, -10.0), rot_eje_y),
+        off2=App.Placement(App.Vector(0.0, 0.0, -10.0), rot_eje_y),
         propiedades_extra=lim_puerta,
     )
 
@@ -125,22 +124,20 @@ def main():
         "Joint_Puerta_Fondo_Izq", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
         lnk_puerta_izq, "LCS_Borde_Bisagra",
-        off1=App.Placement(App.Vector(-400.0, 0.0, 0.0), rot_z_180.multiply(rot_eje_y)),
-        off2=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_eje_y),
+        off1=App.Placement(App.Vector(-200.0, 0.0, -10.0), rot_z_180.multiply(rot_eje_y)),
+        off2=App.Placement(App.Vector(0.0, 0.0, -10.0), rot_eje_y),
         propiedades_extra=lim_puerta,
     )
 
     # =========================================================================
-    # 6. CUATRO BISAGRAS DE FONDO: Bisagra_Fondo_06 (×4, 2 por hoja bajo Z=0)
+    # 6. CUATRO BISAGRAS DE FONDO: Bisagra_Fondo_06 (×4, 2 por hoja bajo Aro_Fondo_04)
     # =========================================================================
-    # Ejes de giro colineales en X = ±400 mm (tangentes al encuentro Aro Ø800 / Puerta R400)
-    # Centradas en Y = ±80 mm (Y in [30..130] y [-130..-30]) para que ambas planchuelas
-    # apoyen 100% dentro del Aro_Fondo_04 (R=475) y Puerta_Fondo_05 (R=400)
+    # Ejes de giro colineales en X = ±200 mm (encuentro Aro cuadrado 400×400 / Puerta 200×400)
     bisagras_pos = [
-        ("Bisagra_Fondo_06_Der_1",  400.0,   80.0,   0.0),
-        ("Bisagra_Fondo_06_Der_2",  400.0,  -80.0,   0.0),
-        ("Bisagra_Fondo_06_Izq_1", -400.0,   80.0, 180.0),
-        ("Bisagra_Fondo_06_Izq_2", -400.0,  -80.0, 180.0),
+        ("Bisagra_Fondo_06_Der_1",  200.0,   80.0,   0.0),
+        ("Bisagra_Fondo_06_Der_2",  200.0,  -80.0,   0.0),
+        ("Bisagra_Fondo_06_Izq_1", -200.0,   80.0, 180.0),
+        ("Bisagra_Fondo_06_Izq_2", -200.0,  -80.0, 180.0),
     ]
     for nm_b, bx, by, bang in bisagras_pos:
         lnk_b = ens.asegurar_link(p("Bisagra_Fondo_06.FCStd"), nm_b)
@@ -199,13 +196,11 @@ def main():
     # =========================================================================
     # 11. DOS GUÍAS VERTICALES DE PUERTA DE CARGA: Guia_Puerta_Carga_11 (×2)
     # =========================================================================
-    # En X = ±200, la tapa desplazada +dy_tapa ocupa Y_global in [430.84+dy, 441.84+dy],
-    # con centro medio en Y_mid_rel = (436.34 + dy_tapa) - 485.0 = -33.66 mm.
-    # Centramos LCS_Centro_Canal (luz 21 mm, ala 15 mm) abrazando ambos bordes de la tapa.
-    r_ext = 485.0
-    r_int = 475.0
+    # En X = ±200 sobre virola Ø800 (R_ext=400, R_int=390), ang_borde = asin(200/400) = 30.0°
+    r_ext = 400.0
+    r_int = 390.0
     x_borde = 200.0
-    ang_borde = math.degrees(math.asin(x_borde / r_ext))  # ~24.35°
+    ang_borde = math.degrees(math.asin(x_borde / r_ext))  # 30.0°
     y_ext_b = math.sqrt(r_ext * r_ext - x_borde * x_borde)
     y_int_b = math.sqrt(r_int * r_int - x_borde * x_borde)
     y_mid_rel = 0.5 * (y_ext_b + y_int_b) + dy_tapa - r_ext
@@ -245,15 +240,15 @@ def main():
     interferencias_plano = [
         {
             "par": ["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
-            "motivo": "Encuentro soldado de 20 caños de tobera Ø22 sobre virola cilíndrica Ø970 (sin boca de pescado)",
+            "motivo": "Encuentro soldado de 20 caños de tobera Ø22 sobre virola cilíndrica Ø800 (sin boca de pescado)",
         },
         {
             "par": ["Cuerpo_Cubilote_01", "Canal_Colada_07"],
-            "motivo": "Encuentro soldado de canal inclinado 10° sobre virola cilíndrica Ø970 (pendiente boca de pescado)",
+            "motivo": "Encuentro soldado de canal inclinado 10° sobre virola cilíndrica Ø800 (pendiente boca de pescado)",
         },
         {
             "par": ["Cuerpo_Cubilote_01", "Canal_Escoriadero_08"],
-            "motivo": "Encuentro soldado de escoriadero inclinado 10° sobre virola cilíndrica Ø970 (pendiente boca de pescado)",
+            "motivo": "Encuentro soldado de escoriadero inclinado 10° sobre virola cilíndrica Ø800 (pendiente boca de pescado)",
         },
         {
             "par": ["Cuerpo_Cubilote_01", "Guia_Puerta_Carga_11_Izq"],

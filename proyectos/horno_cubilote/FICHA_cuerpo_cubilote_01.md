@@ -1,5 +1,7 @@
 # FICHA DE DISEÑO - Cuerpo del Cubilote (Virola Principal) — Pieza 01
-Proyecto: `horno_cubilote` | Estado: borrador (incorporación fiel al prototipo original)
+Proyecto: `horno_cubilote` | Rama: `prueba/aro-cuadrado-diametro-ext-800` (virola exterior `Ø800 mm`)
+
+> **Rama de prueba `prueba/aro-cuadrado-diametro-ext-800`:** Se redefinió `d_ext_virola = 800 mm` como diámetro **exterior** del cilindro metálico disponible en chacarita (Bayona), con `e_chapa = 10 mm` radial real (`Ø_int virola = 780 mm`), `e_arena = 20 mm` de holgura de dilatación térmica y `e_recubrimiento = 75 mm` de refractario → **diámetro interno libre de crisol resultante `Ø590 mm`** (`2734 cm²`, `-45,6 %` respecto a `Ø800 mm`). Masa resultante de la virola: **`472,7 kg`** (12 cotas IRAM validadas).
 
 ## 1. Entradas utilizadas
 - `proyectos/horno_cubilote/Bandeja de entrada/Cubilote_FreeCAD/ensamblaje3/Horno Cubilote.FCStd` (`Body`, `Cut`, `Cut001`, `Cut002`, `Cut003`, `Spreadsheet "Tabla dimensiones"`).

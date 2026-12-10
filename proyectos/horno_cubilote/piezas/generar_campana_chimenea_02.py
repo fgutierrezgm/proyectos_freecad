@@ -37,7 +37,7 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_ext_base",     "Diámetro exterior base inferior (acople a virola)",        "970.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Sketch020 (d_externo=970)"),
+    ("d_ext_base",     "Diámetro exterior base inferior (acople a virola)",        "800.0 mm", "L", None, "usuario", "Rama prueba: Ø_ext virola Bayona = 800 mm"),
     ("d_chimenea",     "Diámetro interior salida superior de chimenea",            "200.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B32"),
     ("l_campana",      "Altura axial de la campana cónica",                        "400.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B31"),
     ("e_campana",      "Espesor radial horizontal de chapa en bases",              "10.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B30"),
@@ -183,8 +183,8 @@ crear_cuadro_cotas_editable_iram(
     [
         ("Cantidad", "1 unidad"),
         ("Fabricación", "Chapa LAC F-24 (e=10 mm hor. / 7,3 mm norm.) rolada cónica"),
-        ("Acople inferior", "Con Cuerpo_Cubilote_01 (Ø970 / Ø950) en Z = l_cubilote"),
-        ("Estado prototipo", "Fiel a Sketch020/021 (corrigiendo loft invertido original)"),
+        ("Acople inferior", "Con Cuerpo_Cubilote_01 (Ø800 / Ø780) en Z = l_cubilote"),
+        ("Rama prueba", "Ø_ext base = 800 mm (cilindro exterior Bayona)"),
     ],
     notas_taller=[
         "ATENCIÓN: Revisar espesor definitivo (3,2–4,75 mm recomendado) y brida desmontable.",

@@ -39,7 +39,7 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_ext_virola",   "Diámetro exterior de la virola (asiento toberas)",       "970.0 mm", "L", None, "usuario",  "Prototipo ensamblaje3 Tabla dimensiones!G3"),
+    ("d_ext_virola",   "Diámetro exterior de la virola (asiento toberas)",       "800.0 mm", "L", None, "usuario",  "Rama prueba: Ø_ext virola Bayona = 800 mm"),
     ("l_tobera",       "Longitud libre de cada caño de tobera",                  "200.0 mm", "L", None, "usuario",  "Prototipo ensamblaje3 Tabla dimensiones!B34"),
     ("d_toberas",      "Diámetro interior de cada tobera",                       "20.0 mm",  "L", None, "usuario",  "Prototipo ensamblaje3 Tabla dimensiones!B38"),
     ("e_toberas",      "Espesor radial de pared del caño de tobera",             "1.0 mm",   "L", None, "usuario",  "Prototipo ensamblaje3 Tabla dimensiones!B35"),
@@ -209,9 +209,9 @@ crear_cuadro_cotas_editable_iram(
     "VP_09_Cuadro_Cotas",
     [
         ("Cantidad", "1 conjunto soldado (colector + 20 toberas)"),
-        ("Colector", "Toroide hueco R1=723,7 mm, Ø89,4 mm, pared e=3 mm (supuesto)"),
-        ("Toberas", "20× caño Ø22×1 mm, largo libre 200 mm, asiento Ø970 mm"),
-        ("Estado prototipo", "Fiel a Body010+Torus (corrigiendo toroide macizo original)"),
+        ("Colector", "Toroide hueco R1=638,7 mm, Ø89,4 mm, pared e=3 mm (supuesto)"),
+        ("Toberas", "20× caño Ø22×1 mm, largo libre 200 mm, asiento Ø800 mm"),
+        ("Rama prueba", "Asiento ajustado a virola exterior Ø800 mm (Bayona)"),
     ],
     notas_taller=[
         "ATENCIÓN: Evaluar caja anular rectangular con 4–6 toberas, mirillas y boca ventilador.",

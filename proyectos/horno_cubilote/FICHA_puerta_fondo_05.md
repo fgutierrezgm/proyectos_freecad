@@ -1,5 +1,7 @@
-# FICHA DE DISEÑO - Media Puerta Abatible de Fondo — Pieza 05
-Proyecto: `horno_cubilote` | Estado: borrador (incorporación fiel al prototipo original)
+# FICHA DE DISEÑO - Media Puerta Rectangular Abatible de Fondo — Pieza 05
+Proyecto: `horno_cubilote` | Rama: `prueba/aro-cuadrado-diametro-ext-800`
+
+> **Rama de prueba `prueba/aro-cuadrado-diametro-ext-800`:** Rediseñada como **media hoja rectangular `200 × 400 × 20 mm`** (`lado_abertura = 400 mm`) obtenida dividiendo al medio el mismo recorte cuadrado `400 × 400 mm` extraído de `Aro_Fondo_04`. Masa resultante por hoja: **`12,6 kg`** (`-68 %` frente a los `39,5 kg` de la hoja semicircular de `Ø800 mm`). Abatimiento verificado en ensamblaje (`Revolute -90°..0°`, coaxial con los pernos de las 4 `Bisagra_Fondo_06` en `X = ±200, Z = -30`): **`0 mm³` de colisión** con `Aro_Fondo_04` y **`290 mm` de luz libre al piso** a `-90°`.
 
 ## 1. Entradas utilizadas
 - `proyectos/horno_cubilote/Bandeja de entrada/Cubilote_FreeCAD/ensamblaje3/Horno Cubilote.FCStd` (`Body013 (Puerta fondo)`, `Sketch031`, `Pad010`, `DatumPlane010`, `Sketch034`, `Pad013`, `Sketch035`, `Spreadsheet "Tabla dimensiones"`).

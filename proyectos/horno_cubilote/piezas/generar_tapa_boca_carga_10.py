@@ -37,7 +37,7 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_ext_virola",   "Diámetro exterior de curvatura de la tapa",           "970.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Slice_child1 (R_ext=485)"),
+    ("d_ext_virola",   "Diámetro exterior de curvatura de la tapa",           "800.0 mm",  "L", None, "usuario", "Rama prueba: Ø_ext virola Bayona = 800 mm"),
     ("e_tapa",         "Espesor radial de la chapa de la tapa",               "10.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Slice_child1 (R_int=475)"),
     ("l_boca_carga",   "Ancho proyectado (X) y altura (Z) de la compuerta",   "400.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B16"),
     ("l_agarre",       "Longitud radial total del pomo de agarre",            "55.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch024..028"),
@@ -216,9 +216,9 @@ crear_cuadro_cotas_editable_iram(
     "VP_10_Cuadro_Cotas",
     [
         ("Cantidad", "1 unidad"),
-        ("Compuerta", "Chapa rolada Acero F-24 R485/R475 (e=10 mm), 400×400 mm"),
+        ("Compuerta", "Chapa rolada Acero F-24 R400/R390 (e=10 mm), 400×400 mm"),
         ("Agarre", "Pomo torneado Ø50/Ø30 × 55 mm en X=-140 mm, Z=200 mm"),
-        ("Estado prototipo", "Fiel a Slice_child1 + Body011 — Evaluar compuerta plana c/solape"),
+        ("Rama prueba", "Curvatura ajustada a virola exterior Ø800 mm (Bayona)"),
     ],
     notas_taller=[
         "ATENCIÓN: Tapa sin solape respecto a la abertura. Ver mejoras en FICHA_tapa_boca_carga_10.md.",
@@ -267,7 +267,7 @@ dim_ep = acotar_distancia_coords_iram(
     (0.0, -(r_e - yc)), (0.0, -(r_i - yc)),
     tipo="DistanceY", offset_x=18.0, offset_y=0.0,
     prefijo_txt="", fmt="%.0f",
-    tol_busqueda=12.0, permitir_cosmetico=True, despejar_colisiones=True,
+    tol_busqueda=2.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
 vincular_alias_cota_iram(dim_ep, "e_tapa")
 
