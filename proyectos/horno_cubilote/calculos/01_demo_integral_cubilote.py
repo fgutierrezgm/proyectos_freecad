@@ -50,12 +50,13 @@ def _(mch, mo):
     # INICIO_VALORES_VIVOS
     VALORES_INICIALES = {
         "tema": "oceano_oscuro",
-        "d_int": 260.0,
+        "d_int": 290.0,
         "r_tob": 0.20,
-        "q_esp": 95.0,
-        "esbeltez": 4.2,
+        "q_esp": 146.0,
+        "esbeltez": 5.0,
         "n_toberas": 4,
         "h_crisol": 280,
+        "e_arena": 15,
         "refractario": "Ladrillo refractario de canto / 1/4 (64 mm)",
         "chapa": 'Chapa LAC 1/8" (3.20 mm)',
         "modo_cano": "Automático (caño Sch 40 más cercano)",
@@ -122,6 +123,13 @@ def _(
         value=int(VALORES_INICIALES["h_crisol"]),
         label="Altura de crisol bajo toberas h_crisol [mm]",
     )
+    sl_e_arena = mo.ui.slider(
+        start=0,
+        stop=30,
+        step=5,
+        value=int(VALORES_INICIALES.get("e_arena", 15)),
+        label="Junta dilatación arena seca e_arena [mm]",
+    )
     dd_refractario = mo.ui.dropdown(
         options={it["designacion"]: it["esp_mm"] for it in mch.CATALOGOS_COMERCIALES_AR["refractario_espesores"]},
         value=str(VALORES_INICIALES["refractario"]),
@@ -159,13 +167,13 @@ def _(
             mo.hstack(
                 [
                     mo.vstack([mo.md("### Parámetros térmicos / geométricos"), ctrl_d_s1.grueso, ctrl_esb_s1.grueso, ctrl_r_s1.grueso, ctrl_q_s1.grueso]),
-                    mo.vstack([mo.md("### Configuración constructiva y comercial"), sl_n_toberas, sl_h_crisol, dd_refractario, dd_chapa, dd_modo_cano]),
+                    mo.vstack([mo.md("### Configuración constructiva y comercial"), sl_n_toberas, sl_h_crisol, sl_e_arena, dd_refractario, dd_chapa, dd_modo_cano]),
                 ],
                 gap=2,
             ),
         ]
     )
-    return dd_chapa, dd_modo_cano, dd_refractario, sl_h_crisol, sl_n_toberas
+    return dd_chapa, dd_modo_cano, dd_refractario, sl_e_arena, sl_h_crisol, sl_n_toberas
 
 
 @app.cell
@@ -182,6 +190,7 @@ def _(
     mo,
     np,
     plt,
+    sl_e_arena,
     sl_h_crisol,
     sl_n_toberas,
     sw_tema,
@@ -197,13 +206,15 @@ def _(
     esbeltez = float(get_esbeltez())
     n_tob = int(sl_n_toberas.value)
     h_crisol = Q_(sl_h_crisol.value, "mm")
+    esp_arena = Q_(sl_e_arena.value, "mm")
     esp_refr = Q_(dd_refractario.value, "mm")
     esp_chapa = Q_(dd_chapa.value, "mm")
 
-    # 1. Sección del horno y altura útil
+    # 1. Sección del horno, altura útil y capas radiales (Refractario + Junta Arena + Chapa)
     A_horno = (np.pi * (D_int / 2) ** 2).to("cm**2")
     H_util = (esbeltez * D_int).to("mm")
-    D_ext_virola = (D_int + 2 * (esp_refr + esp_chapa)).to("mm")
+    D_int_virola = (D_int + 2 * (esp_refr + esp_arena)).to("mm")
+    D_ext_virola = (D_int_virola + 2 * esp_chapa).to("mm")
 
     # 2. Dimensionamiento teórico de toberas
     A_tob_teo = (r_tob * A_horno).to("cm**2")
@@ -238,6 +249,61 @@ def _(
     eta_vent = 0.60  # Rendimiento global ventilador centrífugo + transmisión
     P_soplador_kw = float((Q_aire.to("m**3 / s").magnitude) * (dP_soplado_mmca * 9.80665) / (eta_vent * 1000.0))
     P_soplador_hp = P_soplador_kw / 0.7457
+
+    # 6. Dimensionamiento constructivo completo para las 11 piezas CAD (Fuente Única de Verdad)
+    _d_int_v = float(D_int.magnitude)
+    _d_ext_v = float(D_ext_virola.magnitude)
+    _h_cris_v = float(h_crisol.magnitude)
+    _h_util_v = float(H_util.magnitude)
+
+    a_boca_carga = Q_(_h_cris_v + _h_util_v, "mm")
+    # Boca de carga cuadrada: ~0.75*D_int redondeado a 10 mm, acotada <= 0.50*D_ext para curvatura limpia
+    l_boca_carga = Q_(max(160.0, min(round((0.75 * _d_int_v) / 10.0) * 10.0, round((0.50 * _d_ext_v) / 10.0) * 10.0)), "mm")
+    # Altura total virola: boca de carga + altura puerta + margen superior 250 mm (aloja guías 2*l_boca_carga)
+    l_cubilote = Q_(a_boca_carga.magnitude + l_boca_carga.magnitude + 250.0, "mm")
+
+    # Abertura cuadrada inferior del aro (inscrita en D_int: lado <= D_int/sqrt(2), múltiplo de 10 mm -> 100% apoyo refractario)
+    lado_abertura_fondo = Q_(max(120.0, float(int((_d_int_v / np.sqrt(2.0)) // 10.0) * 10)), "mm")
+    e_tapa_fondo = Q_(12.0 if _d_ext_v <= 550.0 else 20.0, "mm")
+    d_oreja_fondo = Q_(round((0.30 * (lado_abertura_fondo.magnitude / 2.0)) / 5.0) * 5.0, "mm")
+
+    # Bisagras reforzadas proporcionales al borde cuadrado (2 por puerta)
+    l_bisagra_fondo = Q_(60.0 if lado_abertura_fondo.magnitude <= 250.0 else 100.0, "mm")
+    l_planchuela_bisagra = Q_(40.0 if lado_abertura_fondo.magnitude <= 250.0 else 50.0, "mm")
+    e_planchuela_bisagra = Q_(8.0 if lado_abertura_fondo.magnitude <= 250.0 else 10.0, "mm")
+    r_vastago_bisagra = Q_(8.0 if lado_abertura_fondo.magnitude <= 250.0 else 10.0, "mm")
+
+    # Patas de soporte inclinadas (4 unidades a 45°/135°/225°/315° con Caño 1 1/2" Sch 40 = Ø48.3 mm)
+    h_patas = Q_(500.0, "mm")
+    d_patas = Q_(48.3, "mm")
+    d_base_patas = Q_(_d_ext_v - d_patas.magnitude, "mm")
+    d_piso_patas = Q_(d_base_patas.magnitude + 200.0, "mm")
+
+    # Piquera de colada (-Y) y escoriadero (+X, ~135 mm bajo eje de toberas)
+    d_colada = Q_(30.0 if _d_int_v <= 350.0 else 40.0, "mm")
+    l_canal_colada = Q_(150.0, "mm")
+    angulo_colada = 10.0
+    e_canal = Q_(4.0, "mm")
+    d_escoriadero = Q_(45.0 if _d_int_v <= 350.0 else 80.0, "mm")
+    a_escoriadero = Q_(max(90.0, round((_h_cris_v - 160.0) / 10.0) * 10.0), "mm")
+    l_canal_escoriadero = Q_(150.0, "mm")
+    angulo_escoriadero = 10.0
+
+    # Campana superior y salida de chimenea (~0.55*D_int redondeado a 10 mm)
+    d_chimenea = Q_(max(120.0, round((0.55 * _d_int_v) / 10.0) * 10.0), "mm")
+    l_campana = Q_(max(250.0, round((0.80 * _d_ext_v) / 50.0) * 50.0), "mm")
+    e_campana = Q_(float(esp_chapa.magnitude), "mm")
+
+    # Caja de viento y caños de tobera
+    l_tobera = Q_(120.0 if _d_ext_v <= 550.0 else 200.0, "mm")
+    e_caja_viento = Q_(float(esp_chapa.magnitude), "mm")
+
+    # Compuerta de boca de carga y guías verticales
+    e_tapa_carga = Q_(6.35 if _d_ext_v <= 550.0 else 10.0, "mm")
+    dx_agarre_carga = Q_(round((0.30 * l_boca_carga.magnitude) / 5.0) * 5.0, "mm")
+    luz_guia_carga = Q_(round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0, "mm")
+    l_guia_carga = Q_(2.0 * l_boca_carga.magnitude, "mm")
+
     tema_css
     return (
         A_caja_viento,
@@ -247,28 +313,61 @@ def _(
         A_tob_teo,
         D_ext_virola,
         D_int,
+        D_int_virola,
         H_util,
         P_soplador_hp,
         P_soplador_kw,
         Q_aire,
         Q_aire_m3h,
         W_fusion_kgh,
+        a_boca_carga,
+        a_escoriadero,
         adop_cano,
+        angulo_colada,
+        angulo_escoriadero,
         dP_soplado_mmca,
+        d_base_patas,
+        d_chimenea,
+        d_colada,
         d_conducto,
+        d_escoriadero,
+        d_oreja_fondo,
+        d_patas,
+        d_piso_patas,
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
+        dx_agarre_carga,
+        e_caja_viento,
+        e_campana,
+        e_canal,
+        e_planchuela_bisagra,
+        e_tapa_carga,
+        e_tapa_fondo,
         esbeltez,
+        esp_arena,
         esp_chapa,
         esp_refr,
         h_crisol,
+        h_patas,
+        l_bisagra_fondo,
+        l_boca_carga,
+        l_campana,
+        l_canal_colada,
+        l_canal_escoriadero,
+        l_cubilote,
+        l_guia_carga,
+        l_planchuela_bisagra,
+        l_tobera,
+        lado_abertura_fondo,
+        luz_guia_carga,
         n_tob,
         nombre_tema,
         paleta,
         q_esp,
         r_tob,
         r_tob_real,
+        r_vastago_bisagra,
         rel_h_crisol,
         v_tob_real,
     )
@@ -431,16 +530,38 @@ def _(
 @app.cell
 def _(
     D_ext_virola,
+    D_int_virola,
+    a_boca_carga,
+    a_escoriadero,
     adop_cano,
+    d_base_patas,
+    d_chimenea,
+    d_colada,
+    d_escoriadero,
+    d_patas,
+    d_piso_patas,
     d_tob_ext_adop,
     dd_chapa,
     dd_refractario,
+    e_campana,
+    e_tapa_carga,
+    e_tapa_fondo,
+    esp_arena,
     esp_chapa,
     esp_refr,
+    h_patas,
+    l_bisagra_fondo,
+    l_boca_carga,
+    l_campana,
+    l_cubilote,
+    l_guia_carga,
+    l_tobera,
+    lado_abertura_fondo,
+    luz_guia_carga,
     mch,
     mo,
 ):
-    # Slide 3 — Módulo 3: Adopción Comercial Trazable (Teórico -> Comercial Argentino)
+    # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (11 Piezas CAD)
     tarj_cano = mch.tarjeta_adopcion_comercial(
         mo,
         titulo="Toberas de inyección de aire (IRAM 2502 / Sch 40)",
@@ -450,20 +571,36 @@ def _(
 
     resumen_virola = mo.callout(
         mo.md(
-            f"**Materiales constructivos adoptados para el CAD:**  \n"
+            f"**Capas radiales y carcasa adoptadas para el CAD:**  \n"
             f"- **Agujero de alojamiento de tobera en virola (`d_ext_tobera`):** `{d_tob_ext_adop.magnitude:.1f} mm` *(Ø exterior real del {adop_cano['designacion']})*  \n"
             f"- **Pared refractaria (`esp_refractario`):** `{esp_refr.magnitude:.0f} mm` — *{dd_refractario.selected_key}*  \n"
+            f"- **Junta dilatación arena seca (`esp_arena_dilatacion`):** `{esp_arena.magnitude:.0f} mm` *(Capello Cap. XII / EPN p. 62)*  \n"
             f"- **Chapa virola (`esp_chapa_virola`):** `{esp_chapa.magnitude:.2f} mm` — *{dd_chapa.selected_key}*  \n"
-            f"- **Diámetro exterior resultante de carcasa (`d_ext_virola`):** **`{D_ext_virola.magnitude:.1f} mm`**"
+            f"- **Diámetros de carcasa (`d_int_virola` / `d_ext_virola`):** **`{D_int_virola.magnitude:.1f} mm` / `{D_ext_virola.magnitude:.1f} mm`**"
         ),
         kind="neutral",
     )
 
+    tabla_cad_derivado = mo.callout(
+        mo.md(
+            f"**Parámetros constructivos derivados para las 11 piezas FreeCAD (`parametros_calculados.json`):**\n\n"
+            f"| Subconjunto | Parámetros adoptados (SSOT Marimo → FreeCAD) |\n"
+            f"|---|---|\n"
+            f"| **Virola (`01`)** | Altura total `l_cubilote = {l_cubilote.magnitude:.0f} mm` · Boca carga `l_boca_carga = {l_boca_carga.magnitude:.0f}×{l_boca_carga.magnitude:.0f} mm` en `Z = {a_boca_carga.magnitude:.0f} mm` |\n"
+            f"| **Fondo y puertas (`04`/`05`/`06`)** | Abertura cuadrada `lado_abertura_fondo = {lado_abertura_fondo.magnitude:.0f}×{lado_abertura_fondo.magnitude:.0f} mm` (2 puertas `{lado_abertura_fondo.magnitude/2:.0f}×{lado_abertura_fondo.magnitude:.0f}×{e_tapa_fondo.magnitude:.0f} mm` del mismo chapón) · 4 bisagras `L = {l_bisagra_fondo.magnitude:.0f} mm` |\n"
+            f"| **Patas (`03`)** | 4 patas a `45°/135°/225°/315°` (frente y escoriadero libres), `h_patas = {h_patas.magnitude:.0f} mm`, `Ø{d_patas.magnitude:.1f} mm` (caño 1 1/2\" Sch 40), `Øbase = {d_base_patas.magnitude:.1f} mm` / `Øpiso = {d_piso_patas.magnitude:.1f} mm` |\n"
+            f"| **Colada y escoriadero (`07`/`08`)** | Piquera `Ø{d_colada.magnitude:.0f} mm` (`-Y`, 10°) · Escoriadero `Ø{d_escoriadero.magnitude:.0f} mm` (`+X`, `Z = {a_escoriadero.magnitude:.0f} mm`, 10°) |\n"
+            f"| **Campana (`02`) y carga (`10`/`11`)** | Campana `h = {l_campana.magnitude:.0f} mm`, salida `Ø{d_chimenea.magnitude:.0f} mm`, `e = {e_campana.magnitude:.1f} mm` · Tapa carga `e = {e_tapa_carga.magnitude:.2f} mm` · Guías `L = {l_guia_carga.magnitude:.0f} mm`, luz `{luz_guia_carga.magnitude:.1f} mm` · Caños tobera `L = {l_tobera.magnitude:.0f} mm` |"
+        ),
+        kind="info",
+    )
+
     mo.vstack(
         [
-            mo.md("## Módulo 3: Puente Cálculo Teórico → Estándar Comercial Argentino"),
+            mo.md("## Módulo 3: Puente Cálculo Teórico → Estándar Comercial Argentino y CAD"),
             tarj_cano,
             resumen_virola,
+            tabla_cad_derivado,
         ]
     )
 
@@ -473,6 +610,7 @@ def _(
     D_int,
     H_util,
     d_tob_adop,
+    esp_arena,
     esp_chapa,
     esp_refr,
     get_d_int,
@@ -502,6 +640,7 @@ def _(
         d_tobera_mm=d_tob_adop.magnitude,
         n_toberas=n_tob,
         tema=nombre_tema,
+        esp_arena_mm=esp_arena.magnitude,
     )
 
     panel_derecho_svg = mo.vstack(
@@ -649,6 +788,7 @@ def _(
     dP_soplado_mmca,
     d_conducto,
     d_tob_adop,
+    esp_arena,
     esp_chapa,
     esp_refr,
     h_crisol,
@@ -662,13 +802,13 @@ def _(
     tabla_benchmark = f"""
     ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992`), Soplador (`≤ 2 HP`) y Operación
 
-    Comparativa en vivo de **tu diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`):
+    Comparativa en vivo del **diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`):
 
-    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Prototipo CAD actual |
+    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Prototipo CAD inicial |
     |---|---:|---:|---:|---:|
     | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `230 mm` | `254 mm` | `800 mm` *(industrial)* |
-    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.0f} mm`** | `480 mm` | `508 mm` | `970 mm` |
-    | **Chapa carcasa / Refractario** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `10 / 75 mm` |
+    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.1f} mm`** | `480 mm` | `508 mm` | `970 mm` |
+    | **Chapa / Refract. + Arena** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f}+{esp_arena.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `10 / 75 mm` |
     | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `874 mm` (`1,09`) |
     | **Altura total a boca de carga** | **`{_h_tot_boca:.0f} mm`** | `1380 mm` | `2040 mm` | `1600 mm` |
     | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`)** | `4` (`20,0 %`) | `6` (`16,7 %`) | `20×Ø20` (`1,25 %` ⚠️) |
@@ -706,25 +846,58 @@ def _(
     A_caja_viento,
     D_ext_virola,
     D_int,
+    D_int_virola,
     H_util,
     P_soplador_hp,
+    a_boca_carga,
+    a_escoriadero,
     adop_cano,
+    angulo_colada,
+    angulo_escoriadero,
+    d_base_patas,
+    d_chimenea,
+    d_colada,
     d_conducto,
+    d_escoriadero,
+    d_oreja_fondo,
+    d_patas,
+    d_piso_patas,
     d_tob_adop,
     d_tob_ext_adop,
     d_tob_teo,
     dd_chapa,
     dd_refractario,
+    dx_agarre_carga,
+    e_caja_viento,
+    e_campana,
+    e_canal,
+    e_planchuela_bisagra,
+    e_tapa_carga,
+    e_tapa_fondo,
+    esp_arena,
     esp_chapa,
     esp_refr,
     h_crisol,
+    h_patas,
+    l_bisagra_fondo,
+    l_boca_carga,
+    l_campana,
+    l_canal_colada,
+    l_canal_escoriadero,
+    l_cubilote,
+    l_guia_carga,
+    l_planchuela_bisagra,
+    l_tobera,
+    lado_abertura_fondo,
+    luz_guia_carga,
     mch,
     n_tob,
+    r_vastago_bisagra,
 ):
-    # Construcción del Registro Trazable para FreeCAD + Obsidian
+    # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 11 piezas)
     reg = mch.RegistroMemoria(
         nombre_memoria="MC_01_Demo_Integral_Cubilote",
-        titulo="MC-01: Predimensionamiento Geométrico, Toberas y Soplador del Cubilote Didáctico",
+        titulo="MC-01: Predimensionamiento Geométrico, Toberas, Soplador y Constructivo del Cubilote Didáctico",
         archivo_py=__file__,
         proyecto="horno_cubilote",
     )
@@ -746,27 +919,49 @@ def _(
         piezas_destino=["Cuerpo_Cubilote_01", "Aro_Fondo_04"],
     )
     reg.registrar(
+        alias="esp_arena_dilatacion",
+        valor_adoptado=esp_arena,
+        unidad="mm",
+        descripcion="Holgura radial de arena seca para dilatación térmica del refractario",
+        ref_wiki="ladrillos-refractarios-cuna-silicosos",
+        piezas_destino=["Cuerpo_Cubilote_01", "Aro_Fondo_04"],
+    )
+    reg.registrar(
         alias="esp_chapa_virola",
         valor_adoptado=esp_chapa,
         unidad="mm",
-        descripcion="Espesor de chapa de acero de la carcasa exterior",
+        descripcion="Espesor radial de chapa de acero de la carcasa exterior",
         designacion_comercial=dd_chapa.selected_key,
         ref_wiki="comparativa-cubilotes-didacticos-construidos",
-        piezas_destino=["Cuerpo_Cubilote_01"],
+        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="d_int_virola",
+        valor_adoptado=D_int_virola,
+        unidad="mm",
+        descripcion="Diámetro interior de la virola metálica (D_int + 2*(refractario + arena))",
+        ref_wiki="comparativa-cubilotes-didacticos-construidos",
+        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02"],
     )
     reg.registrar(
         alias="d_ext_virola",
         valor_adoptado=D_ext_virola,
         unidad="mm",
-        descripcion="Diámetro exterior nominal de la virola metálica",
+        descripcion="Diámetro exterior nominal de la virola metálica (incluye junta de arena)",
         ref_wiki="comparativa-cubilotes-didacticos-construidos",
-        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02"],
+        piezas_destino=[
+            "Cuerpo_Cubilote_01",
+            "Campana_Chimenea_02",
+            "Aro_Fondo_04",
+            "Caja_Viento_Toberas_09",
+            "Tapa_Boca_Carga_10",
+        ],
     )
     reg.registrar(
         alias="h_crisol",
         valor_adoptado=h_crisol,
         unidad="mm",
-        descripcion="Altura desde solera hasta eje de toberas (<= 1.5*D_int)",
+        descripcion="Altura desde solera Z=0 hasta eje de toberas (<= 1.5*D_int)",
         ref_wiki="lecciones-arranque-operacion-cubilotes-pequenos",
         piezas_destino=["Cuerpo_Cubilote_01"],
     )
@@ -774,7 +969,31 @@ def _(
         alias="h_util_cuba",
         valor_adoptado=H_util,
         unidad="mm",
-        descripcion="Altura útil desde eje de toberas hasta boca de carga",
+        descripcion="Altura útil desde eje de toberas hasta borde inferior de boca de carga",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Cuerpo_Cubilote_01"],
+    )
+    reg.registrar(
+        alias="a_boca_carga",
+        valor_adoptado=a_boca_carga,
+        unidad="mm",
+        descripcion="Cota Z inferior de la boca de carga (h_crisol + h_util_cuba)",
+        ref_wiki="altura-puerta-carga-cubilote",
+        piezas_destino=["Cuerpo_Cubilote_01"],
+    )
+    reg.registrar(
+        alias="l_boca_carga",
+        valor_adoptado=l_boca_carga,
+        unidad="mm",
+        descripcion="Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int)",
+        ref_wiki="dec-tapa-carga-guillotina",
+        piezas_destino=["Cuerpo_Cubilote_01", "Tapa_Boca_Carga_10", "Guia_Puerta_Carga_11"],
+    )
+    reg.registrar(
+        alias="l_cubilote",
+        valor_adoptado=l_cubilote,
+        unidad="mm",
+        descripcion="Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior)",
         ref_wiki="esbeltez-altura-util-cubilote",
         piezas_destino=["Cuerpo_Cubilote_01"],
     )
@@ -782,7 +1001,7 @@ def _(
         alias="n_toberas",
         valor_adoptado=n_tob,
         unidad="",
-        descripcion="Cantidad de toberas radiales equiespaciadas (4–6 recomendadas)",
+        descripcion="Cantidad de toberas radiales equiespaciadas (4–6 recomendadas, orientadas a 45°)",
         ref_wiki="relacion-area-toberas",
         piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
@@ -794,7 +1013,7 @@ def _(
         descripcion="Diámetro interno efectivo de cada tobera",
         designacion_comercial=adop_cano["designacion"],
         ref_wiki="relacion-area-toberas",
-        piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
+        piezas_destino=["Caja_Viento_Toberas_09"],
     )
     reg.registrar(
         alias="d_ext_tobera",
@@ -806,10 +1025,18 @@ def _(
         piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
     reg.registrar(
+        alias="l_tobera",
+        valor_adoptado=l_tobera,
+        unidad="mm",
+        descripcion="Longitud libre radial de cada caño de tobera entre virola y caja de viento",
+        ref_wiki="altura-y-distribucion-toberas",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
         alias="a_caja_viento",
         valor_adoptado=A_caja_viento,
         unidad="cm^2",
-        descripcion="Sección transversal mínima caja de viento rectangular (2.15 * A_tob)",
+        descripcion="Sección transversal mínima caja de viento (2.15 * A_tob)",
         ref_wiki="fuente-cubilote-ingenieria-quimica",
         piezas_destino=["Caja_Viento_Toberas_09"],
     )
@@ -822,12 +1049,232 @@ def _(
         piezas_destino=["Caja_Viento_Toberas_09"],
     )
     reg.registrar(
+        alias="e_caja_viento",
+        valor_adoptado=e_caja_viento,
+        unidad="mm",
+        descripcion="Espesor de pared del colector/caja de viento",
+        designacion_comercial=dd_chapa.selected_key,
+        ref_wiki="fuente-cubilote-ingenieria-quimica",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
         alias="p_soplador_hp",
         valor_adoptado=round(P_soplador_hp, 2),
         unidad="HP",
         descripcion="Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP)",
         ref_wiki="fuente-catalogo-chicago-blower",
         piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="d_colada",
+        valor_adoptado=d_colada,
+        unidad="mm",
+        descripcion="Diámetro interior de la piquera / boca de colada (-Y)",
+        ref_wiki="dec-orificio-sangrado-20-40mm",
+        piezas_destino=["Cuerpo_Cubilote_01", "Canal_Colada_07"],
+    )
+    reg.registrar(
+        alias="l_canal_colada",
+        valor_adoptado=l_canal_colada,
+        unidad="mm",
+        descripcion="Longitud inclinada del canal de colada",
+        ref_wiki="dec-orificio-sangrado-20-40mm",
+        piezas_destino=["Cuerpo_Cubilote_01", "Canal_Colada_07"],
+    )
+    reg.registrar(
+        alias="angulo_colada",
+        valor_adoptado=angulo_colada,
+        unidad="",
+        descripcion="Inclinación descendente del canal de colada (grados)",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Cuerpo_Cubilote_01", "Canal_Colada_07"],
+    )
+    reg.registrar(
+        alias="e_canal",
+        valor_adoptado=e_canal,
+        unidad="mm",
+        descripcion="Espesor radial de pared de los canales de colada y escoriadero",
+        ref_wiki="dec-orificio-sangrado-20-40mm",
+        piezas_destino=["Canal_Colada_07", "Canal_Escoriadero_08"],
+    )
+    reg.registrar(
+        alias="a_escoriadero",
+        valor_adoptado=a_escoriadero,
+        unidad="mm",
+        descripcion="Cota Z inferior del escoriadero (+X, ~135 mm debajo del eje de toberas)",
+        ref_wiki="escoriadero-nivel-y-operacion",
+        piezas_destino=["Cuerpo_Cubilote_01"],
+    )
+    reg.registrar(
+        alias="d_escoriadero",
+        valor_adoptado=d_escoriadero,
+        unidad="mm",
+        descripcion="Diámetro interior del orificio y canal de escoriadero (+X)",
+        ref_wiki="escoriadero-nivel-y-operacion",
+        piezas_destino=["Cuerpo_Cubilote_01", "Canal_Escoriadero_08"],
+    )
+    reg.registrar(
+        alias="l_canal_escoriadero",
+        valor_adoptado=l_canal_escoriadero,
+        unidad="mm",
+        descripcion="Longitud inclinada del canal de escoriadero",
+        ref_wiki="escoriadero-nivel-y-operacion",
+        piezas_destino=["Canal_Escoriadero_08"],
+    )
+    reg.registrar(
+        alias="angulo_escoriadero",
+        valor_adoptado=angulo_escoriadero,
+        unidad="",
+        descripcion="Inclinación descendente del canal de escoriadero (grados)",
+        ref_wiki="escoriadero-nivel-y-operacion",
+        piezas_destino=["Canal_Escoriadero_08"],
+    )
+    reg.registrar(
+        alias="lado_abertura_fondo",
+        valor_adoptado=lado_abertura_fondo,
+        unidad="mm",
+        descripcion="Lado de la abertura cuadrada inferior (inscrita en D_int; recorte aprovechado para las 2 puertas)",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Aro_Fondo_04", "Puerta_Fondo_05"],
+    )
+    reg.registrar(
+        alias="e_tapa_fondo",
+        valor_adoptado=e_tapa_fondo,
+        unidad="mm",
+        descripcion="Espesor del chapón compartido por aro de fondo y ambas puertas rectangulares",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Aro_Fondo_04", "Puerta_Fondo_05"],
+    )
+    reg.registrar(
+        alias="d_oreja_fondo",
+        valor_adoptado=d_oreja_fondo,
+        unidad="mm",
+        descripcion="Distancia X desde borde de encuentro central hasta la horquilla de traba",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Puerta_Fondo_05"],
+    )
+    reg.registrar(
+        alias="l_bisagra_fondo",
+        valor_adoptado=l_bisagra_fondo,
+        unidad="mm",
+        descripcion="Longitud total de cada bisagra de puerta de fondo (2 unidades por hoja)",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_Fondo_06"],
+    )
+    reg.registrar(
+        alias="l_planchuela_bisagra",
+        valor_adoptado=l_planchuela_bisagra,
+        unidad="mm",
+        descripcion="Largo radial de cada planchuela de fijación de la bisagra de fondo",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_Fondo_06"],
+    )
+    reg.registrar(
+        alias="e_planchuela_bisagra",
+        valor_adoptado=e_planchuela_bisagra,
+        unidad="mm",
+        descripcion="Espesor de cada planchuela de fijación de la bisagra de fondo",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_Fondo_06"],
+    )
+    reg.registrar(
+        alias="r_vastago_bisagra",
+        valor_adoptado=r_vastago_bisagra,
+        unidad="mm",
+        descripcion="Radio exterior del buje/vástago de giro de la bisagra de fondo",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_Fondo_06"],
+    )
+    reg.registrar(
+        alias="h_patas",
+        valor_adoptado=h_patas,
+        unidad="mm",
+        descripcion="Altura libre vertical bajo el aro de fondo para abatir puertas y operar",
+        ref_wiki="partes-funcionales-cubilote",
+        piezas_destino=["Pata_Soporte_03"],
+    )
+    reg.registrar(
+        alias="d_patas",
+        valor_adoptado=d_patas,
+        unidad="mm",
+        descripcion="Diámetro exterior de cada pata inclinada (Caño 1 1/2\" Sch 40 IRAM 2502)",
+        designacion_comercial='Caño 1 1/2" Sch 40 (IRAM 2502)',
+        ref_wiki="partes-funcionales-cubilote",
+        piezas_destino=["Pata_Soporte_03"],
+    )
+    reg.registrar(
+        alias="d_base_patas",
+        valor_adoptado=d_base_patas,
+        unidad="mm",
+        descripcion="Diámetro de circunferencia de apoyo superior de las 4 patas bajo aro (d_ext_virola - d_patas)",
+        ref_wiki="partes-funcionales-cubilote",
+        piezas_destino=["Pata_Soporte_03"],
+    )
+    reg.registrar(
+        alias="d_piso_patas",
+        valor_adoptado=d_piso_patas,
+        unidad="mm",
+        descripcion="Diámetro de circunferencia de apoyo de las 4 patas en piso (inclinación 11,31°)",
+        ref_wiki="partes-funcionales-cubilote",
+        piezas_destino=["Pata_Soporte_03"],
+    )
+    reg.registrar(
+        alias="d_chimenea",
+        valor_adoptado=d_chimenea,
+        unidad="mm",
+        descripcion="Diámetro interior de salida superior de la campana hacia chimenea (~0.55*D_int)",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="l_campana",
+        valor_adoptado=l_campana,
+        unidad="mm",
+        descripcion="Altura axial de la campana cónica de transición",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="e_campana",
+        valor_adoptado=e_campana,
+        unidad="mm",
+        descripcion="Espesor de chapa de la campana cónica",
+        designacion_comercial=dd_chapa.selected_key,
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="e_tapa_carga",
+        valor_adoptado=e_tapa_carga,
+        unidad="mm",
+        descripcion="Espesor de chapa de la compuerta de carga (Chapa LAC 1/4\" anti-alabeo)",
+        designacion_comercial='Chapa LAC 1/4" (6.35 mm)',
+        ref_wiki="dec-tapa-carga-guillotina",
+        piezas_destino=["Tapa_Boca_Carga_10"],
+    )
+    reg.registrar(
+        alias="dx_agarre_carga",
+        valor_adoptado=dx_agarre_carga,
+        unidad="mm",
+        descripcion="Desplazamiento lateral (-X) del pomo de agarre en la compuerta de carga",
+        ref_wiki="dec-tapa-carga-guillotina",
+        piezas_destino=["Tapa_Boca_Carga_10"],
+    )
+    reg.registrar(
+        alias="luz_guia_carga",
+        valor_adoptado=luz_guia_carga,
+        unidad="mm",
+        descripcion="Luz interior del canal U de guía vertical (e_tapa_carga + holgura térmica)",
+        ref_wiki="dec-tapa-carga-guillotina",
+        piezas_destino=["Guia_Puerta_Carga_11"],
+    )
+    reg.registrar(
+        alias="l_guia_carga",
+        valor_adoptado=l_guia_carga,
+        unidad="mm",
+        descripcion="Longitud total de cada guía vertical de puerta de carga (2 * l_boca_carga)",
+        ref_wiki="dec-tapa-carga-guillotina",
+        piezas_destino=["Guia_Puerta_Carga_11"],
     )
     return (reg,)
 
@@ -889,6 +1336,7 @@ def _(
     mo,
     nombre_tema,
     reg,
+    sl_e_arena,
     sl_h_crisol,
     sl_n_toberas,
     sys,
@@ -904,6 +1352,7 @@ def _(
         "esbeltez": float(get_esbeltez()),
         "n_toberas": int(sl_n_toberas.value),
         "h_crisol": int(sl_h_crisol.value),
+        "e_arena": int(sl_e_arena.value),
         "refractario": str(dd_refractario.selected_key),
         "chapa": str(dd_chapa.selected_key),
         "modo_cano": str(dd_modo_cano.selected_key),

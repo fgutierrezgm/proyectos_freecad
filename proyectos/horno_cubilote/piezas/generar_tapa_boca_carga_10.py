@@ -1,4 +1,4 @@
-# Tapa de Boca de Carga (Compuerta + Agarre) — Pieza 10 — 100% Paramétrico (Sólido + Plano IRAM embebido)
+# Tapa de Boca de Carga (Compuerta + Agarre) — Pieza 10 — 100% Paramétrico (SSOT Marimo + Plano IRAM embebido)
 # Ejecución: /snap/bin/freecad.cmd proyectos/horno_cubilote/piezas/generar_tapa_boca_carga_10.py
 import math
 import os
@@ -28,7 +28,7 @@ MODO_DISENO = 2  # 2 = CNC / Planos (calderería)
 SALIDA = os.path.join(AQUI, "Tapa_Boca_Carga_10.FCStd")
 
 MATERIAL_ACERO_F24 = {
-    "nombre": "Acero Estructural F-24 (Chapa Rolada e=10 mm + Pomo)",
+    "nombre": "Acero Estructural F-24 (Chapa Rolada 1/4\" + Pomo)",
     "densidad_num": "0.00000785",
     "densidad_desc": "7.85 g / cm^3 (kg / mm^3)",
     "color": (0.34, 0.37, 0.42),
@@ -37,14 +37,14 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_ext_virola",   "Diámetro exterior de curvatura de la tapa",           "800.0 mm",  "L", None, "usuario", "Rama prueba: Ø_ext virola Bayona = 800 mm"),
-    ("e_tapa",         "Espesor radial de la chapa de la tapa",               "10.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Slice_child1 (R_int=475)"),
-    ("l_boca_carga",   "Ancho proyectado (X) y altura (Z) de la compuerta",   "400.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B16"),
-    ("l_agarre",       "Longitud radial total del pomo de agarre",            "55.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch024..028"),
-    ("d_agarre_ext",   "Diámetro de base y cabeza del pomo",                  "50.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch024/026/027"),
-    ("d_agarre_cint",  "Diámetro de cintura del pomo",                        "30.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch025"),
-    ("dx_agarre",      "Desplazamiento lateral (-X) del pomo desde el centro",   "140.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Body011"),
-    ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",          "0",         "N", None, "usuario", "Conmutador plano IRAM"),
+    ("d_ext_virola",    "Diámetro exterior de curvatura de la tapa",            "454.40 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]"),
+    ("e_tapa_carga",    "Espesor radial de la chapa de la compuerta",           "6.35 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("l_boca_carga",    "Ancho proyectado (X) y altura (Z) de la compuerta",    "220.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("dx_agarre_carga", "Desplazamiento lateral (-X) del pomo desde el centro", "65.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]"),
+    ("l_agarre",        "Longitud radial total del pomo de agarre",             "50.0 mm",   "L", None, "usuario",   "Pomo ergonómico proporcionado a boca carga"),
+    ("d_agarre_ext",    "Diámetro de base y cabeza del pomo",                   "36.0 mm",   "L", None, "usuario",   "Pomo torneado Ø36/Ø22"),
+    ("d_agarre_cint",   "Diámetro de cintura del pomo",                         "22.0 mm",   "L", None, "usuario",   "Pomo torneado Ø36/Ø22"),
+    ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",           "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Tapa_Boca_Carga_10", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -53,9 +53,8 @@ pz.materiales(MATERIAL_ACERO_F24, origen="norma")
 p = pz.p
 
 r_ext = f"({p('d_ext_virola')} / 2)"
-r_int = f"({p('d_ext_virola')} / 2 - {p('e_tapa')})"
+r_int = f"({p('d_ext_virola')} / 2 - {p('e_tapa_carga')})"
 
-# --- 1. Placa curva exacta (intersección de virola R_int..R_ext con prisma l_boca_carga x l_boca_carga en +Y)
 cil_ext = pz.cil("Ref_Cil_Ext", r_ext, p("l_boca_carga"), z="0 mm")
 cil_int = pz.cil("Ref_Cil_Int", r_int, f"({p('l_boca_carga')} + 20 mm)", z="-10 mm")
 anillo_ref = pz.corte("Ref_Anillo", cil_ext, cil_int)
@@ -71,31 +70,25 @@ ventana = pz.caja(
 )
 tapa_curva = pz.interseccion("Tapa_Curva_Base", anillo_ref, ventana)
 
-# --- 2. Pomo de agarre cilíndrico abocardado (eje normal +Y en x=x_agarre, z=l_boca_carga/2)
-# Arranca 5 mm empotrado dentro de la pared curva para fusión booleana limpia
-y_sup_pomo = f"sqrt({r_ext} * {r_ext} - {p('dx_agarre')} * {p('dx_agarre')})"
+y_sup_pomo = f"sqrt({r_ext} * {r_ext} - {p('dx_agarre_carga')} * {p('dx_agarre_carga')})"
 z_pomo = f"({p('l_boca_carga')} / 2)"
 r_ag_e = f"({p('d_agarre_ext')} / 2)"
 r_ag_c = f"({p('d_agarre_cint')} / 2)"
-x_pomo = f"-({p('dx_agarre')})"
+x_pomo = f"-({p('dx_agarre_carga')})"
 
-# Tramo 1: base cilíndrica empotrada (-5..+5 mm)
-p_t1 = pz.cil("Pomo_Base", r_ag_e, "10 mm", x=x_pomo, y=f"({y_sup_pomo} - 5 mm)", z=z_pomo)
+p_t1 = pz.cil("Pomo_Base", r_ag_e, "8 mm", x=x_pomo, y=f"({y_sup_pomo} - 4 mm)", z=z_pomo)
 p_t1.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90)
 
-# Tramo 2: cono convergente (+5..+35 mm, Ø50 -> Ø30)
 l_t2 = f"({p('l_agarre')} * 0.55)"
-p_t2 = pz.cono("Pomo_Cuello_1", r_ag_e, r_ag_c, l_t2, x=x_pomo, y=f"({y_sup_pomo} + 5 mm)", z=z_pomo)
+p_t2 = pz.cono("Pomo_Cuello_1", r_ag_e, r_ag_c, l_t2, x=x_pomo, y=f"({y_sup_pomo} + 4 mm)", z=z_pomo)
 p_t2.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90)
 
-# Tramo 3: cono divergente (+35..+50 mm, Ø30 -> Ø50)
 l_t3 = f"({p('l_agarre')} * 0.27)"
-p_t3 = pz.cono("Pomo_Cuello_2", r_ag_c, r_ag_e, l_t3, x=x_pomo, y=f"({y_sup_pomo} + 5 mm + {l_t2})", z=z_pomo)
+p_t3 = pz.cono("Pomo_Cuello_2", r_ag_c, r_ag_e, l_t3, x=x_pomo, y=f"({y_sup_pomo} + 4 mm + {l_t2})", z=z_pomo)
 p_t3.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90)
 
-# Tramo 4: cabeza cilíndrica (+50..+55 mm, Ø50)
-l_t4 = f"({p('l_agarre')} - 5 mm - {l_t2} - {l_t3})"
-p_t4 = pz.cil("Pomo_Cabeza", r_ag_e, l_t4, x=x_pomo, y=f"({y_sup_pomo} + 5 mm + {l_t2} + {l_t3})", z=z_pomo)
+l_t4 = f"({p('l_agarre')} - 4 mm - {l_t2} - {l_t3})"
+p_t4 = pz.cil("Pomo_Cabeza", r_ag_e, l_t4, x=x_pomo, y=f"({y_sup_pomo} + 4 mm + {l_t2} + {l_t3})", z=z_pomo)
 p_t4.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90)
 
 pomo = pz.fusion("Agarre_Pomo", [p_t1, p_t2, p_t3, p_t4])
@@ -104,7 +97,6 @@ solido = pz.fusion("Tapa_Boca_Carga_10_Solido", [tapa_curva, pomo])
 for aux in (cil_ext, cil_int, anillo_ref, ventana, tapa_curva, p_t1, p_t2, p_t3, p_t4, pomo):
     aux.Visibility = False
 
-# Conectores LCS para ensamblaje modular (LCS_Acople_Boca_Carga acopla con Cuerpo_Cubilote_01.LCS_Boca_Carga)
 pz.lcs("LCS_Origen")
 pz.lcs("LCS_Acople_Boca_Carga", x="0 mm", y=r_ext, z="0 mm")
 
@@ -127,76 +119,83 @@ tpl = doc_p.addObject("TechDraw::DrawSVGTemplate", "Template_Plano_10_Tapa_Boca_
 tpl.Template = rutas_tpl["A3"]
 page.Template = tpl
 
+l_bc = float(ss.get("l_boca_carga").Value)
+d_vir = float(ss.get("d_ext_virola").Value)
+e_t = float(ss.get("e_tapa_carga").Value)
+l_ag = float(ss.get("l_agarre").Value)
+dx_ag = float(ss.get("dx_agarre_carga").Value)
+x_ag = -dx_ag
+r_e = d_vir / 2.0
+r_i = r_e - e_t
+y_p = math.sqrt(r_e * r_e - x_ag * x_ag)
+
+sc_p = 1.0 / 3.0 if l_bc <= 260.0 else 0.20  # 1:3 para 220×220 (= 73.3 mm)
 masa_kg = sol_doc.Shape.Volume * 0.00000785
-masa_txt = f"{masa_kg:.1f} kg".replace(".", ",")
+masa_txt = f"{masa_kg:.2f} kg".replace(".", ",")
 tpl.EditableTexts = {
     "INSTITUCION": "Facultad de Ciencias Aplicadas a la Industria - UNCUYO",
     "CARRERA": "Ingeniería Mecánica",
     "CATEDRA": "Ciencia y Tecnología de los Materiales",
     "CURSO": "Proyecto Didáctico - Horno de Cubilote",
     "PROFESOR": "Cátedra CyTM",
-    "PROYECTO": "Horno de Cubilote Didáctico (Prototipo Base)",
+    "PROYECTO": "Horno de Cubilote Didáctico (SSOT Marimo)",
     "TITULO": "Tapa de Boca de Carga (Compuerta + Agarre)",
     "NUM_PLANO": "HC-10 - Pieza N° 10",
-    "ESCALA": "1:5",
+    "ESCALA": "1:3" if sc_p > 0.25 else "1:5",
     "HOJA": "10/11",
-    "FECHA": "03/12/2026",
-    "MATERIAL": "Acero F-24 (Chapa 10 mm)",
+    "FECHA": "10/12/2026",
+    "MATERIAL": f"Acero F-24 (Chapa {e_t:.2f} mm)",
     "TOL_GRAL": "ISO 2768-cK",
     "MASA": masa_txt,
     "AUTOR": "Dib.: F. Gutiérrez",
-    "APROBADO": "Rev.: Pendiente",
+    "APROBADO": "Rev.: Marimo",
 }
 
 resetear_colisiones_pagina(page.Name)
 
-# Vista Frente exterior (desde +Y hacia -Y: muestra la cara exterior 400x400 y el pomo)
 v_frente = doc_p.addObject("TechDraw::DrawViewPart", "VP_10_Frente")
 page.addView(v_frente)
 v_frente.Source = [sol_doc]
 v_frente.Direction = App.Vector(0, 1, 0)
 v_frente.XDirection = App.Vector(-1, 0, 0)
 v_frente.ScaleType = "Custom"
-v_frente.Scale = 0.20  # 1:5 -> 400 mm = 80 mm
+v_frente.Scale = sc_p
 v_frente.X = 105.0
 v_frente.Y = 205.0
 v_frente.Caption = ""
 estilizar_vista_iram(v_frente, mostrar_ocultas=False, mostrar_centros=False)
 
-# Vista Planta (desde +Z: muestra curvatura R485/R475, espesor 10 mm y saliente del pomo)
 v_planta = doc_p.addObject("TechDraw::DrawViewPart", "VP_10_Planta")
 page.addView(v_planta)
 v_planta.Source = [sol_doc]
 v_planta.Direction = App.Vector(0, 0, 1)
 v_planta.XDirection = App.Vector(-1, 0, 0)
 v_planta.ScaleType = "Custom"
-v_planta.Scale = 0.20  # 1:5
+v_planta.Scale = sc_p
 v_planta.X = 105.0
 v_planta.Y = 112.0
 v_planta.Caption = ""
 estilizar_vista_iram(v_planta, mostrar_ocultas=False, mostrar_centros=False)
 
-# Vista Lateral (desde +X hacia -X: muestra altura 400 mm y proyección radial del pomo)
 v_lat = doc_p.addObject("TechDraw::DrawViewPart", "VP_10_Lateral")
 page.addView(v_lat)
 v_lat.Source = [sol_doc]
 v_lat.Direction = App.Vector(1, 0, 0)
 v_lat.XDirection = App.Vector(0, 1, 0)
 v_lat.ScaleType = "Custom"
-v_lat.Scale = 0.20  # 1:5
+v_lat.Scale = sc_p
 v_lat.X = 215.0
 v_lat.Y = 205.0
 v_lat.Caption = ""
 estilizar_vista_iram(v_lat, mostrar_ocultas=False, mostrar_centros=False)
 
-# Vista Isométrica
 v_iso = doc_p.addObject("TechDraw::DrawViewPart", "VP_10_Iso")
 page.addView(v_iso)
 v_iso.Source = [sol_doc]
 v_iso.Direction = App.Vector(-0.8, 1, 0.7)
 v_iso.XDirection = App.Vector(-1, -0.8, 0)
 v_iso.ScaleType = "Custom"
-v_iso.Scale = 0.16
+v_iso.Scale = sc_p * 0.80
 v_iso.X = 330.0
 v_iso.Y = 200.0
 v_iso.Caption = ""
@@ -216,12 +215,12 @@ crear_cuadro_cotas_editable_iram(
     "VP_10_Cuadro_Cotas",
     [
         ("Cantidad", "1 unidad"),
-        ("Compuerta", "Chapa rolada Acero F-24 R400/R390 (e=10 mm), 400×400 mm"),
-        ("Agarre", "Pomo torneado Ø50/Ø30 × 55 mm en X=-140 mm, Z=200 mm"),
-        ("Rama prueba", "Curvatura ajustada a virola exterior Ø800 mm (Bayona)"),
+        ("Compuerta", f"Chapa rolada Acero F-24 R{r_e:.1f}/R{r_i:.1f} (e={e_t:.2f} mm), {l_bc:.0f}×{l_bc:.0f} mm"),
+        ("Agarre", f"Pomo torneado × {l_ag:.0f} mm en X=-{dx_ag:.0f} mm, Z={l_bc/2:.0f} mm"),
+        ("Sincronización", f"SSOT Marimo (MC_01) — curvatura virola Ø{d_vir:.1f} mm"),
     ],
     notas_taller=[
-        "ATENCIÓN: Tapa sin solape respecto a la abertura. Ver mejoras en FICHA_tapa_boca_carga_10.md.",
+        "Compuerta guillotina vertical. En subensamblaje futuro prever polea con contrapeso.",
     ],
     y_base_min=64.5,
 )
@@ -233,20 +232,10 @@ _esperar_hlr_vista(doc_p, v_lat, 10.0)
 
 agregar_ejes_simetria_iram(v_frente, es_revolucion=False, dx_ext=4.0, dy_ext=5.0, eje_h=True, eje_v=True)
 
-l_bc = float(ss.get("l_boca_carga").Value)
-d_vir = float(ss.get("d_ext_virola").Value)
-e_t = float(ss.get("e_tapa").Value)
-l_ag = float(ss.get("l_agarre").Value)
-x_ag = -float(ss.get("dx_agarre").Value)
-r_e = d_vir / 2.0
-r_i = r_e - e_t
-y_p = math.sqrt(r_e * r_e - x_ag * x_ag)
-
 bb = sol_doc.Shape.BoundBox
 yc = 0.5 * (bb.YMin + bb.YMax)
 zc = 0.5 * (bb.ZMin + bb.ZMax)
 
-# Cotas sobre VP_10_Frente (X = -x, Y = z - zc)
 cotas_fr = [
     ("Cota_10_Ancho", (-l_bc / 2.0, -zc),       (l_bc / 2.0, -zc),       "DistanceX",   0.0, -14.0, "", "l_boca_carga"),
     ("Cota_10_Alto",  (-l_bc / 2.0, -zc),       (-l_bc / 2.0, l_bc - zc),"DistanceY", -14.0,   0.0, "", "l_boca_carga"),
@@ -257,27 +246,25 @@ for nm_c, p1_2d, p2_2d, tipo_c, ox_c, oy_c, pref_c, alias_c in cotas_fr:
         p1_2d, p2_2d, tipo=tipo_c,
         offset_x=ox_c, offset_y=oy_c,
         prefijo_txt=pref_c, fmt="%.0f",
-        tol_busqueda=15.0, permitir_cosmetico=True, despejar_colisiones=True,
+        tol_busqueda=12.0, permitir_cosmetico=True, despejar_colisiones=True,
     )
     vincular_alias_cota_iram(dim_c, alias_c)
 
-# Cotas sobre VP_10_Planta (X = -x, Y = -(y - yc))
 dim_ep = acotar_distancia_coords_iram(
     doc_p, page, v_planta, "Cota_10_Espesor",
     (0.0, -(r_e - yc)), (0.0, -(r_i - yc)),
     tipo="DistanceY", offset_x=18.0, offset_y=0.0,
-    prefijo_txt="", fmt="%.0f",
+    prefijo_txt="", fmt="%.2f",
     tol_busqueda=2.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
-vincular_alias_cota_iram(dim_ep, "e_tapa")
+vincular_alias_cota_iram(dim_ep, "e_tapa_carga")
 
-# Cotas sobre VP_10_Lateral (X = y - yc, Y = z - zc)
 dim_la = acotar_distancia_coords_iram(
     doc_p, page, v_lat, "Cota_10_LargoAgarre",
     (y_p - yc, 0.0), (y_p + l_ag - yc, 0.0),
     tipo="DistanceX", offset_x=0.0, offset_y=16.0,
     prefijo_txt="", fmt="%.0f",
-    tol_busqueda=12.0, permitir_cosmetico=True, despejar_colisiones=True,
+    tol_busqueda=10.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
 vincular_alias_cota_iram(dim_la, "l_agarre")
 

@@ -37,11 +37,11 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_colada",       "Diámetro interior de la media caña",           "40.0 mm",  "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B19"),
-    ("e_canal",        "Espesor radial de pared del canal",            "5.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch011 C[23]=5 mm"),
-    ("l_canal_colada", "Longitud inclinada del canal de colada",       "150.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B20"),
-    ("angulo_colada",  "Inclinación descendente del canal (grados)",   "10.0",     "N", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B21"),
-    ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",   "0",        "N", None, "usuario", "Conmutador plano IRAM"),
+    ("d_colada",       "Diámetro interior de la media caña",           "30.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]"),
+    ("e_canal",        "Espesor radial de pared del canal",            "4.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]"),
+    ("l_canal_colada", "Longitud inclinada del canal de colada",       "150.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]"),
+    ("angulo_colada",  "Inclinación descendente del canal (grados)",   "10",        "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("ver_alias_cota", "0=valor cota | 1=nombre parámetro en plano",   "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Canal_Colada_07", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -203,18 +203,26 @@ t_iso.TextSize = 3.5
 t_iso.X = 340.0
 t_iso.Y = 258.0
 
+d_c = float(ss.get("d_colada").Value)
+e_c = float(ss.get("e_canal").Value)
+l_c = float(ss.get("l_canal_colada").Value)
+ang_deg = float(ss.get("angulo_colada"))
+ang = math.radians(ang_deg)
+r_i = d_c / 2.0
+r_e = r_i + e_c
+
 crear_cuadro_cotas_editable_iram(
     doc_p,
     page,
     "VP_07_Cuadro_Cotas",
     [
         ("Cantidad", "1 unidad"),
-        ("Fabricación", "Medio caño Acero F-24 Ø50×5 mm, largo 150 mm, inclinación 10°"),
-        ("Acople", "Boca de colada (-Y) de Cuerpo_Cubilote_01 (Z centro = 46,05 mm)"),
-        ("Estado prototipo", "Fiel a Body005 — Evaluar alargar a 350 mm y revestir con barro"),
+        ("Fabricación", f"Medio caño Acero F-24 Ø{d_c+2*e_c:.0f}×{e_c:.0f} mm (Øint {d_c:.0f}), largo {l_c:.0f} mm, {ang_deg:.0f}°"),
+        ("Acople", "Boca de colada (-Y) de Cuerpo_Cubilote_01 (frente despejado de patas)"),
+        ("Sincronización", "SSOT Marimo (MC_01) — rango 20–40 mm según wiki"),
     ],
     notas_taller=[
-        "Inclinación descendente 10° hacia la cuchara. Ver propuestas en FICHA_canal_colada_07.md.",
+        f"Inclinación descendente {ang_deg:.0f}° hacia la cuchara. Revestir con barro refractario en operación.",
     ],
     y_base_min=64.5,
 )
@@ -225,13 +233,6 @@ _esperar_hlr_vista(doc_p, v_frente, 10.0)
 _esperar_hlr_vista(doc_p, v_planta, 10.0)
 
 agregar_ejes_simetria_iram(v_planta, es_revolucion=False, dx_ext=5.0, dy_ext=4.0, eje_h=True, eje_v=False)
-
-d_c = float(ss.get("d_colada").Value)
-e_c = float(ss.get("e_canal").Value)
-l_c = float(ss.get("l_canal_colada").Value)
-ang = math.radians(float(ss.get("angulo_colada")))
-r_i = d_c / 2.0
-r_e = r_i + e_c
 
 # BoundBox del sólido para centrar coords 2D en vistas
 bb = sol_doc.Shape.BoundBox
@@ -278,7 +279,7 @@ dim_ep = acotar_distancia_coords_iram(
     (r_i, z_ini - zc), (r_e, z_ini - zc),
     tipo="DistanceX", offset_x=10.0, offset_y=12.0,
     prefijo_txt="", fmt="%.0f",
-    tol_busqueda=8.0, permitir_cosmetico=True, despejar_colisiones=True,
+    tol_busqueda=2.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
 vincular_alias_cota_iram(dim_ep, "e_canal")
 

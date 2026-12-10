@@ -37,11 +37,11 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("d_escoriadero",       "Diámetro interior de la media caña",           "100.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B25"),
-    ("e_canal",             "Espesor radial de pared del canal",            "5.0 mm",   "L", None, "usuario", "Prototipo ensamblaje3 Sketch015 C[17]=5 mm"),
-    ("l_canal_escoriadero", "Longitud inclinada del canal de escoria",      "150.0 mm", "L", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B26"),
-    ("angulo_escoriadero",  "Inclinación descendente del canal (grados)",   "10.0",     "N", None, "usuario", "Prototipo ensamblaje3 Tabla dimensiones!B27"),
-    ("ver_alias_cota",      "0=valor cota | 1=nombre parámetro en plano",   "0",        "N", None, "usuario", "Conmutador plano IRAM"),
+    ("d_escoriadero",       "Diámetro interior de la media caña",           "45.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]"),
+    ("e_canal",             "Espesor radial de pared del canal",            "4.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]"),
+    ("l_canal_escoriadero", "Longitud inclinada del canal de escoria",      "150.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]"),
+    ("angulo_escoriadero",  "Inclinación descendente del canal (grados)",   "10",        "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]"),
+    ("ver_alias_cota",      "0=valor cota | 1=nombre parámetro en plano",   "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Canal_Escoriadero_08", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -223,18 +223,26 @@ ed = dict(tpl.EditableTexts)
 ed["ESCALA"] = "3:4"
 tpl.EditableTexts = ed
 
+d_e = float(ss.get("d_escoriadero").Value)
+e_c = float(ss.get("e_canal").Value)
+l_c = float(ss.get("l_canal_escoriadero").Value)
+ang_deg = float(ss.get("angulo_escoriadero"))
+ang = math.radians(ang_deg)
+r_i = d_e / 2.0
+r_e = r_i + e_c
+
 crear_cuadro_cotas_editable_iram(
     doc_p,
     page,
     "VP_08_Cuadro_Cotas",
     [
         ("Cantidad", "1 unidad"),
-        ("Fabricación", "Medio caño Acero F-24 Ø110×5 mm, largo 150 mm, inclinación 10°"),
-        ("Acople", "Escoriadero (+X) de Cuerpo_Cubilote_01 (Z centro = 800 mm)"),
-        ("Estado prototipo", "Fiel a Body007 — Evaluar alargar a 350 mm (despejar caja viento)"),
+        ("Fabricación", f"Medio caño Acero F-24 Ø{d_e+2*e_c:.0f}×{e_c:.0f} mm (Øint {d_e:.0f}), largo {l_c:.0f} mm, {ang_deg:.0f}°"),
+        ("Acople", "Escoriadero (+X) de Cuerpo_Cubilote_01 (bajo nivel de toberas)"),
+        ("Sincronización", "SSOT Marimo (MC_01) — despejado de patas y caja de viento"),
     ],
     notas_taller=[
-        "Inclinación descendente 10°. Unificable con Canal_Colada_07 en caño 4\" Sch 40 + barro.",
+        f"Inclinación descendente {ang_deg:.0f}°. Revestir con barro refractario en operación.",
     ],
     y_base_min=64.5,
 )
@@ -245,13 +253,6 @@ _esperar_hlr_vista(doc_p, v_lat, 10.0)
 _esperar_hlr_vista(doc_p, v_planta, 10.0)
 
 agregar_ejes_simetria_iram(v_planta, es_revolucion=False, dx_ext=5.0, dy_ext=4.0, eje_h=True, eje_v=False)
-
-d_e = float(ss.get("d_escoriadero").Value)
-e_c = float(ss.get("e_canal").Value)
-l_c = float(ss.get("l_canal_escoriadero").Value)
-ang = math.radians(float(ss.get("angulo_escoriadero")))
-r_i = d_e / 2.0
-r_e = r_i + e_c
 
 bb = sol_doc.Shape.BoundBox
 xc = 0.5 * (bb.XMin + bb.XMax)
@@ -296,7 +297,7 @@ dim_ep = acotar_distancia_coords_iram(
     (r_i, z_fin - zc), (r_e, z_fin - zc),
     tipo="DistanceX", offset_x=12.0, offset_y=12.0,
     prefijo_txt="", fmt="%.0f",
-    tol_busqueda=10.0, permitir_cosmetico=True, despejar_colisiones=True,
+    tol_busqueda=2.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
 vincular_alias_cota_iram(dim_ep, "e_canal")
 

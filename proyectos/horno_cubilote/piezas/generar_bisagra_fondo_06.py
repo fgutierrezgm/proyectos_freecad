@@ -37,14 +37,14 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("R_vastago",          "Radio exterior del vástago / buje de giro",        "10.0 mm",  "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.R_vastago"),
-    ("e_vastago",          "Parámetro espesor buje prototipo (pared = e/2)",   "2.0 mm",   "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.e_vastago (DEFECTO #1)"),
-    ("l_vastago",          "Longitud total del vástago/buje (2 mitades)",      "100.0 mm", "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.l_vastago"),
-    ("l_planchuelas",      "Largo de cada planchuela de fijación",             "50.0 mm",  "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.l_planchuelas"),
-    ("e_planchuelas",      "Espesor de cada planchuela de fijación",           "10.0 mm",  "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.e_planchuelas"),
-    ("r_rosca",            "Radio agujero pasante bulón M8 (×4)",              "4.0 mm",   "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.r_rosca"),
-    ("r_asiento_tornillo", "Radio alojamiento cabeza de tornillo",             "6.0 mm",   "L", None, "usuario", "Prototipo bisagra.FCStd VarSet.r_asiento_tornillo"),
-    ("ver_alias_cota",     "0=valor cota | 1=nombre parámetro en plano",       "0",        "N", None, "usuario", "Conmutador plano IRAM"),
+    ("r_vastago_bisagra",    "Radio exterior del vástago / buje de giro",        "8.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("e_vastago",            "Espesor pared buje de referencia",                 "3.0 mm",   "L", None, "usuario",   "Pared buje reforzada (perno Ø10)"),
+    ("l_bisagra_fondo",      "Longitud total del vástago/buje (2 mitades)",      "60.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("l_planchuela_bisagra", "Largo de cada planchuela de fijación",             "40.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("e_planchuela_bisagra", "Espesor de cada planchuela de fijación",           "8.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]"),
+    ("r_rosca",              "Radio agujero pasante bulón M6 (×4)",              "3.2 mm",   "L", None, "usuario",   "Taladro pasante M6"),
+    ("r_asiento_tornillo",   "Radio alojamiento cabeza de tornillo",             "5.5 mm",   "L", None, "usuario",   "Alojamiento cabeza M6"),
+    ("ver_alias_cota",       "0=valor cota | 1=nombre parámetro en plano",       "0",        "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Bisagra_Fondo_06", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -52,51 +52,51 @@ pz.parametros(DIMS, modo=MODO_DISENO, escala="1.0", holgura_fdm="0.20 mm")
 pz.materiales(MATERIAL_ACERO_F24, origen="norma")
 p = pz.p
 
-# --- 1. Vástago / buje cilíndrico a lo largo de +Y (Y in [0, l_vastago])
-vastago = pz.cil("Vastago_Cilindro", p("R_vastago"), p("l_vastago"), x="0 mm", y="0 mm", z="0 mm")
+# --- 1. Vástago / buje cilíndrico a lo largo de +Y (Y in [0, l_bisagra_fondo])
+vastago = pz.cil("Vastago_Cilindro", p("r_vastago_bisagra"), p("l_bisagra_fondo"), x="0 mm", y="0 mm", z="0 mm")
 vastago.Placement.Rotation = App.Rotation(App.Vector(1, 0, 0), -90)
 
-# --- 2. Planchuela A (+X, Y in [0, l_vastago/2], Z in [0, e_planchuelas])
+# --- 2. Planchuela A (+X, Y in [0, l/2], Z in [0, e])
 pl_a = pz.caja(
     "Planchuela_A",
-    p("l_planchuelas"),
-    f"({p('l_vastago')} / 2)",
-    p("e_planchuelas"),
+    p("l_planchuela_bisagra"),
+    f"({p('l_bisagra_fondo')} / 2)",
+    p("e_planchuela_bisagra"),
     x="0 mm",
     y="0 mm",
     z="0 mm",
 )
 
-# --- 3. Planchuela B (-X, Y in [l_vastago/2, l_vastago], Z in [-e_planchuelas, 0])
+# --- 3. Planchuela B (-X, Y in [l/2, l], Z in [-e, 0])
 pl_b = pz.caja(
     "Planchuela_B",
-    p("l_planchuelas"),
-    f"({p('l_vastago')} / 2)",
-    p("e_planchuelas"),
-    x=f"-({p('l_planchuelas')})",
-    y=f"({p('l_vastago')} / 2)",
-    z=f"-({p('e_planchuelas')})",
+    p("l_planchuela_bisagra"),
+    f"({p('l_bisagra_fondo')} / 2)",
+    p("e_planchuela_bisagra"),
+    x=f"-({p('l_planchuela_bisagra')})",
+    y=f"({p('l_bisagra_fondo')} / 2)",
+    z=f"-({p('e_planchuela_bisagra')})",
 )
 
 cuerpo = pz.fusion("Bisagra_Cuerpo_Bruto", [vastago, pl_a, pl_b])
 
 # --- 4. 4 taladros pasantes Ø(2*r_rosca) + lamado cabeza Ø(2*r_asiento_tornillo)
-x_a = f"({p('l_planchuelas')} * 0.65)"
-x_b = f"-({p('l_planchuelas')} * 0.65)"
-y_a1 = f"({p('l_vastago')} * 0.125)"
-y_a2 = f"({p('l_vastago')} * 0.375)"
-y_b1 = f"({p('l_vastago')} * 0.625)"
-y_b2 = f"({p('l_vastago')} * 0.875)"
+x_a = f"({p('l_planchuela_bisagra')} * 0.65)"
+x_b = f"-({p('l_planchuela_bisagra')} * 0.65)"
+y_a1 = f"({p('l_bisagra_fondo')} * 0.125)"
+y_a2 = f"({p('l_bisagra_fondo')} * 0.375)"
+y_b1 = f"({p('l_bisagra_fondo')} * 0.625)"
+y_b2 = f"({p('l_bisagra_fondo')} * 0.875)"
 
-h_pas = f"({p('e_planchuelas')} + 10 mm)"
-h_as = f"({p('e_planchuelas')} * 0.40 + 2 mm)"
+h_pas = f"({p('e_planchuela_bisagra')} + 10 mm)"
+h_as = f"({p('e_planchuela_bisagra')} * 0.40 + 2 mm)"
 
 taladros = []
 for idx, (xe, ye, z_pas, z_as) in enumerate([
-    (x_a, y_a1, "-5 mm", f"({p('e_planchuelas')} * 0.60)"),
-    (x_a, y_a2, "-5 mm", f"({p('e_planchuelas')} * 0.60)"),
-    (x_b, y_b1, f"-({p('e_planchuelas')} + 5 mm)", f"-({p('e_planchuelas')} + 2 mm)"),
-    (x_b, y_b2, f"-({p('e_planchuelas')} + 5 mm)", f"-({p('e_planchuelas')} + 2 mm)"),
+    (x_a, y_a1, "-5 mm", f"({p('e_planchuela_bisagra')} * 0.60)"),
+    (x_a, y_a2, "-5 mm", f"({p('e_planchuela_bisagra')} * 0.60)"),
+    (x_b, y_b1, f"-({p('e_planchuela_bisagra')} + 5 mm)", f"-({p('e_planchuela_bisagra')} + 2 mm)"),
+    (x_b, y_b2, f"-({p('e_planchuela_bisagra')} + 5 mm)", f"-({p('e_planchuela_bisagra')} + 2 mm)"),
 ], 1):
     t_p = pz.cil(f"Taladro_Pas_{idx}", p("r_rosca"), h_pas, x=xe, y=ye, z=z_pas)
     t_a = pz.cil(f"Asiento_Cab_{idx}", p("r_asiento_tornillo"), h_as, x=xe, y=ye, z=z_as)
@@ -110,9 +110,9 @@ for aux in [vastago, pl_a, pl_b, cuerpo, corte_agujeros] + taladros:
 
 # Conectores LCS para ensamblaje modular
 pz.lcs("LCS_Origen")
-pz.lcs("LCS_Eje_Giro", x="0 mm", y=f"({p('l_vastago')} / 2)", z="0 mm")
-pz.lcs("LCS_Planchuela_Fija", x=f"({p('l_planchuelas')} / 2)", y=f"({p('l_vastago')} / 4)", z="0 mm")
-pz.lcs("LCS_Planchuela_Movil", x=f"-({p('l_planchuelas')} / 2)", y=f"({p('l_vastago')} * 0.75)", z="0 mm")
+pz.lcs("LCS_Eje_Giro", x="0 mm", y=f"({p('l_bisagra_fondo')} / 2)", z="0 mm")
+pz.lcs("LCS_Planchuela_Fija", x=f"({p('l_planchuela_bisagra')} / 2)", y=f"({p('l_bisagra_fondo')} / 4)", z="0 mm")
+pz.lcs("LCS_Planchuela_Movil", x=f"-({p('l_planchuela_bisagra')} / 2)", y=f"({p('l_bisagra_fondo')} * 0.75)", z="0 mm")
 
 pz.reporte_fisico(solido)
 pz.cerrar(solido, SALIDA)
@@ -203,18 +203,26 @@ t_iso.TextSize = 3.5
 t_iso.X = 325.0
 t_iso.Y = 260.0
 
+r_v = float(ss.get("r_vastago_bisagra").Value)
+l_v = float(ss.get("l_bisagra_fondo").Value)
+l_pl = float(ss.get("l_planchuela_bisagra").Value)
+e_pl = float(ss.get("e_planchuela_bisagra").Value)
+r_ros = float(ss.get("r_rosca").Value)
+r_asi = float(ss.get("r_asiento_tornillo").Value)
+yc = 0.5 * l_v
+
 crear_cuadro_cotas_editable_iram(
     doc_p,
     page,
     "VP_06_Cuadro_Cotas",
     [
         ("Cantidad", "4 unidades por cubilote (2 por media puerta de fondo)"),
-        ("Fijación", "4× agujero Ø8 (M8) con asiento Ø12 en planchuelas 50×50×10"),
-        ("Eje de giro", "Vástago/buje Ø20 × 100 mm (2 mitades de 50 mm)"),
-        ("Estado prototipo", "Fiel a bisagra.FCStd — ATENCIÓN: pared buje 1 mm en prototipo"),
+        ("Fijación", f"4× agujero Ø{2*r_ros:.1f} con asiento Ø{2*r_asi:.1f} en planchuelas {l_pl:.0f}×{l_v/2:.0f}×{e_pl:.0f}"),
+        ("Eje de giro", f"Vástago/buje Ø{2*r_v:.0f} × {l_v:.0f} mm (2 mitades de {l_v/2:.0f} mm)"),
+        ("Sincronización", "SSOT Marimo (MC_01) — proporcionada a puerta rectangular"),
     ],
     notas_taller=[
-        "ATENCIÓN: Adoptar perno Ø12 (pared buje 4 mm, holgura 0,5 mm) o bisagra comercial Ø25 mm.",
+        f"Eje coaxial con pivote Revolute de Puerta_Fondo_05. Desbarbar alojamientos.",
     ],
     y_base_min=64.5,
 )
@@ -225,19 +233,11 @@ _esperar_hlr_vista(doc_p, v_frente, 10.0)
 
 agregar_ejes_simetria_iram(v_planta, es_revolucion=False, dx_ext=4.0, dy_ext=5.0, eje_h=False, eje_v=True)
 
-r_v = float(ss.get("R_vastago").Value)
-l_v = float(ss.get("l_vastago").Value)
-l_pl = float(ss.get("l_planchuelas").Value)
-e_pl = float(ss.get("e_planchuelas").Value)
-r_ros = float(ss.get("r_rosca").Value)
-r_asi = float(ss.get("r_asiento_tornillo").Value)
-yc = 0.5 * l_v
-
 # Cotas sobre VP_06_Planta (X = x, Y = y - yc)
 cotas_pl = [
-    ("Cota_06_LargoTot", (-l_pl, -yc),       (-l_pl, l_v - yc),    "DistanceY", -14.0,  0.0, "", "l_vastago"),
-    ("Cota_06_AnchoPl",  ( 0.0,  -yc),       ( l_pl, -yc),         "DistanceX",   0.0, -12.0, "", "l_planchuelas"),
-    ("Cota_06_AnchoTot", (-l_pl, l_v - yc),  ( l_pl, l_v - yc),    "DistanceX",   0.0,  12.0, "", "2*l_planchuelas"),
+    ("Cota_06_LargoTot", (-l_pl, -yc),       (-l_pl, l_v - yc),    "DistanceY", -14.0,  0.0, "", "l_bisagra_fondo"),
+    ("Cota_06_AnchoPl",  ( 0.0,  -yc),       ( l_pl, -yc),         "DistanceX",   0.0, -12.0, "", "l_planchuela_bisagra"),
+    ("Cota_06_AnchoTot", (-l_pl, l_v - yc),  ( l_pl, l_v - yc),    "DistanceX",   0.0,  12.0, "", "2*l_planchuela_bisagra"),
 ]
 for nm_c, p1_2d, p2_2d, tipo_c, ox_c, oy_c, pref_c, alias_c in cotas_pl:
     dim_c = acotar_distancia_coords_iram(
@@ -249,11 +249,11 @@ for nm_c, p1_2d, p2_2d, tipo_c, ox_c, oy_c, pref_c, alias_c in cotas_pl:
     )
     vincular_alias_cota_iram(dim_c, alias_c)
 
-# Diámetro agujero M8 y asiento Ø12 en VP_06_Planta (en planchuela A superior)
+# Diámetro agujero y asiento en VP_06_Planta (en planchuela A superior)
 acotar_diametro_exacto_iram(
     doc_p, page, v_planta, "Cota_06_D_Rosca",
     cx_math=l_pl * 0.65, cy_math=l_v * 0.125 - yc, d_objetivo=2.0 * r_ros,
-    ang_deg=-35.0, r_offset=22.0, cantidad=4, fmt="%.0f", despejar_colisiones=True,
+    ang_deg=-35.0, r_offset=22.0, cantidad=4, fmt="%.1f", despejar_colisiones=True,
 )
 dim_r = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_06_D_Rosca")),
@@ -264,7 +264,7 @@ vincular_alias_cota_iram(dim_r, "2*r_rosca")
 acotar_diametro_exacto_iram(
     doc_p, page, v_planta, "Cota_06_D_Asiento",
     cx_math=l_pl * 0.65, cy_math=l_v * 0.375 - yc, d_objetivo=2.0 * r_asi,
-    ang_deg=25.0, r_offset=26.0, cantidad=4, fmt="%.0f", despejar_colisiones=True,
+    ang_deg=25.0, r_offset=26.0, cantidad=4, fmt="%.1f", despejar_colisiones=True,
 )
 dim_a = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_06_D_Asiento")),
@@ -280,7 +280,7 @@ dim_ep = acotar_distancia_coords_iram(
     prefijo_txt="", fmt="%.0f",
     tol_busqueda=5.0, permitir_cosmetico=True, despejar_colisiones=True,
 )
-vincular_alias_cota_iram(dim_ep, "e_planchuelas")
+vincular_alias_cota_iram(dim_ep, "e_planchuela_bisagra")
 
 acotar_diametro_exacto_iram(
     doc_p, page, v_frente, "Cota_06_D_Vastago",
@@ -291,7 +291,7 @@ dim_v = next(
     (o for o in doc_p.Objects if o.isDerivedFrom("TechDraw::DrawViewDimension") and o.Name.startswith("Cota_06_D_Vastago")),
     None,
 )
-vincular_alias_cota_iram(dim_v, "2*R_vastago")
+vincular_alias_cota_iram(dim_v, "2*r_vastago_bisagra")
 
 doc_p.recompute()
 time.sleep(2.0)

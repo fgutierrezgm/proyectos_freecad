@@ -2,35 +2,36 @@
   "proyecto": "horno_cubilote",
   "parametros": {
     "d_int_crisol": {
-      "valor_adoptado": 260.0,
+      "valor_adoptado": 290.0,
       "unidad": "mm",
-      "nominal_freecad": "260.00 mm",
+      "nominal_freecad": "290.00 mm",
       "valor_teorico": null,
       "designacion_comercial": null,
       "descripcion": "Diámetro interno libre del revestimiento refractario",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[comparativa-cubilotes-didacticos-construidos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]",
       "piezas_destino": [
-        "Revestimiento_Refractario",
-        "Virola_Cubilote"
+        "Cuerpo_Cubilote_01",
+        "Aro_Fondo_04",
+        "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "d_int_tobera": {
       "valor_adoptado": 62.7,
       "unidad": "mm",
       "nominal_freecad": "62.70 mm",
-      "valor_teorico": 58.1378,
+      "valor_teorico": 64.846,
       "designacion_comercial": "Caño 2 1/2\" Sch 40 (IRAM 2502)",
       "descripcion": "Diámetro interno efectivo de cada tobera",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[relacion-area-toberas]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
       "piezas_destino": [
-        "Tobera_Inyeccion"
+        "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "esp_refractario": {
       "valor_adoptado": 64.0,
@@ -40,13 +41,13 @@
       "designacion_comercial": "Ladrillo refractario de canto / 1/4 (64 mm)",
       "descripcion": "Espesor radial de pared refractaria",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[precalentamiento-aire-y-cuba-desmontable-didactico]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[precalentamiento-aire-y-cuba-desmontable-didactico]]",
       "piezas_destino": [
-        "Revestimiento_Refractario",
-        "Virola_Cubilote"
+        "Cuerpo_Cubilote_01",
+        "Aro_Fondo_04"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "esp_chapa_virola": {
       "valor_adoptado": 3.2,
@@ -54,29 +55,34 @@
       "nominal_freecad": "3.20 mm",
       "valor_teorico": null,
       "designacion_comercial": "Chapa LAC 1/8\" (3.20 mm)",
-      "descripcion": "Espesor de chapa de acero de la carcasa exterior",
+      "descripcion": "Espesor radial de chapa de acero de la carcasa exterior",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[comparativa-cubilotes-didacticos-construidos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]",
       "piezas_destino": [
-        "Virola_Cubilote"
+        "Cuerpo_Cubilote_01",
+        "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "d_ext_virola": {
-      "valor_adoptado": 394.4,
+      "valor_adoptado": 454.4,
       "unidad": "mm",
-      "nominal_freecad": "394.40 mm",
+      "nominal_freecad": "454.40 mm",
       "valor_teorico": null,
       "designacion_comercial": null,
-      "descripcion": "Diámetro exterior nominal de la virola metálica",
+      "descripcion": "Diámetro exterior nominal de la virola metálica (incluye junta de arena)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[comparativa-cubilotes-didacticos-construidos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]",
       "piezas_destino": [
-        "Virola_Cubilote"
+        "Cuerpo_Cubilote_01",
+        "Campana_Chimenea_02",
+        "Aro_Fondo_04",
+        "Caja_Viento_Toberas_09",
+        "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "h_crisol": {
       "valor_adoptado": 280.0,
@@ -84,31 +90,29 @@
       "nominal_freecad": "280.00 mm",
       "valor_teorico": null,
       "designacion_comercial": null,
-      "descripcion": "Altura desde solera hasta eje de toberas",
+      "descripcion": "Altura desde solera Z=0 hasta eje de toberas (<= 1.5*D_int)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[lecciones-arranque-operacion-cubilotes-pequenos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[lecciones-arranque-operacion-cubilotes-pequenos]]",
       "piezas_destino": [
-        "Virola_Cubilote",
-        "Revestimiento_Refractario"
+        "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "h_util_cuba": {
-      "valor_adoptado": 1092.0,
+      "valor_adoptado": 1450.0,
       "unidad": "mm",
-      "nominal_freecad": "1092.00 mm",
+      "nominal_freecad": "1450.00 mm",
       "valor_teorico": null,
       "designacion_comercial": null,
-      "descripcion": "Altura útil desde eje de toberas hasta boca de carga",
+      "descripcion": "Altura útil desde eje de toberas hasta borde inferior de boca de carga",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
       "piezas_destino": [
-        "Virola_Cubilote",
-        "Revestimiento_Refractario"
+        "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "n_toberas": {
       "valor_adoptado": 4.0,
@@ -116,15 +120,15 @@
       "nominal_freecad": "4",
       "valor_teorico": null,
       "designacion_comercial": null,
-      "descripcion": "Cantidad de toberas radiales equiespaciadas",
+      "descripcion": "Cantidad de toberas radiales equiespaciadas (4–6 recomendadas, orientadas a 45°)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[relacion-area-toberas]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
       "piezas_destino": [
-        "Virola_Cubilote",
-        "Tobera_Inyeccion"
+        "Cuerpo_Cubilote_01",
+        "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
     },
     "d_ext_tobera": {
       "valor_adoptado": 73.0,
@@ -137,11 +141,562 @@
       "ref_wiki": "[[relacion-area-toberas]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]",
       "piezas_destino": [
-        "Virola_Cubilote",
-        "Tobera_Inyeccion"
+        "Cuerpo_Cubilote_01",
+        "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-02T00:23:02"
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "a_caja_viento": {
+      "valor_adoptado": 265.536,
+      "unidad": "cm^2",
+      "nominal_freecad": "265.536",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Sección transversal mínima caja de viento (2.15 * A_tob)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[fuente-cubilote-ingenieria-quimica]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-quimica]]",
+      "piezas_destino": [
+        "Caja_Viento_Toberas_09"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_conducto_aire": {
+      "valor_adoptado": 134.4765,
+      "unidad": "mm",
+      "nominal_freecad": "134.48 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro mínimo conducto tangencial de entrada de aire (1.15 * A_tob)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[fuente-cubilote-ingenieria-mecanica]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-mecanica]]",
+      "piezas_destino": [
+        "Caja_Viento_Toberas_09"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "p_soplador_hp": {
+      "valor_adoptado": 1.41,
+      "unidad": "HP",
+      "nominal_freecad": "1.41",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[fuente-catalogo-chicago-blower]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]",
+      "piezas_destino": [
+        "Caja_Viento_Toberas_09"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "esp_arena_dilatacion": {
+      "valor_adoptado": 15.0,
+      "unidad": "mm",
+      "nominal_freecad": "15.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Holgura radial de arena seca para dilatación térmica del refractario",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[ladrillos-refractarios-cuna-silicosos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[ladrillos-refractarios-cuna-silicosos]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Aro_Fondo_04"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_int_virola": {
+      "valor_adoptado": 448.0,
+      "unidad": "mm",
+      "nominal_freecad": "448.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro interior de la virola metálica (D_int + 2*(refractario + arena))",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[comparativa-cubilotes-didacticos-construidos]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Campana_Chimenea_02"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "a_boca_carga": {
+      "valor_adoptado": 1730.0,
+      "unidad": "mm",
+      "nominal_freecad": "1730.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Cota Z inferior de la boca de carga (h_crisol + h_util_cuba)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[altura-puerta-carga-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[altura-puerta-carga-cubilote]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_boca_carga": {
+      "valor_adoptado": 220.0,
+      "unidad": "mm",
+      "nominal_freecad": "220.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-tapa-carga-guillotina]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Tapa_Boca_Carga_10",
+        "Guia_Puerta_Carga_11"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_cubilote": {
+      "valor_adoptado": 2200.0,
+      "unidad": "mm",
+      "nominal_freecad": "2200.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_tobera": {
+      "valor_adoptado": 120.0,
+      "unidad": "mm",
+      "nominal_freecad": "120.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Longitud libre radial de cada caño de tobera entre virola y caja de viento",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[altura-y-distribucion-toberas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[altura-y-distribucion-toberas]]",
+      "piezas_destino": [
+        "Caja_Viento_Toberas_09"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_caja_viento": {
+      "valor_adoptado": 3.2,
+      "unidad": "mm",
+      "nominal_freecad": "3.20 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Chapa LAC 1/8\" (3.20 mm)",
+      "descripcion": "Espesor de pared del colector/caja de viento",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[fuente-cubilote-ingenieria-quimica]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-quimica]]",
+      "piezas_destino": [
+        "Caja_Viento_Toberas_09"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_colada": {
+      "valor_adoptado": 30.0,
+      "unidad": "mm",
+      "nominal_freecad": "30.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro interior de la piquera / boca de colada (-Y)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-orificio-sangrado-20-40mm]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Canal_Colada_07"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_canal_colada": {
+      "valor_adoptado": 150.0,
+      "unidad": "mm",
+      "nominal_freecad": "150.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Longitud inclinada del canal de colada",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-orificio-sangrado-20-40mm]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Canal_Colada_07"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "angulo_colada": {
+      "valor_adoptado": 10.0,
+      "unidad": "",
+      "nominal_freecad": "10",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Inclinación descendente del canal de colada (grados)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Canal_Colada_07"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_canal": {
+      "valor_adoptado": 4.0,
+      "unidad": "mm",
+      "nominal_freecad": "4.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Espesor radial de pared de los canales de colada y escoriadero",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-orificio-sangrado-20-40mm]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-orificio-sangrado-20-40mm]]",
+      "piezas_destino": [
+        "Canal_Colada_07",
+        "Canal_Escoriadero_08"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "a_escoriadero": {
+      "valor_adoptado": 120.0,
+      "unidad": "mm",
+      "nominal_freecad": "120.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Cota Z inferior del escoriadero (+X, ~135 mm debajo del eje de toberas)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[escoriadero-nivel-y-operacion]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_escoriadero": {
+      "valor_adoptado": 45.0,
+      "unidad": "mm",
+      "nominal_freecad": "45.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro interior del orificio y canal de escoriadero (+X)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[escoriadero-nivel-y-operacion]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]",
+      "piezas_destino": [
+        "Cuerpo_Cubilote_01",
+        "Canal_Escoriadero_08"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_canal_escoriadero": {
+      "valor_adoptado": 150.0,
+      "unidad": "mm",
+      "nominal_freecad": "150.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Longitud inclinada del canal de escoriadero",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[escoriadero-nivel-y-operacion]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]",
+      "piezas_destino": [
+        "Canal_Escoriadero_08"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "angulo_escoriadero": {
+      "valor_adoptado": 10.0,
+      "unidad": "",
+      "nominal_freecad": "10",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Inclinación descendente del canal de escoriadero (grados)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[escoriadero-nivel-y-operacion]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[escoriadero-nivel-y-operacion]]",
+      "piezas_destino": [
+        "Canal_Escoriadero_08"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "lado_abertura_fondo": {
+      "valor_adoptado": 200.0,
+      "unidad": "mm",
+      "nominal_freecad": "200.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Lado de la abertura cuadrada inferior (inscrita en D_int; recorte aprovechado para las 2 puertas)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Aro_Fondo_04",
+        "Puerta_Fondo_05"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_tapa_fondo": {
+      "valor_adoptado": 12.0,
+      "unidad": "mm",
+      "nominal_freecad": "12.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Espesor del chapón compartido por aro de fondo y ambas puertas rectangulares",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Aro_Fondo_04",
+        "Puerta_Fondo_05"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_oreja_fondo": {
+      "valor_adoptado": 30.0,
+      "unidad": "mm",
+      "nominal_freecad": "30.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Distancia X desde borde de encuentro central hasta la horquilla de traba",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Puerta_Fondo_05"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_bisagra_fondo": {
+      "valor_adoptado": 60.0,
+      "unidad": "mm",
+      "nominal_freecad": "60.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Longitud total de cada bisagra de puerta de fondo (2 unidades por hoja)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_Fondo_06"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_planchuela_bisagra": {
+      "valor_adoptado": 40.0,
+      "unidad": "mm",
+      "nominal_freecad": "40.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Largo radial de cada planchuela de fijación de la bisagra de fondo",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_Fondo_06"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_planchuela_bisagra": {
+      "valor_adoptado": 8.0,
+      "unidad": "mm",
+      "nominal_freecad": "8.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Espesor de cada planchuela de fijación de la bisagra de fondo",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_Fondo_06"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "r_vastago_bisagra": {
+      "valor_adoptado": 8.0,
+      "unidad": "mm",
+      "nominal_freecad": "8.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Radio exterior del buje/vástago de giro de la bisagra de fondo",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_Fondo_06"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "h_patas": {
+      "valor_adoptado": 500.0,
+      "unidad": "mm",
+      "nominal_freecad": "500.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura libre vertical bajo el aro de fondo para abatir puertas y operar",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[partes-funcionales-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[partes-funcionales-cubilote]]",
+      "piezas_destino": [
+        "Pata_Soporte_03"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_patas": {
+      "valor_adoptado": 48.3,
+      "unidad": "mm",
+      "nominal_freecad": "48.30 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Caño 1 1/2\" Sch 40 (IRAM 2502)",
+      "descripcion": "Diámetro exterior de cada pata inclinada (Caño 1 1/2\" Sch 40 IRAM 2502)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[partes-funcionales-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[partes-funcionales-cubilote]]",
+      "piezas_destino": [
+        "Pata_Soporte_03"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_base_patas": {
+      "valor_adoptado": 406.1,
+      "unidad": "mm",
+      "nominal_freecad": "406.10 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro de circunferencia de apoyo superior de las 4 patas bajo aro (d_ext_virola - d_patas)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[partes-funcionales-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[partes-funcionales-cubilote]]",
+      "piezas_destino": [
+        "Pata_Soporte_03"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_piso_patas": {
+      "valor_adoptado": 606.1,
+      "unidad": "mm",
+      "nominal_freecad": "606.10 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro de circunferencia de apoyo de las 4 patas en piso (inclinación 11,31°)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[partes-funcionales-cubilote]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[partes-funcionales-cubilote]]",
+      "piezas_destino": [
+        "Pata_Soporte_03"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "d_chimenea": {
+      "valor_adoptado": 160.0,
+      "unidad": "mm",
+      "nominal_freecad": "160.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Diámetro interior de salida superior de la campana hacia chimenea (~0.55*D_int)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[chimenea-y-arrestallamas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[chimenea-y-arrestallamas]]",
+      "piezas_destino": [
+        "Campana_Chimenea_02"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_campana": {
+      "valor_adoptado": 350.0,
+      "unidad": "mm",
+      "nominal_freecad": "350.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura axial de la campana cónica de transición",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[chimenea-y-arrestallamas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[chimenea-y-arrestallamas]]",
+      "piezas_destino": [
+        "Campana_Chimenea_02"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_campana": {
+      "valor_adoptado": 3.2,
+      "unidad": "mm",
+      "nominal_freecad": "3.20 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Chapa LAC 1/8\" (3.20 mm)",
+      "descripcion": "Espesor de chapa de la campana cónica",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[chimenea-y-arrestallamas]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[chimenea-y-arrestallamas]]",
+      "piezas_destino": [
+        "Campana_Chimenea_02"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "e_tapa_carga": {
+      "valor_adoptado": 6.35,
+      "unidad": "mm",
+      "nominal_freecad": "6.35 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Chapa LAC 1/4\" (6.35 mm)",
+      "descripcion": "Espesor de chapa de la compuerta de carga (Chapa LAC 1/4\" anti-alabeo)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-tapa-carga-guillotina]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]",
+      "piezas_destino": [
+        "Tapa_Boca_Carga_10"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "dx_agarre_carga": {
+      "valor_adoptado": 65.0,
+      "unidad": "mm",
+      "nominal_freecad": "65.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Desplazamiento lateral (-X) del pomo de agarre en la compuerta de carga",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-tapa-carga-guillotina]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]",
+      "piezas_destino": [
+        "Tapa_Boca_Carga_10"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "luz_guia_carga": {
+      "valor_adoptado": 10.0,
+      "unidad": "mm",
+      "nominal_freecad": "10.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Luz interior del canal U de guía vertical (e_tapa_carga + holgura térmica)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-tapa-carga-guillotina]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]",
+      "piezas_destino": [
+        "Guia_Puerta_Carga_11"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
+    },
+    "l_guia_carga": {
+      "valor_adoptado": 440.0,
+      "unidad": "mm",
+      "nominal_freecad": "440.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Longitud total de cada guía vertical de puerta de carga (2 * l_boca_carga)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[dec-tapa-carga-guillotina]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[dec-tapa-carga-guillotina]]",
+      "piezas_destino": [
+        "Guia_Puerta_Carga_11"
+      ],
+      "actualizado": "2026-12-10T14:28:16"
     }
   },
-  "ultima_actualizacion": "2026-12-02T00:23:02"
+  "ultima_actualizacion": "2026-12-10T14:28:16"
 }

@@ -41,14 +41,20 @@ def resolver_rutas_proyecto(archivo_memoria: str | Path) -> dict[str, Path]:
     herr_global = dir_proyecto.parent.parent / "_herramientas"
     dir_herramientas = herr_local if herr_local.is_dir() else herr_global
 
+    dir_wiki = dir_proyecto / "wiki"
+    if not dir_wiki.is_dir():
+        cands_wiki = [d for d in sorted(dir_proyecto.glob("wiki*")) if d.is_dir()]
+        if cands_wiki:
+            dir_wiki = cands_wiki[0]
+
     return {
         "memoria": ruta_mem,
         "calculos": dir_calculos,
         "proyecto": dir_proyecto,
         "piezas": dir_proyecto / "piezas",
-        "wiki": dir_proyecto / "wiki",
-        "wiki_memorias": dir_proyecto / "wiki" / "25_Memorias_Calculo",
-        "wiki_assets": dir_proyecto / "wiki" / "25_Memorias_Calculo" / "assets",
+        "wiki": dir_wiki,
+        "wiki_memorias": dir_wiki / "25_Memorias_Calculo",
+        "wiki_assets": dir_wiki / "25_Memorias_Calculo" / "assets",
         "export_html": dir_calculos / "compartir_html",
         "herramientas": dir_herramientas,
         "json_calculados": dir_calculos / "parametros_calculados.json",
@@ -797,11 +803,12 @@ def croquis_corte_cubilote_svg(
     d_tobera_mm: float,
     n_toberas: int,
     tema: str = "oceano_oscuro",
+    esp_arena_mm: float = 0.0,
 ) -> LienzoSVG:
     """Dibuja un corte longitudinal paramétrico acotado del cubilote adaptado a la paleta activa."""
     svg = LienzoSVG(ancho=540, alto=490, tema=tema)
     p = svg.paleta
-    d_ext_mm = d_int_mm + 2.0 * (esp_refr_mm + esp_chapa_mm)
+    d_ext_mm = d_int_mm + 2.0 * (esp_refr_mm + esp_arena_mm + esp_chapa_mm)
     h_total_mm = h_crisol_mm + h_util_mm
 
     escala = min(230.0 / max(d_ext_mm, 1.0), 330.0 / max(h_total_mm, 1.0))
@@ -811,13 +818,15 @@ def croquis_corte_cubilote_svg(
 
     w_int = d_int_mm * escala
     w_refr = esp_refr_mm * escala
+    w_arena = esp_arena_mm * escala
     w_chapa = max(esp_chapa_mm * escala, 3.0)
 
     x_int_izq = cx - w_int / 2
     x_int_der = cx + w_int / 2
     x_refr_izq = x_int_izq - w_refr
-    x_chapa_izq = x_refr_izq - w_chapa
-    x_chapa_der = x_int_der + w_refr + w_chapa
+    x_arena_izq = x_refr_izq - w_arena
+    x_chapa_izq = x_arena_izq - w_chapa
+    x_chapa_der = x_int_der + w_refr + w_arena + w_chapa
 
     svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, color=p["titulo"], bold=True)
 
@@ -832,15 +841,19 @@ def croquis_corte_cubilote_svg(
 
     svg.rect(x_refr_izq, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
     svg.rect(x_int_der, y_tope, w_refr, h_total_mm * escala, relleno="url(#trama_refractario)", tooltip=f"Refractario e={esp_refr_mm:.0f} mm")
-    svg.rect(x_refr_izq, y_base, w_int + 2 * w_refr, 16, relleno="url(#trama_refractario)", tooltip="Solera refractaria")
+    if w_arena > 0.2:
+        c_arena = "#F3E8D2" if not p["es_oscuro"] else "#3A3326"
+        svg.rect(x_arena_izq, y_tope, w_arena, h_total_mm * escala, relleno=c_arena, borde=p["borde"], grosor=0.6, tooltip=f"Junta dilatación arena seca e={esp_arena_mm:.0f} mm")
+        svg.rect(x_int_der + w_refr, y_tope, w_arena, h_total_mm * escala, relleno=c_arena, borde=p["borde"], grosor=0.6, tooltip=f"Junta dilatación arena seca e={esp_arena_mm:.0f} mm")
+    svg.rect(x_arena_izq, y_base, w_int + 2 * (w_refr + w_arena), 16, relleno="url(#trama_refractario)", tooltip="Solera refractaria")
 
     svg.rect(x_chapa_izq, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
-    svg.rect(x_int_der + w_refr, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
+    svg.rect(x_int_der + w_refr + w_arena, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
 
     h_tob_px = max(d_tobera_mm * escala, 6.0)
     y_tob_sup = y_toberas - h_tob_px / 2
-    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_refr + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
-    svg.rect(x_int_der, y_tob_sup, w_refr + w_chapa + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_arena + w_refr + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    svg.rect(x_int_der, y_tob_sup, w_refr + w_arena + w_chapa + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
 
     svg.linea_eje(cx, y_tope - 18, cx, y_base + 28)
 
@@ -853,11 +866,12 @@ def croquis_corte_cubilote_svg(
     svg.cota_vertical(x_chapa_der + 14, x_chapa_der + 52, y_tope, y_toberas, f"H útil = {h_util_mm:.0f} mm")
     svg.cota_vertical(x_chapa_izq - 14, x_chapa_izq - 46, y_toberas, y_base, f"h crisol = {h_crisol_mm:.0f} mm")
 
+    txt_arena = f" | Arena: {esp_arena_mm:.0f} mm" if esp_arena_mm > 0 else ""
     svg.texto(
         270,
         482,
-        f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm | Refractario: {esp_refr_mm:.0f} mm | Chapa: {esp_chapa_mm:.2f} mm",
-        size=10.5,
+        f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm | Refract.: {esp_refr_mm:.0f} mm{txt_arena} | Chapa: {esp_chapa_mm:.2f} mm",
+        size=10.0,
         color=p["texto"],
     )
     return svg
