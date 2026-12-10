@@ -101,6 +101,11 @@ def main():
     )
 
     ens.declarar_interfaces(pares_rosca_ajuste=[], interferencias_plano=[])
+    for o in ens.doc.Objects:
+        if o.TypeId == "Assembly::JointGroup" or hasattr(o, "JointType") or o.Name.startswith(("Joint_", "Grounded_")):
+            o.Visibility = False
+            if getattr(o, "ViewObject", None) is not None:
+                o.ViewObject.Visibility = False
     ens.resolver_y_guardar()
     print(f"Subensamblaje Bisagra Comercial generado con éxito (SSOT Marimo): {RUTA_SALIDA}")
 

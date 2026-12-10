@@ -251,6 +251,11 @@ def main():
         pares_rosca_ajuste=[],
         interferencias_plano=interferencias_plano,
     )
+    for o in ens.doc.Objects:
+        if o.TypeId == "Assembly::JointGroup" or hasattr(o, "JointType") or o.Name.startswith(("Joint_", "Grounded_")):
+            o.Visibility = False
+            if getattr(o, "ViewObject", None) is not None:
+                o.ViewObject.Visibility = False
 
     ens.resolver_y_guardar(transp_insp_map={"Cuerpo_Cubilote_01": 55})
     print(f"Ensamblaje generado con éxito (100% SSOT Marimo): {RUTA_SALIDA}")

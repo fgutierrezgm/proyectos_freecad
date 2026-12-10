@@ -33,6 +33,27 @@ def _cerrar_todos_los_docs():
             pass
 
 
+def _ocultar_juntas_y_ejes(doc):
+    """Oculta joints, grupo Joints y ejes/planos de origen del ensamblaje para mostrar solo los sólidos."""
+    for o in doc.Objects:
+        es_joint = (
+            o.TypeId == "Assembly::JointGroup"
+            or hasattr(o, "JointType")
+            or o.Name.startswith(("Joint_", "Grounded_"))
+            or o.TypeId in ("App::Origin", "App::Line", "App::Plane", "App::Point")
+        )
+        if es_joint:
+            try:
+                o.Visibility = False
+            except Exception:
+                pass
+            if getattr(o, "ViewObject", None) is not None:
+                try:
+                    o.ViewObject.Visibility = False
+                except Exception:
+                    pass
+
+
 def _actualizar_parametros_en_fcstd(ruta_fcstd, params_marimo):
     """Actualiza en sitio la hoja `Parametros` de un `.FCStd` solo si algún valor cambió (pausando HLR TechDraw)."""
     doc = App.openDocument(ruta_fcstd)
@@ -183,6 +204,7 @@ def actualizar_proyecto_cad(
             import FreeCADGui as Gui
             from PySide import QtWidgets
 
+            _ocultar_juntas_y_ejes(doc_ens)
             lnk_c = doc_ens.getObject("Cuerpo_Cubilote_01")
             if lnk_c and lnk_c.ViewObject:
                 lnk_c.ViewObject.Transparency = 55
@@ -201,6 +223,7 @@ def actualizar_proyecto_cad(
 
             if abrir_subensamblaje and os.path.isfile(sub_bisagra):
                 doc_sub = App.openDocument(sub_bisagra)
+                _ocultar_juntas_y_ejes(doc_sub)
                 doc_sub.recompute()
                 gd_s = Gui.getDocument(doc_sub.Name)
                 if gd_s and gd_s.ActiveView:
