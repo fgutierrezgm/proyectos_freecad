@@ -267,11 +267,13 @@ def _(
     e_tapa_fondo = Q_(12.0 if _d_ext_v <= 550.0 else 20.0, "mm")
     d_oreja_fondo = Q_(round((0.30 * (lado_abertura_fondo.magnitude / 2.0)) / 5.0) * 5.0, "mm")
 
-    # Bisagras reforzadas proporcionales al borde cuadrado (2 por puerta)
-    l_bisagra_fondo = Q_(60.0 if lado_abertura_fondo.magnitude <= 250.0 else 100.0, "mm")
-    l_planchuela_bisagra = Q_(40.0 if lado_abertura_fondo.magnitude <= 250.0 else 50.0, "mm")
-    e_planchuela_bisagra = Q_(8.0 if lado_abertura_fondo.magnitude <= 250.0 else 10.0, "mm")
-    r_vastago_bisagra = Q_(8.0 if lado_abertura_fondo.magnitude <= 250.0 else 10.0, "mm")
+    # Bisagras comerciales munición de ala soldable (catálogo AR: 75×75×3 mm para fondo <=250, 100×75×3 mm para >250)
+    l_bisagra_fondo = Q_(75.0 if lado_abertura_fondo.magnitude <= 250.0 else 100.0, "mm")
+    l_planchuela_bisagra = Q_(37.5, "mm")  # ala comercial 75/2 = 37.5 mm (catálogo TBM / herrero)
+    e_planchuela_bisagra = Q_(3.0, "mm")   # chapa comercial 3.0 mm reforzada
+    r_vastago_bisagra = Q_(7.0, "mm")      # nudo exterior Ø14 mm (perno Ø8 mm + arandelas bronce)
+    d_perno_bisagra = Q_(8.0, "mm")
+    e_arandela_bisagra = Q_(1.0, "mm")
 
     # Patas de soporte inclinadas (4 unidades a 45°/135°/225°/315° con Caño 1 1/2" Sch 40 = Ø48.3 mm)
     h_patas = Q_(500.0, "mm")
@@ -333,11 +335,13 @@ def _(
         d_escoriadero,
         d_oreja_fondo,
         d_patas,
+        d_perno_bisagra,
         d_piso_patas,
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
         dx_agarre_carga,
+        e_arandela_bisagra,
         e_caja_viento,
         e_campana,
         e_canal,
@@ -861,6 +865,7 @@ def _(
     d_escoriadero,
     d_oreja_fondo,
     d_patas,
+    d_perno_bisagra,
     d_piso_patas,
     d_tob_adop,
     d_tob_ext_adop,
@@ -868,6 +873,7 @@ def _(
     dd_chapa,
     dd_refractario,
     dx_agarre_carga,
+    e_arandela_bisagra,
     e_caja_viento,
     e_campana,
     e_canal,
@@ -1157,33 +1163,55 @@ def _(
         alias="l_bisagra_fondo",
         valor_adoptado=l_bisagra_fondo,
         unidad="mm",
-        descripcion="Longitud total de cada bisagra de puerta de fondo (2 unidades por hoja)",
+        descripcion="Largo comercial bisagra munición soldable (75×75×3 mm AR, 2 por hoja)",
+        designacion_comercial="Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
         ref_wiki="geometria-solera-cama-arena",
-        piezas_destino=["Bisagra_Fondo_06"],
+        piezas_destino=["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil", "Bisagra_06C_Perno"],
     )
     reg.registrar(
         alias="l_planchuela_bisagra",
         valor_adoptado=l_planchuela_bisagra,
         unidad="mm",
-        descripcion="Largo radial de cada planchuela de fijación de la bisagra de fondo",
+        descripcion="Semiancho de ala comercial desde eje del perno (75/2 = 37.5 mm)",
+        designacion_comercial="Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
         ref_wiki="geometria-solera-cama-arena",
-        piezas_destino=["Bisagra_Fondo_06"],
+        piezas_destino=["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"],
     )
     reg.registrar(
         alias="e_planchuela_bisagra",
         valor_adoptado=e_planchuela_bisagra,
         unidad="mm",
-        descripcion="Espesor de cada planchuela de fijación de la bisagra de fondo",
+        descripcion="Espesor comercial de chapa de ala reforzada (3.0 mm)",
+        designacion_comercial="Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
         ref_wiki="geometria-solera-cama-arena",
-        piezas_destino=["Bisagra_Fondo_06"],
+        piezas_destino=["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"],
     )
     reg.registrar(
         alias="r_vastago_bisagra",
         valor_adoptado=r_vastago_bisagra,
         unidad="mm",
-        descripcion="Radio exterior del buje/vástago de giro de la bisagra de fondo",
+        descripcion="Radio exterior del nudo/barril comercial (Ø14 mm)",
+        designacion_comercial="Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
         ref_wiki="geometria-solera-cama-arena",
-        piezas_destino=["Bisagra_Fondo_06"],
+        piezas_destino=["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil", "Bisagra_06D_Arandela_Bronce"],
+    )
+    reg.registrar(
+        alias="d_perno_bisagra",
+        valor_adoptado=d_perno_bisagra,
+        unidad="mm",
+        descripcion="Diámetro nominal del perno pasante de acero SAE 1045 (Ø8 mm)",
+        designacion_comercial="Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil", "Bisagra_06C_Perno", "Bisagra_06D_Arandela_Bronce"],
+    )
+    reg.registrar(
+        alias="e_arandela_bisagra",
+        valor_adoptado=e_arandela_bisagra,
+        unidad="mm",
+        descripcion="Espesor de cada arandela/munición antifricción de bronce SAE 841 (×4)",
+        designacion_comercial="Arandela Bronce SAE 841 Ø14/Ø8.2×1 mm",
+        ref_wiki="geometria-solera-cama-arena",
+        piezas_destino=["Bisagra_06D_Arandela_Bronce"],
     )
     reg.registrar(
         alias="h_patas",

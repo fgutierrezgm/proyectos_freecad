@@ -112,17 +112,26 @@ def main():
         )
 
     # =========================================================================
-    # 5. BISAGRAS Y DOS MEDIAS PUERTAS RECTANGULARES DE FONDO (Revolute -90°..0°)
+    # 5. BISAGRAS COMERCIALES ARTICULADAS (75×75×3 mm) Y DOS PUERTAS RECTANGULARES
     # =========================================================================
+    # Cada bisagra comercial se integra con sus piezas reales:
+    # - Bisagra_06A_Hoja_Fija + Bisagra_06C_Perno + 4× Arandela_Bronce fijas a Aro_Fondo_04
+    # - Bisagra_06B_Hoja_Movil fija directamente a Puerta_Fondo_05_Der / Izq
+    # Así, al arrastrar cualquier puerta (-90°..0°), la hoja móvil de cada bisagra gira
+    # solidaria con la puerta alrededor del perno real y los 3 nudillos fijos!
     lnk_puerta_der = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Der")
     lnk_puerta_izq = ens.asegurar_link(p("Puerta_Fondo_05.FCStd"), "Puerta_Fondo_05_Izq")
-    lnk_bis_ref = ens.asegurar_link(p("Bisagra_Fondo_06.FCStd"), "Bisagra_Fondo_06_Der_1")
+    lnk_b_fija_ref = ens.asegurar_link(p("Bisagra_06A_Hoja_Fija.FCStd"), "Bisagra_06A_Der_1")
 
     h_lado = _leer_mm(lnk_aro, "lado_abertura_fondo", 200.0) / 2.0
-    r_vastago = _leer_mm(lnk_bis_ref, "r_vastago_bisagra", 8.0)
-    l_bis = _leer_mm(lnk_bis_ref, "l_bisagra_fondo", 60.0)
-    # Posición Y de las 2 bisagras por hoja: dentro de [-h_lado, +h_lado], despejando la traba central
-    y_bis = min(h_lado - 0.5 * l_bis - 10.0, max(0.55 * h_lado, 0.5 * l_bis + 18.0))
+    r_nudo = _leer_mm(lnk_b_fija_ref, "r_vastago_bisagra", 7.0)
+    l_bis = _leer_mm(lnk_b_fija_ref, "l_bisagra_fondo", 75.0)
+    e_ar = _leer_mm(lnk_b_fija_ref, "e_arandela_bisagra", 1.0)
+    h_ax = _leer_mm(lnk_b_fija_ref, "holgura_axial", 0.25)
+    gap_ar = e_ar + 2.0 * h_ax
+    l_nud = (l_bis - 4.0 * gap_ar) / 5.0
+    # Posición Y de las 2 bisagras por hoja: dentro de [-h_lado, +h_lado], despejando traba central (Y in [-16,+16])
+    y_bis = min(h_lado - 0.5 * l_bis - 6.0, max(0.55 * h_lado, 0.5 * l_bis + 18.0))
 
     rot_eje_y = App.Rotation(App.Vector(1, 0, 0), -90.0)
     rot_z_180 = App.Rotation(App.Vector(0, 0, 1), 180.0)
@@ -137,8 +146,8 @@ def main():
         "Joint_Puerta_Fondo_Der", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
         lnk_puerta_der, "LCS_Borde_Bisagra",
-        off1=App.Placement(App.Vector(h_lado, 0.0, -r_vastago), rot_eje_y),
-        off2=App.Placement(App.Vector(0.0, 0.0, -r_vastago), rot_eje_y),
+        off1=App.Placement(App.Vector(h_lado, 0.0, -r_nudo), rot_eje_y),
+        off2=App.Placement(App.Vector(0.0, 0.0, -r_nudo), rot_eje_y),
         propiedades_extra=lim_puerta,
     )
 
@@ -146,24 +155,50 @@ def main():
         "Joint_Puerta_Fondo_Izq", "Revolute",
         lnk_aro, "LCS_Cara_Inferior",
         lnk_puerta_izq, "LCS_Borde_Bisagra",
-        off1=App.Placement(App.Vector(-h_lado, 0.0, -r_vastago), rot_z_180.multiply(rot_eje_y)),
-        off2=App.Placement(App.Vector(0.0, 0.0, -r_vastago), rot_eje_y),
+        off1=App.Placement(App.Vector(-h_lado, 0.0, -r_nudo), rot_z_180.multiply(rot_eje_y)),
+        off2=App.Placement(App.Vector(0.0, 0.0, -r_nudo), rot_eje_y),
         propiedades_extra=lim_puerta,
     )
 
-    bisagras_pos = [
-        ("Bisagra_Fondo_06_Der_1",  h_lado,  y_bis,   0.0),
-        ("Bisagra_Fondo_06_Der_2",  h_lado, -y_bis,   0.0),
-        ("Bisagra_Fondo_06_Izq_1", -h_lado,  y_bis, 180.0),
-        ("Bisagra_Fondo_06_Izq_2", -h_lado, -y_bis, 180.0),
+    bisagras_spec = [
+        ("Der_1",  h_lado,  y_bis,   0.0, lnk_puerta_der,  y_bis),
+        ("Der_2",  h_lado, -y_bis,   0.0, lnk_puerta_der, -y_bis),
+        ("Izq_1", -h_lado,  y_bis, 180.0, lnk_puerta_izq, -y_bis),
+        ("Izq_2", -h_lado, -y_bis, 180.0, lnk_puerta_izq,  y_bis),
     ]
-    for nm_b, bx, by, bang in bisagras_pos:
-        lnk_b = lnk_bis_ref if nm_b == "Bisagra_Fondo_06_Der_1" else ens.asegurar_link(p("Bisagra_Fondo_06.FCStd"), nm_b)
+    for tag, bx, by, bang, lnk_puerta, by_local in bisagras_spec:
+        # Hoja fija soldada/abulonada a la cara inferior de Aro_Fondo_04
+        lnk_fija = lnk_b_fija_ref if tag == "Der_1" else ens.asegurar_link(p("Bisagra_06A_Hoja_Fija.FCStd"), f"Bisagra_06A_{tag}")
         ens.asegurar_junta(
-            f"Joint_{nm_b}", "Fixed",
+            f"Joint_Bisagra_Fija_{tag}", "Fixed",
             lnk_aro, "LCS_Cara_Inferior",
-            lnk_b, "LCS_Eje_Giro",
-            off1=App.Placement(App.Vector(bx, by, -r_vastago), App.Rotation(App.Vector(0, 0, 1), bang)),
+            lnk_fija, "LCS_Cara_Montaje",
+            off1=App.Placement(App.Vector(bx, by, 0.0), App.Rotation(App.Vector(0, 0, 1), bang)),
+        )
+        # Perno de acero SAE 1045 coaxial en la hoja fija
+        lnk_perno = ens.asegurar_link(p("Bisagra_06C_Perno.FCStd"), f"Bisagra_06C_{tag}")
+        ens.asegurar_junta(
+            f"Joint_Bisagra_Perno_{tag}", "Fixed",
+            lnk_fija, "LCS_Eje_Giro",
+            lnk_perno, "LCS_Eje_Giro",
+        )
+        # 4 arandelas antifricción de bronce SAE 841 en los intersticios de cada bisagra
+        for k in range(1, 5):
+            dy_w = (k * l_nud + (k - 1) * gap_ar + 0.5 * gap_ar) - 0.5 * l_bis
+            lnk_ar = ens.asegurar_link(p("Bisagra_06D_Arandela_Bronce.FCStd"), f"Bisagra_06D_{tag}_{k}")
+            ens.asegurar_junta(
+                f"Joint_Bisagra_Arandela_{tag}_{k}", "Fixed",
+                lnk_fija, "LCS_Eje_Giro",
+                lnk_ar, "LCS_Centro",
+                off1=App.Placement(App.Vector(0.0, dy_w, 0.0), App.Rotation()),
+            )
+        # Hoja móvil solidaria a Puerta_Fondo_05 (gira junto con la puerta alrededor del perno!)
+        lnk_movil = ens.asegurar_link(p("Bisagra_06B_Hoja_Movil.FCStd"), f"Bisagra_06B_{tag}")
+        ens.asegurar_junta(
+            f"Joint_Bisagra_Movil_{tag}", "Fixed",
+            lnk_puerta, "LCS_Borde_Bisagra",
+            lnk_movil, "LCS_Cara_Montaje",
+            off1=App.Placement(App.Vector(0.0, by_local, 0.0), App.Rotation()),
         )
 
     # =========================================================================

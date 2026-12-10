@@ -16,7 +16,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_int_tobera": {
       "valor_adoptado": 62.7,
@@ -31,7 +31,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "esp_refractario": {
       "valor_adoptado": 64.0,
@@ -47,7 +47,7 @@
         "Cuerpo_Cubilote_01",
         "Aro_Fondo_04"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "esp_chapa_virola": {
       "valor_adoptado": 3.2,
@@ -63,7 +63,7 @@
         "Cuerpo_Cubilote_01",
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_ext_virola": {
       "valor_adoptado": 454.4,
@@ -82,7 +82,7 @@
         "Caja_Viento_Toberas_09",
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "h_crisol": {
       "valor_adoptado": 280.0,
@@ -97,7 +97,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "h_util_cuba": {
       "valor_adoptado": 1450.0,
@@ -112,7 +112,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "n_toberas": {
       "valor_adoptado": 4.0,
@@ -128,7 +128,7 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_ext_tobera": {
       "valor_adoptado": 73.0,
@@ -144,7 +144,7 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "a_caja_viento": {
       "valor_adoptado": 265.536,
@@ -159,7 +159,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_conducto_aire": {
       "valor_adoptado": 134.4765,
@@ -174,7 +174,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "p_soplador_hp": {
       "valor_adoptado": 1.41,
@@ -189,7 +189,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "esp_arena_dilatacion": {
       "valor_adoptado": 15.0,
@@ -205,7 +205,7 @@
         "Cuerpo_Cubilote_01",
         "Aro_Fondo_04"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_int_virola": {
       "valor_adoptado": 448.0,
@@ -221,7 +221,7 @@
         "Cuerpo_Cubilote_01",
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "a_boca_carga": {
       "valor_adoptado": 1730.0,
@@ -236,7 +236,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_boca_carga": {
       "valor_adoptado": 220.0,
@@ -253,7 +253,7 @@
         "Tapa_Boca_Carga_10",
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_cubilote": {
       "valor_adoptado": 2200.0,
@@ -268,7 +268,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_tobera": {
       "valor_adoptado": 120.0,
@@ -283,7 +283,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_caja_viento": {
       "valor_adoptado": 3.2,
@@ -298,7 +298,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_colada": {
       "valor_adoptado": 30.0,
@@ -314,7 +314,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_canal_colada": {
       "valor_adoptado": 150.0,
@@ -330,7 +330,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "angulo_colada": {
       "valor_adoptado": 10.0,
@@ -346,7 +346,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_canal": {
       "valor_adoptado": 4.0,
@@ -362,7 +362,7 @@
         "Canal_Colada_07",
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "a_escoriadero": {
       "valor_adoptado": 120.0,
@@ -377,7 +377,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_escoriadero": {
       "valor_adoptado": 45.0,
@@ -393,7 +393,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_canal_escoriadero": {
       "valor_adoptado": 150.0,
@@ -408,7 +408,7 @@
       "piezas_destino": [
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "angulo_escoriadero": {
       "valor_adoptado": 10.0,
@@ -423,7 +423,7 @@
       "piezas_destino": [
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "lado_abertura_fondo": {
       "valor_adoptado": 200.0,
@@ -439,7 +439,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_tapa_fondo": {
       "valor_adoptado": 12.0,
@@ -455,7 +455,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_oreja_fondo": {
       "valor_adoptado": 30.0,
@@ -470,67 +470,73 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_bisagra_fondo": {
-      "valor_adoptado": 60.0,
+      "valor_adoptado": 75.0,
       "unidad": "mm",
-      "nominal_freecad": "60.00 mm",
+      "nominal_freecad": "75.00 mm",
       "valor_teorico": null,
-      "designacion_comercial": null,
-      "descripcion": "Longitud total de cada bisagra de puerta de fondo (2 unidades por hoja)",
+      "designacion_comercial": "Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+      "descripcion": "Largo comercial bisagra munición soldable (75×75×3 mm AR, 2 por hoja)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[geometria-solera-cama-arena]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
       "piezas_destino": [
-        "Bisagra_Fondo_06"
+        "Bisagra_06A_Hoja_Fija",
+        "Bisagra_06B_Hoja_Movil",
+        "Bisagra_06C_Perno"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_planchuela_bisagra": {
-      "valor_adoptado": 40.0,
+      "valor_adoptado": 37.5,
       "unidad": "mm",
-      "nominal_freecad": "40.00 mm",
+      "nominal_freecad": "37.50 mm",
       "valor_teorico": null,
-      "designacion_comercial": null,
-      "descripcion": "Largo radial de cada planchuela de fijación de la bisagra de fondo",
+      "designacion_comercial": "Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+      "descripcion": "Semiancho de ala comercial desde eje del perno (75/2 = 37.5 mm)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[geometria-solera-cama-arena]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
       "piezas_destino": [
-        "Bisagra_Fondo_06"
+        "Bisagra_06A_Hoja_Fija",
+        "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_planchuela_bisagra": {
-      "valor_adoptado": 8.0,
+      "valor_adoptado": 3.0,
       "unidad": "mm",
-      "nominal_freecad": "8.00 mm",
+      "nominal_freecad": "3.00 mm",
       "valor_teorico": null,
-      "designacion_comercial": null,
-      "descripcion": "Espesor de cada planchuela de fijación de la bisagra de fondo",
+      "designacion_comercial": "Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+      "descripcion": "Espesor comercial de chapa de ala reforzada (3.0 mm)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[geometria-solera-cama-arena]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
       "piezas_destino": [
-        "Bisagra_Fondo_06"
+        "Bisagra_06A_Hoja_Fija",
+        "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "r_vastago_bisagra": {
-      "valor_adoptado": 8.0,
+      "valor_adoptado": 7.0,
       "unidad": "mm",
-      "nominal_freecad": "8.00 mm",
+      "nominal_freecad": "7.00 mm",
       "valor_teorico": null,
-      "designacion_comercial": null,
-      "descripcion": "Radio exterior del buje/vástago de giro de la bisagra de fondo",
+      "designacion_comercial": "Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+      "descripcion": "Radio exterior del nudo/barril comercial (Ø14 mm)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
       "ref_wiki": "[[geometria-solera-cama-arena]]",
       "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
       "piezas_destino": [
-        "Bisagra_Fondo_06"
+        "Bisagra_06A_Hoja_Fija",
+        "Bisagra_06B_Hoja_Movil",
+        "Bisagra_06D_Arandela_Bronce"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "h_patas": {
       "valor_adoptado": 500.0,
@@ -545,7 +551,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_patas": {
       "valor_adoptado": 48.3,
@@ -560,7 +566,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_base_patas": {
       "valor_adoptado": 406.1,
@@ -575,7 +581,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_piso_patas": {
       "valor_adoptado": 606.1,
@@ -590,7 +596,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "d_chimenea": {
       "valor_adoptado": 160.0,
@@ -605,7 +611,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_campana": {
       "valor_adoptado": 350.0,
@@ -620,7 +626,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_campana": {
       "valor_adoptado": 3.2,
@@ -635,7 +641,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "e_tapa_carga": {
       "valor_adoptado": 6.35,
@@ -650,7 +656,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "dx_agarre_carga": {
       "valor_adoptado": 65.0,
@@ -665,7 +671,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "luz_guia_carga": {
       "valor_adoptado": 10.0,
@@ -680,7 +686,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
     },
     "l_guia_carga": {
       "valor_adoptado": 440.0,
@@ -695,8 +701,41 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-10T14:28:16"
+      "actualizado": "2026-12-10T14:45:37"
+    },
+    "d_perno_bisagra": {
+      "valor_adoptado": 8.0,
+      "unidad": "mm",
+      "nominal_freecad": "8.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR)",
+      "descripcion": "Diámetro nominal del perno pasante de acero SAE 1045 (Ø8 mm)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_06A_Hoja_Fija",
+        "Bisagra_06B_Hoja_Movil",
+        "Bisagra_06C_Perno",
+        "Bisagra_06D_Arandela_Bronce"
+      ],
+      "actualizado": "2026-12-10T14:45:37"
+    },
+    "e_arandela_bisagra": {
+      "valor_adoptado": 1.0,
+      "unidad": "mm",
+      "nominal_freecad": "1.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": "Arandela Bronce SAE 841 Ø14/Ø8.2×1 mm",
+      "descripcion": "Espesor de cada arandela/munición antifricción de bronce SAE 841 (×4)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[geometria-solera-cama-arena]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[geometria-solera-cama-arena]]",
+      "piezas_destino": [
+        "Bisagra_06D_Arandela_Bronce"
+      ],
+      "actualizado": "2026-12-10T14:45:37"
     }
   },
-  "ultima_actualizacion": "2026-12-10T14:28:16"
+  "ultima_actualizacion": "2026-12-10T14:45:37"
 }

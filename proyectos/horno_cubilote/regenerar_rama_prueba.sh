@@ -17,7 +17,10 @@ SCRIPTS_PIEZAS=(
     "proyectos/horno_cubilote/piezas/generar_pata_soporte_03.py"
     "proyectos/horno_cubilote/piezas/generar_aro_fondo_04.py"
     "proyectos/horno_cubilote/piezas/generar_puerta_fondo_05.py"
-    "proyectos/horno_cubilote/piezas/generar_bisagra_fondo_06.py"
+    "proyectos/horno_cubilote/piezas/generar_bisagra_06a_hoja_fija.py"
+    "proyectos/horno_cubilote/piezas/generar_bisagra_06b_hoja_movil.py"
+    "proyectos/horno_cubilote/piezas/generar_bisagra_06c_perno.py"
+    "proyectos/horno_cubilote/piezas/generar_bisagra_06d_arandela_bronce.py"
     "proyectos/horno_cubilote/piezas/generar_canal_colada_07.py"
     "proyectos/horno_cubilote/piezas/generar_canal_escoriadero_08.py"
     "proyectos/horno_cubilote/piezas/generar_caja_viento_toberas_09.py"
@@ -36,7 +39,8 @@ for s in "${SCRIPTS_PIEZAS[@]}"; do
     FORZAR=1 "${FC_CMD}" "${s}"
 done
 
-echo "=== 3/4 Regenerando ensamblaje nativo ==="
+echo "=== 3/4 Regenerando subensamblaje bisagra comercial + ensamblaje principal ==="
+FORZAR=1 "${FC_CMD}" "proyectos/horno_cubilote/ensamblajes/generar_subensamblaje_bisagra_06.py"
 FORZAR=1 "${FC_CMD}" "proyectos/horno_cubilote/ensamblajes/generar_ensamblaje_cubilote.py"
 
 echo "=== 4/4 Validando sólidos, planos IRAM e interfaces ==="
