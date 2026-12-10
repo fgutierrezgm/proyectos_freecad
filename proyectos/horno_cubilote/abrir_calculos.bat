@@ -20,11 +20,11 @@ if "%OBJETIVO%"=="" (
     )
 )
 
-REM Buscar .venv_calculos existente en carpeta actual o en raiz del repositorio
+REM Buscar .venv_calculos existente en carpeta actual o en raiz del repositorio (usa python -m marimo, inmune a renombres)
 for %%C in ("%DIR_ACTUAL%.venv_calculos" "%DIR_ACTUAL%..\.venv_calculos" "%DIR_ACTUAL%..\..\.venv_calculos") do (
-    if exist "%%~fC\Scripts\marimo.exe" (
+    if exist "%%~fC\Scripts\python.exe" (
         echo [Marimo] Usando entorno virtual: %%~fC
-        "%%~fC\Scripts\marimo.exe" edit "%OBJETIVO%"
+        "%%~fC\Scripts\python.exe" -m marimo edit "%OBJETIVO%"
         goto :eof
     )
 )
