@@ -3,7 +3,7 @@ id: MC_01_Demo_Integral_Cubilote
 tipo: memoria-calculo-espejo
 proyecto: horno_cubilote
 script_marimo: "calculos/01_demo_integral_cubilote.py"
-actualizado: "2026-12-10T14:57:37"
+actualizado: "2026-12-11T19:22:21"
 estado: calculado
 ---
 
@@ -11,13 +11,20 @@ estado: calculado
 
 > [!NOTE] Nota generada automáticamente desde Marimo
 > Fuente ejecutable: `proyectos/horno_cubilote/calculos/01_demo_integral_cubilote.py`.
-> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[relacion-area-toberas]]
+> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[fuente-tecnologia-fundicion-capello]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[presion-soplado-ventiladores]], [[relacion-area-toberas]], [[velocidad-aire-toberas]]
 
 ## Parámetros Exportados hacia FreeCAD
 
 | Alias CAD | Descripción | Valor Teórico | Valor Adoptado | Criterio / Estándar Comercial | Fundamento Atómico |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `d_int_crisol` | Diámetro interno libre del revestimiento refractario | — | **290.00 mm** | Directo de cálculo | [[comparativa-cubilotes-didacticos-construidos]] |
+| `d_int_crisol` | Diámetro interno libre del revestimiento refractario (Capello T. XIX: hasta 1600 mm) | — | **290.00 mm** | Directo de cálculo | [[comparativa-cubilotes-didacticos-construidos]] |
+| `esbeltez_cuba` | Relación de esbeltez útil H_util / D_int (Capello T. XIX: 5,0–7,0) | — | **5.00 ** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
+| `r_tob_objetivo` | Relación teórica objetivo A_tob / A_horno (rango clásico 0,15–0,25) | — | **0.20 ** | Directo de cálculo | [[relacion-area-toberas]] |
+| `q_esp_aire` | Caudal específico de aire comburente por m² de sección de crisol | — | **146.00 m³/(min·m²)** | Directo de cálculo | [[velocidad-aire-toberas]] |
+| `p_variador_hp` | Potencia nominal del variador de velocidad configurado | — | **2.00 HP** | 2 HP (1,5 kW — disponible cátedra) | [[fuente-catalogo-chicago-blower]] |
+| `dp_soplado_mmca` | Presión estática de soplado adoptada (Capello T. XIX: 200–1100 mmCA) | — | **400.00 mmCA** | Directo de cálculo | [[presion-soplado-ventiladores]] |
+| `d_salida_ventilador` | Diámetro equivalente de boca expelente del ventilador (Capello p. 206: A_tob ≥ 2×A_sal) | — | **80.00 mm** | Directo de cálculo | [[fuente-tecnologia-fundicion-capello]] |
+| `angulo_toberas` | Inclinación descendente de toberas hacia el interior [deg] (Capello p. 206, anti-reflujo) | — | **5.00 ** | Directo de cálculo | [[fuente-tecnologia-fundicion-capello]] |
 | `esp_refractario` | Espesor radial de pared refractaria | — | **64.00 mm** | Ladrillo refractario de canto / 1/4 (64 mm) | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
 | `esp_arena_dilatacion` | Holgura radial de arena seca para dilatación térmica del refractario | — | **15.00 mm** | Directo de cálculo | [[ladrillos-refractarios-cuna-silicosos]] |
 | `esp_chapa_virola` | Espesor radial de chapa de acero de la carcasa exterior | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[comparativa-cubilotes-didacticos-construidos]] |
@@ -28,14 +35,14 @@ estado: calculado
 | `a_boca_carga` | Cota Z inferior de la boca de carga (h_crisol + h_util_cuba) | — | **1730.00 mm** | Directo de cálculo | [[altura-puerta-carga-cubilote]] |
 | `l_boca_carga` | Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int) | — | **220.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
 | `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior) | — | **2200.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
-| `n_toberas` | Cantidad de toberas radiales equiespaciadas (4–6 recomendadas, orientadas a 45°) | — | **4.00 ** | Directo de cálculo | [[relacion-area-toberas]] |
+| `n_toberas` | Cantidad de toberas radiales equiespaciadas (4–12 según diámetro, orientadas a 180°/n) | — | **4.00 ** | Directo de cálculo | [[relacion-area-toberas]] |
 | `d_int_tobera` | Diámetro interno efectivo de cada tobera | 64.85 mm | **62.70 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
 | `d_ext_tobera` | Diámetro exterior del caño de tobera (alojamiento en virola) | — | **73.00 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
 | `l_tobera` | Longitud libre radial de cada caño de tobera entre virola y caja de viento | — | **120.00 mm** | Directo de cálculo | [[altura-y-distribucion-toberas]] |
 | `a_caja_viento` | Sección transversal mínima caja de viento (2.15 * A_tob) | — | **265.54 cm^2** | Directo de cálculo | [[fuente-cubilote-ingenieria-quimica]] |
 | `d_conducto_aire` | Diámetro mínimo conducto tangencial de entrada de aire (1.15 * A_tob) | — | **134.48 mm** | Directo de cálculo | [[fuente-cubilote-ingenieria-mecanica]] |
 | `e_caja_viento` | Espesor de pared del colector/caja de viento | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[fuente-cubilote-ingenieria-quimica]] |
-| `p_soplador_hp` | Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP) | — | **1.41 HP** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
+| `p_soplador_hp` | Potencia estimada en eje del ventilador (400 mmCA, η=60%, variador 2 HP) | — | **1.41 HP** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
 | `d_colada` | Diámetro interior de la piquera / boca de colada (-Y) | — | **30.00 mm** | Directo de cálculo | [[dec-orificio-sangrado-20-40mm]] |
 | `l_canal_colada` | Longitud inclinada del canal de colada | — | **150.00 mm** | Directo de cálculo | [[dec-orificio-sangrado-20-40mm]] |
 | `angulo_colada` | Inclinación descendente del canal de colada (grados) | — | **10.00 ** | Directo de cálculo | [[geometria-solera-cama-arena]] |
@@ -107,9 +114,9 @@ estado: calculado
 ## Flujo y Verificación
 ```mermaid
 flowchart LR
-S["Soplador<br/>Q = 9.64 m³/min"] --> C["Caño 2 1/2″ Sch 40 (IRAM 2502)<br/>4 × Øint 62.7 mm"]
+S["Soplador (1.41 / 2 HP)<br/>Q = 9.64 m³/min"] --> C["Caño 2 1/2″ Sch 40 (IRAM 2502)<br/>4 × Ø62.7 mm (5.0°↓) · k=2.46×"]
 C --> Z["Zona de Fusión<br/>v = 13.0 m/s"]
-style S fill:#262a32,stroke:#61afef,color:#d7dce5,stroke-width:1.5px
+style S fill:#222e27,stroke:#98c379,color:#d7dce5,stroke-width:2px
 style C fill:#262a32,stroke:#56b6c2,color:#d7dce5,stroke-width:1.5px
 style Z fill:#222e27,stroke:#98c379,color:#d7dce5,stroke-width:2px
 ```

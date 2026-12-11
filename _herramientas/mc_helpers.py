@@ -346,6 +346,76 @@ marimo-callout-output[data-kind*="danger"] {{ background-color: {p['callout_dang
 .markdown table tbody tr:nth-child(2n), .prose table tbody tr:nth-child(2n) {{ background-color: {zebra} !important; }}
 .katex, .katex-display {{ color: {p['texto_fuerte']} !important; }}
 
+/* Tabla editable de resumen final de parámetros (Slide 6) */
+.mc-param-wrap {{
+  max-height: 520px;
+  overflow-y: auto;
+  border: 1.5px solid {p['borde']};
+  border-radius: 10px;
+  background: {p['fondo']};
+}}
+.mc-param-table {{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87em;
+}}
+.mc-param-table thead th {{
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: {p['superficie2']} !important;
+  color: {p['texto_fuerte']} !important;
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 2px solid {p['azul']} !important;
+}}
+.mc-param-table td {{
+  padding: 5px 8px;
+  border-bottom: 1px solid {p['borde']};
+  vertical-align: middle;
+  color: {p['texto']};
+}}
+.mc-param-table tr.mc-group-row td {{
+  background: {p['superficie']} !important;
+  color: {p['titulo_h3']} !important;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-top: 1.5px solid {p['borde']};
+  border-bottom: 1.5px solid {p['borde']};
+}}
+.mc-param-table tr.mc-row-manual td {{
+  background: {p['callout_warn']} !important;
+}}
+.mc-param-input {{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}}
+.mc-param-input marimo-text {{
+  width: 104px;
+  display: inline-block;
+}}
+.mc-param-input marimo-text input {{
+  width: 100% !important;
+  padding: 3px 6px !important;
+  font-size: 0.92em !important;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border-radius: 5px !important;
+}}
+.mc-param-unit {{
+  font-size: 0.85em;
+  color: {p['gris']};
+  min-width: 34px;
+  white-space: nowrap;
+}}
+.mc-param-desc {{
+  font-size: 0.82em;
+  color: {p['gris']};
+  line-height: 1.25;
+  margin-top: 2px;
+}}
+
 /* Reglas automáticas de impresión (oceano_impresion — Guía Océano §9) */
 @media print {{
   :root, html, body, .light, .dark {{
@@ -549,26 +619,28 @@ def controles_sincronizados(
     """Genera slider grueso, slider fino e input numérico sincronizados al mismo estado."""
     sufijo = f" [{unidad}]" if unidad else ""
     val_actual = float(get_v())
+    min_eff = min(float(minimo), val_actual)
+    max_eff = max(float(maximo), val_actual)
 
     sl_grueso = mo.ui.slider(
-        start=minimo,
-        stop=maximo,
+        start=min_eff,
+        stop=max_eff,
         step=paso_grueso,
         value=val_actual,
         on_change=set_v,
         label=f"{nombre}{sufijo}",
     )
     sl_fino = mo.ui.slider(
-        start=minimo,
-        stop=maximo,
+        start=min_eff,
+        stop=max_eff,
         step=paso_fino,
         value=val_actual,
         on_change=set_v,
         label=f"Ajuste fino — {nombre}{sufijo}",
     )
     num_exacto = mo.ui.number(
-        start=minimo,
-        stop=maximo,
+        start=min_eff,
+        stop=max_eff,
         step=paso_fino,
         value=val_actual,
         on_change=set_v,
@@ -594,7 +666,7 @@ def controles_sincronizados(
 # 3. MÓDULO 3: ADOPCIÓN COMERCIAL ARGENTINA TRAZABLE (IRAM / DIN / MERCADO LOCAL)
 # ==============================================================================
 CATALOGOS_COMERCIALES_AR: dict[str, list[dict[str, Any]]] = {
-    # Caños de conducción / estructurales IRAM 2502 / ASTM A53 Sch 40 (mercado argentino)
+    # Caños de conducción / estructurales IRAM 2502 / ASTM A53 / ASME B36.10M Sch 40 (mercado argentino)
     "canos_acero_sch40": [
         {"designacion": 'Caño 3/4" Sch 40 (IRAM 2502)', "d_int_mm": 20.9, "d_ext_mm": 26.7, "esp_mm": 2.87},
         {"designacion": 'Caño 1" Sch 40 (IRAM 2502)', "d_int_mm": 26.6, "d_ext_mm": 33.4, "esp_mm": 3.38},
@@ -603,6 +675,15 @@ CATALOGOS_COMERCIALES_AR: dict[str, list[dict[str, Any]]] = {
         {"designacion": 'Caño 2" Sch 40 (IRAM 2502)', "d_int_mm": 52.5, "d_ext_mm": 60.3, "esp_mm": 3.91},
         {"designacion": 'Caño 2 1/2" Sch 40 (IRAM 2502)', "d_int_mm": 62.7, "d_ext_mm": 73.0, "esp_mm": 5.16},
         {"designacion": 'Caño 3" Sch 40 (IRAM 2502)', "d_int_mm": 77.9, "d_ext_mm": 88.9, "esp_mm": 5.49},
+        {"designacion": 'Caño 3 1/2" Sch 40 (ASTM A53)', "d_int_mm": 90.1, "d_ext_mm": 101.6, "esp_mm": 5.74},
+        {"designacion": 'Caño 4" Sch 40 (IRAM 2502)', "d_int_mm": 102.3, "d_ext_mm": 114.3, "esp_mm": 6.02},
+        {"designacion": 'Caño 5" Sch 40 (ASTM A53)', "d_int_mm": 128.2, "d_ext_mm": 141.3, "esp_mm": 6.55},
+        {"designacion": 'Caño 6" Sch 40 (IRAM 2502)', "d_int_mm": 154.1, "d_ext_mm": 168.3, "esp_mm": 7.11},
+        {"designacion": 'Caño 8" Sch 40 (ASTM A53)', "d_int_mm": 202.7, "d_ext_mm": 219.1, "esp_mm": 8.18},
+        {"designacion": 'Caño 10" Sch 40 (ASTM A53)', "d_int_mm": 254.5, "d_ext_mm": 273.1, "esp_mm": 9.27},
+        {"designacion": 'Caño 12" Sch 40 (ASTM A53)', "d_int_mm": 303.2, "d_ext_mm": 323.9, "esp_mm": 10.31},
+        {"designacion": 'Caño 14" Sch 40 (ASTM A53)', "d_int_mm": 333.4, "d_ext_mm": 355.6, "esp_mm": 11.13},
+        {"designacion": 'Caño 16" Sch 40 (ASTM A53)', "d_int_mm": 381.0, "d_ext_mm": 406.4, "esp_mm": 12.70},
     ],
     # Chapas de acero al carbono laminadas en caliente (LAC F-24) comerciales en Argentina
     "chapas_lac_f24": [
@@ -612,14 +693,43 @@ CATALOGOS_COMERCIALES_AR: dict[str, list[dict[str, Any]]] = {
         {"designacion": 'Chapa LAC 3/16" (4.75 mm)', "esp_mm": 4.75},
         {"designacion": 'Chapa LAC 1/4" (6.35 mm)', "esp_mm": 6.35},
         {"designacion": 'Chapa LAC 5/16" (7.94 mm)', "esp_mm": 7.94},
+        {"designacion": 'Chapa LAC 3/8" (9.53 mm)', "esp_mm": 9.53},
+        {"designacion": 'Chapa LAC 1/2" (12.70 mm)', "esp_mm": 12.70},
     ],
-    # Espesores típicos de revestimiento refractario sílico-aluminoso (ladrillo / monolítico)
+    # Espesores típicos de revestimiento refractario sílico-aluminoso (ladrillo / monolítico + Capello Tabla XIX)
     "refractario_espesores": [
         {"designacion": "Monolítico apisonado liviano (50 mm)", "esp_mm": 50.0},
         {"designacion": "Ladrillo refractario de canto / 1/4 (64 mm)", "esp_mm": 64.0},
         {"designacion": "Monolítico refractario estándar (80 mm)", "esp_mm": 80.0},
         {"designacion": "Monolítico refractario reforzado (100 mm)", "esp_mm": 100.0},
         {"designacion": "Ladrillo refractario media soga (114 mm)", "esp_mm": 114.0},
+        {"designacion": "Revestimiento Capello pequeño (150 mm)", "esp_mm": 150.0},
+        {"designacion": "Revestimiento Capello Ø500–550 (180 mm)", "esp_mm": 180.0},
+        {"designacion": "Revestimiento Capello Ø600–700 (200 mm)", "esp_mm": 200.0},
+        {"designacion": "Revestimiento Capello Ø800–1000 (220 mm)", "esp_mm": 220.0},
+        {"designacion": "Revestimiento Capello Ø1100–1300 (250 mm)", "esp_mm": 250.0},
+        {"designacion": "Revestimiento Capello Ø1400–1600 (300 mm)", "esp_mm": 300.0},
+    ],
+    # Variadores de frecuencia / potencia nominal de motor comercial en Argentina (WEG / Siemens / Schneider)
+    "variadores_potencia_hp": [
+        {"designacion": "1 HP (0,75 kW)", "hp": 1.0},
+        {"designacion": "1,5 HP (1,1 kW)", "hp": 1.5},
+        {"designacion": "2 HP (1,5 kW — disponible cátedra)", "hp": 2.0},
+        {"designacion": "3 HP (2,2 kW)", "hp": 3.0},
+        {"designacion": "5 HP (3,7 kW)", "hp": 5.0},
+        {"designacion": "7,5 HP (5,5 kW)", "hp": 7.5},
+        {"designacion": "10 HP (7,5 kW)", "hp": 10.0},
+        {"designacion": "15 HP (11 kW)", "hp": 15.0},
+        {"designacion": "20 HP (15 kW)", "hp": 20.0},
+        {"designacion": "25 HP (18,5 kW)", "hp": 25.0},
+        {"designacion": "30 HP (22 kW)", "hp": 30.0},
+        {"designacion": "40 HP (30 kW)", "hp": 40.0},
+        {"designacion": "50 HP (37 kW)", "hp": 50.0},
+        {"designacion": "60 HP (45 kW)", "hp": 60.0},
+        {"designacion": "75 HP (55 kW)", "hp": 75.0},
+        {"designacion": "100 HP (75 kW)", "hp": 100.0},
+        {"designacion": "125 HP (90 kW)", "hp": 125.0},
+        {"designacion": "150 HP (110 kW)", "hp": 150.0},
     ],
 }
 
@@ -804,6 +914,7 @@ def croquis_corte_cubilote_svg(
     n_toberas: int,
     tema: str = "oceano_oscuro",
     esp_arena_mm: float = 0.0,
+    angulo_toberas_deg: float = 0.0,
 ) -> LienzoSVG:
     """Dibuja un corte longitudinal paramétrico acotado del cubilote adaptado a la paleta activa."""
     svg = LienzoSVG(ancho=540, alto=490, tema=tema)
@@ -852,8 +963,27 @@ def croquis_corte_cubilote_svg(
 
     h_tob_px = max(d_tobera_mm * escala, 6.0)
     y_tob_sup = y_toberas - h_tob_px / 2
-    svg.rect(x_chapa_izq - 14, y_tob_sup, w_chapa + w_arena + w_refr + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
-    svg.rect(x_int_der, y_tob_sup, w_refr + w_arena + w_chapa + 14, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm")
+    l_tob_px = w_chapa + w_arena + w_refr + 14.0
+    ang_t = float(angulo_toberas_deg)
+    tt_tob = (
+        f"Toberas: {n_toberas} x Ø{d_tobera_mm:.1f} mm"
+        + (f" (inclinadas {ang_t:.1f}° hacia abajo)" if abs(ang_t) > 1e-3 else " (horizontales)")
+    )
+    if abs(ang_t) > 1e-3:
+        # Rotar alrededor de la boca interna (descendiendo hacia el eje central)
+        svg.elementos.append(
+            f'<g transform="rotate({ang_t:.1f} {x_int_izq:.1f} {y_toberas:.1f})">'
+            f'<rect x="{x_chapa_izq - 14:.1f}" y="{y_tob_sup:.1f}" width="{l_tob_px:.1f}" height="{h_tob_px:.1f}" '
+            f'fill="{p["callout_info"]}" stroke="{p["cian"]}" stroke-width="1.4"><title>{_html.escape(tt_tob)}</title></rect></g>'
+        )
+        svg.elementos.append(
+            f'<g transform="rotate({-ang_t:.1f} {x_int_der:.1f} {y_toberas:.1f})">'
+            f'<rect x="{x_int_der:.1f}" y="{y_tob_sup:.1f}" width="{l_tob_px:.1f}" height="{h_tob_px:.1f}" '
+            f'fill="{p["callout_info"]}" stroke="{p["cian"]}" stroke-width="1.4"><title>{_html.escape(tt_tob)}</title></rect></g>'
+        )
+    else:
+        svg.rect(x_chapa_izq - 14, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
+        svg.rect(x_int_der, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
 
     svg.linea_eje(cx, y_tope - 18, cx, y_base + 28)
 
@@ -867,11 +997,12 @@ def croquis_corte_cubilote_svg(
     svg.cota_vertical(x_chapa_izq - 14, x_chapa_izq - 46, y_toberas, y_base, f"h crisol = {h_crisol_mm:.0f} mm")
 
     txt_arena = f" | Arena: {esp_arena_mm:.0f} mm" if esp_arena_mm > 0 else ""
+    txt_inc = f" ({ang_t:.1f}°↓)" if abs(ang_t) > 1e-3 else ""
     svg.texto(
         270,
         482,
-        f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm | Refract.: {esp_refr_mm:.0f} mm{txt_arena} | Chapa: {esp_chapa_mm:.2f} mm",
-        size=10.0,
+        f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm{txt_inc} | Refract.: {esp_refr_mm:.0f} mm{txt_arena} | Chapa: {esp_chapa_mm:.2f} mm",
+        size=9.7,
         color=p["texto"],
     )
     return svg
@@ -1006,6 +1137,216 @@ class RegistroMemoria:
             f"`PROYECTO={self.proyecto} python3 _herramientas/sincronizar_calculos.py --aplicar`"
         )
         return "\n".join(lineas)
+
+    def tabla_editable_parametros(
+        self,
+        mo: Any,
+        setters_maestros: dict[str, Callable[[float], None]],
+        get_overrides: Callable[[], dict[str, float]],
+        set_overrides: Callable[[dict[str, float]], None],
+        tema: str = "oceano_oscuro",
+        grupos: list[tuple[str, list[str]]] | None = None,
+    ) -> Any:
+        """Renderiza el resumen final interactivo donde CADA parámetro tiene su cuadro de texto editable.
+
+        - Presionar Enter o salir del cuadro aplica el nuevo número (acepta punto o coma decimal).
+        - Vaciar el cuadro de un parámetro editado manualmente restaura su valor de fórmula.
+        - Los parámetros maestros sincronizan bidireccionalmente los sliders de toda la memoria;
+          los derivados/secundarios aplican un override en cascada sobre los cálculos y FreeCAD.
+        """
+        t = normalizar_tema(tema)
+        p_col = PALETAS_OCEANO[t]
+        overrides = dict(get_overrides() or {})
+
+        # Agrupar hallazgos de scripts CAD por alias para evitar filas duplicadas
+        cad_por_alias: dict[str, list[dict[str, Any]]] = {}
+        for d in self._leer_dims_piezas():
+            cad_por_alias.setdefault(d["alias"], []).append(d)
+
+        def _parsear_num(raw: Any) -> float | None:
+            s = str(raw if raw is not None else "").strip()
+            if not s:
+                return None
+            m = re.search(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", s.replace(",", "."))
+            if not m:
+                return None
+            try:
+                return float(m.group(0))
+            except ValueError:
+                return None
+
+        def _fmt_val(v: float) -> str:
+            if abs(v - round(v)) < 1e-6:
+                return f"{int(round(v))}"
+            return f"{v:.4f}".rstrip("0").rstrip(".")
+
+        def _make_handler(alias_k: str, val_actual: float) -> Callable[[str], None]:
+            def _on_change(nuevo_txt: str) -> None:
+                s = str(nuevo_txt if nuevo_txt is not None else "").strip()
+                if not s:
+                    cur = dict(get_overrides() or {})
+                    if alias_k in cur:
+                        cur.pop(alias_k, None)
+                        set_overrides(cur)
+                    return
+                val = _parsear_num(s)
+                if val is None or abs(val - float(val_actual)) <= 1e-6:
+                    return
+                if alias_k in setters_maestros:
+                    cur = dict(get_overrides() or {})
+                    if alias_k in cur:
+                        cur.pop(alias_k, None)
+                        set_overrides(cur)
+                    setters_maestros[alias_k](val)
+                else:
+                    cur = dict(get_overrides() or {})
+                    cur[alias_k] = val
+                    set_overrides(cur)
+
+            return _on_change
+
+        # Construir orden agrupado garantizando que TODOS los parámetros registrados aparezcan
+        secciones: list[tuple[str, list[str]]] = []
+        vistos: set[str] = set()
+        for titulo_g, aliases_g in (grupos or []):
+            presentes = [a for a in aliases_g if a in self.parametros and a not in vistos]
+            if presentes:
+                secciones.append((titulo_g, presentes))
+                vistos.update(presentes)
+        restantes = [a for a in self.parametros if a not in vistos]
+        if restantes:
+            secciones.append(("Otros parámetros registrados" if secciones else "Parámetros de la memoria", restantes))
+
+        widgets: dict[str, Any] = {}
+        filas_html: list[str] = []
+
+        def _esc(txt: Any) -> str:
+            return _html.escape(str(txt)).replace("{", "&#123;").replace("}", "&#125;")
+
+        for titulo_sec, lista_aliases in secciones:
+            filas_html.append(
+                f'<tr class="mc-group-row"><td colspan="5">{_esc(titulo_sec)} ({len(lista_aliases)})</td></tr>'
+            )
+            for alias in lista_aliases:
+                par = self.parametros[alias]
+                es_manual = alias in overrides
+                es_maestro = alias in setters_maestros
+                val_str = _fmt_val(par.valor_adoptado)
+                widgets[alias] = mo.ui.text(
+                    value=val_str,
+                    placeholder=val_str,
+                    debounce=True,
+                    on_change=_make_handler(alias, par.valor_adoptado),
+                )
+
+                info_cad = cad_por_alias.get(alias, [])
+                if info_cad:
+                    scripts_txt = ", ".join(
+                        sorted({it["script"].replace("generar_", "").replace(".py", "") for it in info_cad})
+                    )
+                    cad_vals = sorted({it["cad_actual"] for it in info_cad})
+                    cad_actual_str = cad_vals[0] if len(cad_vals) == 1 else " / ".join(cad_vals[:2])
+                    max_delta = max(
+                        (abs(it["delta"]) for it in info_cad if it["delta"] is not None),
+                        default=0.0,
+                    )
+                    delta_rep = next(
+                        (it["delta"] for it in info_cad if it["delta"] is not None and abs(it["delta"]) == max_delta),
+                        None,
+                    )
+                    delta_txt = f"{delta_rep:+.2f}" if delta_rep is not None else "—"
+                    retocado_cad = any(it["origen_cad"] == "usuario" for it in info_cad)
+                    if retocado_cad:
+                        est_cad = "⚠️ Retocado en CAD"
+                    elif max_delta > 1e-3:
+                        est_cad = "🔄 Pendiente CAD"
+                    else:
+                        est_cad = "✅ Sincronizado"
+                    col_cad = (
+                        f'<code>{_esc(cad_actual_str)}</code>'
+                        f'<div class="mc-param-desc">{_esc(scripts_txt)}</div>'
+                    )
+                else:
+                    dest_txt = ", ".join(par.piezas_destino) if par.piezas_destino else "Cálculo / verificación"
+                    delta_txt = "—"
+                    est_cad = "📐 Memoria"
+                    col_cad = f'<div class="mc-param-desc">{_esc(dest_txt)}</div>'
+
+                if es_manual:
+                    badge_src = (
+                        f'<span style="display:inline-block; padding:1px 6px; border-radius:999px; '
+                        f'font-size:0.8em; font-weight:700; color:{p_col["amarillo"]}; '
+                        f'border:1px solid {p_col["amarillo"]};">✏️ Manual</span>'
+                    )
+                elif es_maestro:
+                    badge_src = (
+                        f'<span style="display:inline-block; padding:1px 6px; border-radius:999px; '
+                        f'font-size:0.8em; font-weight:600; color:{p_col["cian"]}; '
+                        f'border:1px solid {p_col["cian"]};">⚙️ Maestro</span>'
+                    )
+                else:
+                    badge_src = (
+                        f'<span style="display:inline-block; padding:1px 6px; border-radius:999px; '
+                        f'font-size:0.8em; color:{p_col["gris"]}; '
+                        f'border:1px solid {p_col["borde"]};">ƒ Calculado</span>'
+                    )
+
+                cls_tr = ' class="mc-row-manual"' if es_manual else ""
+                unidad_disp = _esc(par.unidad) if par.unidad else ""
+                filas_html.append(
+                    f"<tr{cls_tr}>"
+                    f"<td><code>{_esc(alias)}</code>"
+                    f'<div class="mc-param-desc">{_esc(par.descripcion)}</div></td>'
+                    f'<td><div class="mc-param-input">{{{alias}}}'
+                    f'<span class="mc-param-unit">{unidad_disp}</span></div></td>'
+                    f"<td>{col_cad}</td>"
+                    f'<td style="text-align:right; font-variant-numeric:tabular-nums;"><code>{_esc(delta_txt)}</code></td>'
+                    f"<td>{badge_src}<div class=\"mc-param-desc\">{_esc(est_cad)}</div></td>"
+                    f"</tr>"
+                )
+
+        html_str = (
+            '<div class="mc-param-wrap">'
+            '<table class="mc-param-table">'
+            "<thead><tr>"
+            '<th style="width:35%;">Parámetro (alias y descripción)</th>'
+            '<th style="width:20%;">Valor editable</th>'
+            '<th style="width:21%;">Valor en CAD / destino</th>'
+            '<th style="width:9%; text-align:right;">Δ</th>'
+            '<th style="width:15%;">Origen / Estado</th>'
+            "</tr></thead>"
+            "<tbody>"
+            + "".join(filas_html)
+            + "</tbody></table></div>"
+        )
+
+        tabla_batch = mo.ui.batch(mo.Html(html_str), widgets)
+        n_manuales = len(overrides)
+        n_tot = len(self.parametros)
+
+        btn_reset = mo.ui.button(
+            label=(
+                f"Restaurar valores calculados ({n_manuales} edición manual)"
+                if n_manuales == 1
+                else f"Restaurar valores calculados ({n_manuales} ediciones manuales)"
+            ),
+            kind="warn" if n_manuales > 0 else "neutral",
+            disabled=(n_manuales == 0),
+            on_click=lambda _: set_overrides({}),
+        )
+
+        encabezado = mo.hstack(
+            [
+                mo.md(
+                    f"**Resumen final editable ({n_tot} parámetros SSOT):** escribí el valor deseado en cualquier cuadro y presioná **Enter** (o hacé clic afuera) para recalcular en cascada toda la memoria. Dejá un cuadro vacío para volver a la fórmula."
+                ),
+                btn_reset,
+            ],
+            justify="space-between",
+            align="center",
+            gap=1,
+        )
+        return mo.vstack([encabezado, tabla_batch], gap=0.6)
 
     def guardar_json_y_obsidian(
         self,

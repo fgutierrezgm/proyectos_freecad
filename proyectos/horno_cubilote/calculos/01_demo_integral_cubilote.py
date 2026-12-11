@@ -60,24 +60,145 @@ def _(mch, mo):
         "refractario": "Ladrillo refractario de canto / 1/4 (64 mm)",
         "chapa": 'Chapa LAC 1/8" (3.20 mm)',
         "modo_cano": "Automático (caño Sch 40 más cercano)",
+        "p_variador_hp": 2.0,
+        "dp_soplado_mmca": 400.0,
+        "d_salida_ventilador": 80.0,
+        "angulo_toberas": 5.0,
+        "overrides": {},
     }
     # FIN_VALORES_VIVOS
 
     sw_tema = mch.selector_tema(mo, tema_por_defecto=str(VALORES_INICIALES.get("tema", "oceano_oscuro")))
 
-    # Estados reactivos compartidos (permiten tener sliders gruesos y finos sincronizados en varias slides)
-    get_d_int, set_d_int = mch.crear_estado_param(mo, VALORES_INICIALES["d_int"])
-    get_r_tob, set_r_tob = mch.crear_estado_param(mo, VALORES_INICIALES["r_tob"])
-    get_q_esp, set_q_esp = mch.crear_estado_param(mo, VALORES_INICIALES["q_esp"])
-    get_esbeltez, set_esbeltez = mch.crear_estado_param(mo, VALORES_INICIALES["esbeltez"])
+    # Diccionario central de ediciones manuales desde el resumen final de parámetros (Slide 6)
+    get_overrides, set_overrides = mo.state(dict(VALORES_INICIALES.get("overrides", {})))
+
+    def _limpiar_override(*claves):
+        cur = dict(get_overrides() or {})
+        cambio = False
+        for c in claves:
+            if c in cur:
+                cur.pop(c, None)
+                cambio = True
+        if cambio:
+            set_overrides(cur)
+
+    # Estados reactivos compartidos (sincronizan Slide 1, slides de gráficos y tabla editable final)
+    get_d_int, _set_d_int_raw = mch.crear_estado_param(mo, VALORES_INICIALES["d_int"])
+    get_r_tob, _set_r_tob_raw = mch.crear_estado_param(mo, VALORES_INICIALES["r_tob"])
+    get_q_esp, _set_q_esp_raw = mch.crear_estado_param(mo, VALORES_INICIALES["q_esp"])
+    get_esbeltez, _set_esbeltez_raw = mch.crear_estado_param(mo, VALORES_INICIALES["esbeltez"])
+    get_n_tob, _set_n_tob_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES["n_toberas"]))
+    get_h_crisol, _set_h_crisol_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES["h_crisol"]))
+    get_e_arena, _set_e_arena_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES.get("e_arena", 15)))
+    get_p_var, _set_p_var_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES.get("p_variador_hp", 2.0)))
+    get_dp_sop, _set_dp_sop_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES.get("dp_soplado_mmca", 400.0)))
+    get_d_sal_vent, _set_d_sal_vent_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES.get("d_salida_ventilador", 80.0)))
+    get_ang_tob, _set_ang_tob_raw = mch.crear_estado_param(mo, float(VALORES_INICIALES.get("angulo_toberas", 5.0)))
+
+    def set_d_int(v):
+        if v is not None and float(v) >= 50.0:
+            _set_d_int_raw(float(v))
+
+    def set_r_tob(v):
+        if v is not None and 0.02 <= float(v) <= 0.80:
+            _set_r_tob_raw(float(v))
+
+    def set_q_esp(v):
+        if v is not None and float(v) >= 10.0:
+            _set_q_esp_raw(float(v))
+
+    def set_esbeltez(v):
+        if v is not None and float(v) >= 1.0:
+            _limpiar_override("h_util_cuba")
+            _set_esbeltez_raw(float(v))
+
+    def set_n_tob(v):
+        if v is not None and int(round(float(v))) >= 1:
+            _set_n_tob_raw(float(int(round(float(v)))))
+
+    def set_h_crisol(v):
+        if v is not None and float(v) >= 50.0:
+            _set_h_crisol_raw(float(v))
+
+    def set_e_arena(v):
+        if v is not None and float(v) >= 0.0:
+            _set_e_arena_raw(float(v))
+
+    def set_p_var(v):
+        if v is not None and float(v) > 0.0:
+            _set_p_var_raw(float(v))
+
+    def set_dp_sop(v):
+        if v is not None and float(v) >= 50.0:
+            _set_dp_sop_raw(float(v))
+
+    def set_d_sal_vent(v):
+        if v is not None and float(v) >= 10.0:
+            _set_d_sal_vent_raw(float(v))
+
+    def set_ang_tob(v):
+        if v is not None:
+            _set_ang_tob_raw(max(0.0, min(45.0, float(v))))
+
+    # Estados de selectores comerciales (evitan reinicio de dropdowns al re-ejecutarse Slide 1)
+    _map_refr = {it["designacion"]: float(it["esp_mm"]) for it in mch.CATALOGOS_COMERCIALES_AR["refractario_espesores"]}
+    _map_chapa = {it["designacion"]: float(it["esp_mm"]) for it in mch.CATALOGOS_COMERCIALES_AR["chapas_lac_f24"]}
+    _map_cano = {"Automático (caño Sch 40 más cercano)": -1} | {
+        it["designacion"]: idx for idx, it in enumerate(mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"])
+    }
+    get_refr_key, set_refr_key = mo.state(str(VALORES_INICIALES["refractario"]))
+    get_chapa_key, set_chapa_key = mo.state(str(VALORES_INICIALES["chapa"]))
+    get_cano_key, set_cano_key = mo.state(str(VALORES_INICIALES["modo_cano"]))
+
+    def on_change_refr(val_mm):
+        k = next((nm for nm, v in _map_refr.items() if abs(v - float(val_mm)) < 1e-6), None)
+        if k:
+            set_refr_key(k)
+        _limpiar_override("esp_refractario")
+
+    def on_change_chapa(val_mm):
+        k = next((nm for nm, v in _map_chapa.items() if abs(v - float(val_mm)) < 1e-6), None)
+        if k:
+            set_chapa_key(k)
+        _limpiar_override("esp_chapa_virola")
+
+    def on_change_cano(val_idx):
+        k = next((nm for nm, v in _map_cano.items() if int(v) == int(val_idx)), None)
+        if k:
+            set_cano_key(k)
+        _limpiar_override("d_int_tobera", "d_ext_tobera")
+
     return (
         VALORES_INICIALES,
+        get_ang_tob,
+        get_cano_key,
+        get_chapa_key,
         get_d_int,
+        get_d_sal_vent,
+        get_dp_sop,
+        get_e_arena,
         get_esbeltez,
+        get_h_crisol,
+        get_n_tob,
+        get_overrides,
+        get_p_var,
         get_q_esp,
         get_r_tob,
+        get_refr_key,
+        on_change_cano,
+        on_change_chapa,
+        on_change_refr,
+        set_ang_tob,
         set_d_int,
+        set_d_sal_vent,
+        set_dp_sop,
+        set_e_arena,
         set_esbeltez,
+        set_h_crisol,
+        set_n_tob,
+        set_overrides,
+        set_p_var,
         set_q_esp,
         set_r_tob,
         sw_tema,
@@ -86,65 +207,138 @@ def _(mch, mo):
 
 @app.cell
 def _(
-    VALORES_INICIALES,
+    get_ang_tob,
+    get_cano_key,
+    get_chapa_key,
     get_d_int,
+    get_d_sal_vent,
+    get_dp_sop,
+    get_e_arena,
     get_esbeltez,
+    get_h_crisol,
+    get_n_tob,
+    get_p_var,
     get_q_esp,
     get_r_tob,
+    get_refr_key,
     mch,
     mo,
+    on_change_cano,
+    on_change_chapa,
+    on_change_refr,
+    set_ang_tob,
     set_d_int,
+    set_d_sal_vent,
+    set_dp_sop,
+    set_e_arena,
     set_esbeltez,
+    set_h_crisol,
+    set_n_tob,
+    set_p_var,
     set_q_esp,
     set_r_tob,
     sw_tema,
 ):
-    # Slide 1: Portada y Controles Maestros (ajuste grueso)
+    # Slide 1: Portada y Controles Maestros (rango completo Capello Tabla XIX hasta D_int = 1600 mm)
     ctrl_d_s1 = mch.controles_sincronizados(
-        mo, get_d_int, set_d_int, "Diámetro interno crisol D_int", 160, 450, paso_grueso=10, paso_fino=1, unidad="mm"
+        mo, get_d_int, set_d_int, "Diámetro interno crisol D_int (Capello T. XIX)", 160, 1600, paso_grueso=10, paso_fino=1, unidad="mm"
     )
     ctrl_r_s1 = mch.controles_sincronizados(
         mo, get_r_tob, set_r_tob, "Relación área toberas (A_tob / A_horno)", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
     )
     ctrl_q_s1 = mch.controles_sincronizados(
-        mo, get_q_esp, set_q_esp, "Caudal específico aire q_esp", 50, 150, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+        mo, get_q_esp, set_q_esp, "Caudal específico aire q_esp", 50, 180, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
     )
     ctrl_esb_s1 = mch.controles_sincronizados(
-        mo, get_esbeltez, set_esbeltez, "Esbeltez altura útil (H_util / D_int)", 3.0, 6.5, paso_grueso=0.2, paso_fino=0.05
+        mo, get_esbeltez, set_esbeltez, "Esbeltez altura útil (H_util / D_int)", 3.0, 7.5, paso_grueso=0.2, paso_fino=0.05
     )
 
+    _n_cur = int(round(get_n_tob()))
     sl_n_toberas = mo.ui.slider(
-        start=2, stop=8, step=1, value=int(VALORES_INICIALES["n_toberas"]), label="Cantidad de toberas n"
+        start=min(2, _n_cur),
+        stop=max(12, _n_cur),
+        step=1,
+        value=_n_cur,
+        on_change=set_n_tob,
+        label="Cantidad de toberas n (2–12, Capello p. 204)",
     )
+    _hc_cur = float(get_h_crisol())
     sl_h_crisol = mo.ui.slider(
-        start=180,
-        stop=450,
-        step=10,
-        value=int(VALORES_INICIALES["h_crisol"]),
+        start=min(150.0, _hc_cur),
+        stop=max(1300.0, _hc_cur),
+        step=10.0,
+        value=_hc_cur,
+        on_change=set_h_crisol,
         label="Altura de crisol bajo toberas h_crisol [mm]",
     )
+    _ea_cur = float(get_e_arena())
     sl_e_arena = mo.ui.slider(
-        start=0,
-        stop=30,
-        step=5,
-        value=int(VALORES_INICIALES.get("e_arena", 15)),
+        start=min(0.0, _ea_cur),
+        stop=max(40.0, _ea_cur),
+        step=5.0,
+        value=_ea_cur,
+        on_change=set_e_arena,
         label="Junta dilatación arena seca e_arena [mm]",
     )
+    _dp_cur = float(get_dp_sop())
+    sl_dp_soplado = mo.ui.slider(
+        start=min(150.0, _dp_cur),
+        stop=max(1200.0, _dp_cur),
+        step=25.0,
+        value=_dp_cur,
+        on_change=set_dp_sop,
+        label="Presión estática de soplado ΔP [mmCA]",
+    )
+    _dsv_cur = float(get_d_sal_vent())
+    sl_d_sal_vent = mo.ui.slider(
+        start=min(40.0, _dsv_cur),
+        stop=max(600.0, _dsv_cur),
+        step=5.0,
+        value=_dsv_cur,
+        on_change=set_d_sal_vent,
+        label="Ø boca expelente ventilador (Capello p. 206) [mm]",
+    )
+    _ang_cur = float(get_ang_tob())
+    sl_ang_tob = mo.ui.slider(
+        start=min(0.0, _ang_cur),
+        stop=max(15.0, _ang_cur),
+        step=0.5,
+        value=_ang_cur,
+        on_change=set_ang_tob,
+        label="Inclinación descendente toberas (Capello p. 206) [°]",
+    )
+
+    _pvar_cur = float(get_p_var())
+    _opts_var = {it["designacion"]: float(it["hp"]) for it in mch.CATALOGOS_COMERCIALES_AR["variadores_potencia_hp"]}
+    _etq_var = next((k for k, v in _opts_var.items() if abs(v - _pvar_cur) < 1e-6), None)
+    if _etq_var is None:
+        _etq_var = f"{_pvar_cur:g} HP (personalizado)"
+        _opts_var = {_etq_var: _pvar_cur} | _opts_var
+    dd_variador = mo.ui.dropdown(
+        options=_opts_var,
+        value=_etq_var,
+        on_change=set_p_var,
+        label="Variador de velocidad disponible [HP]",
+    )
+
     dd_refractario = mo.ui.dropdown(
         options={it["designacion"]: it["esp_mm"] for it in mch.CATALOGOS_COMERCIALES_AR["refractario_espesores"]},
-        value=str(VALORES_INICIALES["refractario"]),
+        value=str(get_refr_key()),
+        on_change=on_change_refr,
         label="Revestimiento refractario",
     )
     dd_chapa = mo.ui.dropdown(
         options={it["designacion"]: it["esp_mm"] for it in mch.CATALOGOS_COMERCIALES_AR["chapas_lac_f24"]},
-        value=str(VALORES_INICIALES["chapa"]),
+        value=str(get_chapa_key()),
+        on_change=on_change_chapa,
         label="Chapa virola exterior (mercado AR)",
     )
     dd_modo_cano = mo.ui.dropdown(
         options={"Automático (caño Sch 40 más cercano)": -1}
         | {it["designacion"]: idx for idx, it in enumerate(mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"])},
-        value=str(VALORES_INICIALES["modo_cano"]),
-        label="Criterio caño comercial para toberas",
+        value=str(get_cano_key()),
+        on_change=on_change_cano,
+        label="Criterio caño comercial para toberas (3/4\" a 16\" Sch 40)",
     )
 
     mo.vstack(
@@ -161,19 +355,41 @@ def _(
                 """
                 **Ecosistema Marimo + Obsidian (Zettelkasten) + FreeCAD**
 
-                > **Tip de presentación:** presioná `Ctrl + .` para ver como aplicación limpia y probá cambiar el diseño arriba a la derecha a **Slides**. Los controles de ajuste fino en las diapositivas de gráficos están **sincronizados bidireccionalmente** con estos controles maestros.
+                > **Tip de presentación:** presioná `Ctrl + .` para ver como aplicación limpia y probá cambiar el diseño arriba a la derecha a **Slides**. Los controles de ajuste fino en las diapositivas de gráficos y los cuadros editables del resumen final están **sincronizados bidireccionalmente** con estos controles maestros.
                 """
             ),
             mo.hstack(
                 [
-                    mo.vstack([mo.md("### Parámetros térmicos / geométricos"), ctrl_d_s1.grueso, ctrl_esb_s1.grueso, ctrl_r_s1.grueso, ctrl_q_s1.grueso]),
-                    mo.vstack([mo.md("### Configuración constructiva y comercial"), sl_n_toberas, sl_h_crisol, sl_e_arena, dd_refractario, dd_chapa, dd_modo_cano]),
+                    mo.vstack(
+                        [
+                            mo.md("### Parámetros térmicos, geométricos y soplado"),
+                            ctrl_d_s1.grueso,
+                            ctrl_esb_s1.grueso,
+                            ctrl_r_s1.grueso,
+                            ctrl_q_s1.grueso,
+                            sl_dp_soplado,
+                            sl_d_sal_vent,
+                            sl_ang_tob,
+                        ]
+                    ),
+                    mo.vstack(
+                        [
+                            mo.md("### Configuración constructiva, variador y comercial"),
+                            sl_n_toberas,
+                            sl_h_crisol,
+                            sl_e_arena,
+                            dd_variador,
+                            dd_refractario,
+                            dd_chapa,
+                            dd_modo_cano,
+                        ]
+                    ),
                 ],
                 gap=2,
             ),
         ]
     )
-    return dd_chapa, dd_modo_cano, dd_refractario, sl_e_arena, sl_h_crisol, sl_n_toberas
+    return dd_chapa, dd_modo_cano, dd_refractario, dd_variador
 
 
 @app.cell
@@ -182,45 +398,62 @@ def _(
     dd_chapa,
     dd_modo_cano,
     dd_refractario,
+    get_ang_tob,
     get_d_int,
+    get_d_sal_vent,
+    get_dp_sop,
+    get_e_arena,
     get_esbeltez,
+    get_h_crisol,
+    get_n_tob,
+    get_overrides,
+    get_p_var,
     get_q_esp,
     get_r_tob,
     mch,
     mo,
     np,
     plt,
-    sl_e_arena,
-    sl_h_crisol,
-    sl_n_toberas,
     sw_tema,
 ):
     # Tema activo de la Familia Océano (4 paletas) aplicado a CSS y Matplotlib
     tema_css, nombre_tema, paleta = mch.aplicar_tema(mo, tema=sw_tema.value, plt=plt)
     es_oscuro = bool(paleta["es_oscuro"])
 
+    # Ediciones manuales desde el resumen final de parámetros (Slide 6)
+    _ovr = dict(get_overrides() or {})
+
+    def _ov(alias, valor_calc):
+        return float(_ovr[alias]) if alias in _ovr else float(valor_calc)
+
     # Núcleo de cálculo con unidades físicas verificadas (pint) + adopción comercial
-    D_int = Q_(get_d_int(), "mm")
+    D_int = Q_(float(get_d_int()), "mm")
     r_tob = float(get_r_tob())
-    q_esp = Q_(get_q_esp(), "m**3 / (min * m**2)")
+    q_esp = Q_(float(get_q_esp()), "m**3 / (min * m**2)")
     esbeltez = float(get_esbeltez())
-    n_tob = int(sl_n_toberas.value)
-    h_crisol = Q_(sl_h_crisol.value, "mm")
-    esp_arena = Q_(sl_e_arena.value, "mm")
-    esp_refr = Q_(dd_refractario.value, "mm")
-    esp_chapa = Q_(dd_chapa.value, "mm")
+    n_tob = max(1, int(round(float(get_n_tob()))))
+    h_crisol = Q_(float(get_h_crisol()), "mm")
+    esp_arena = Q_(float(get_e_arena()), "mm")
+    P_variador_hp = float(get_p_var())
+    dP_soplado_mmca = float(get_dp_sop())
+    d_salida_vent = Q_(float(get_d_sal_vent()), "mm")
+    angulo_toberas = float(get_ang_tob())
+
+    esp_refr = Q_(_ov("esp_refractario", dd_refractario.value), "mm")
+    esp_chapa = Q_(_ov("esp_chapa_virola", dd_chapa.value), "mm")
 
     # 1. Sección del horno, altura útil y capas radiales (Refractario + Junta Arena + Chapa)
     A_horno = (np.pi * (D_int / 2) ** 2).to("cm**2")
-    H_util = (esbeltez * D_int).to("mm")
-    D_int_virola = (D_int + 2 * (esp_refr + esp_arena)).to("mm")
-    D_ext_virola = (D_int_virola + 2 * esp_chapa).to("mm")
+    H_util = Q_(_ov("h_util_cuba", (esbeltez * D_int).to("mm").magnitude), "mm")
+    esbeltez_real = float((H_util / D_int).to("dimensionless").magnitude)
+    D_int_virola = Q_(_ov("d_int_virola", (D_int + 2 * (esp_refr + esp_arena)).to("mm").magnitude), "mm")
+    D_ext_virola = Q_(_ov("d_ext_virola", (D_int_virola + 2 * esp_chapa).to("mm").magnitude), "mm")
 
     # 2. Dimensionamiento teórico de toberas
     A_tob_teo = (r_tob * A_horno).to("cm**2")
     d_tob_teo = (2 * np.sqrt((A_tob_teo / n_tob) / np.pi)).to("mm")
 
-    # 3. Adopción comercial argentina (Caño IRAM 2502 / ASTM A53 Sch 40)
+    # 3. Adopción comercial argentina (Caño IRAM 2502 / ASTM A53 Sch 40, 3/4" a 16")
     idx_manual = None if dd_modo_cano.value == -1 else int(dd_modo_cano.value)
     adop_cano = mch.adoptar_comercial(
         d_tob_teo,
@@ -229,8 +462,8 @@ def _(
         criterio="cercano",
         indice_manual=idx_manual,
     )
-    d_tob_adop = Q_(adop_cano["valor_adoptado_mm"], "mm")
-    d_tob_ext_adop = Q_(adop_cano["item"]["d_ext_mm"], "mm")
+    d_tob_adop = Q_(_ov("d_int_tobera", adop_cano["valor_adoptado_mm"]), "mm")
+    d_tob_ext_adop = Q_(_ov("d_ext_tobera", adop_cano["item"]["d_ext_mm"]), "mm")
 
     # 4. Verificación aerodinámica con el caño comercial realmente adoptado
     A_tob_real = (n_tob * np.pi * (d_tob_adop / 2) ** 2).to("cm**2")
@@ -239,103 +472,139 @@ def _(
     Q_aire_m3h = Q_aire.to("m**3 / hour")
     v_tob_real = (Q_aire / A_tob_real.to("m**2")).to("m / s")
 
-    # 5. Verificaciones incorporadas de Capello, EPN (2009), UNAM (1992) y Chicago Blower
+    # 5. Verificaciones Capello p. 206, Tabla XIX, EPN (2009), UNAM (1992) y Chicago Blower
     rel_h_crisol = float((h_crisol / D_int).to("dimensionless").magnitude)
-    A_caja_viento = (2.15 * A_tob_real).to("cm**2")  # UNAM p.63: A_cv = (2.0..2.5) * A_tt
+    A_salida_vent = (np.pi * (d_salida_vent / 2) ** 2).to("cm**2")
+    rel_tob_salida_vent = float((A_tob_real / A_salida_vent).to("dimensionless").magnitude)
+    d_salida_vent_max = (2 * np.sqrt((A_tob_real / 2.0) / np.pi)).to("mm")
+
+    A_caja_viento = Q_(_ov("a_caja_viento", (2.15 * A_tob_real).to("cm**2").magnitude), "cm**2")  # UNAM p.63: A_cv = (2.0..2.5) * A_tt
     A_conducto = (1.15 * A_tob_real).to("cm**2")  # EPN p.50: A_c = 1.15 * S_1
-    d_conducto = (2 * np.sqrt(A_conducto / np.pi)).to("mm")
+    d_conducto = Q_(_ov("d_conducto_aire", (2 * np.sqrt(A_conducto / np.pi)).to("mm").magnitude), "mm")
     W_fusion_kgh = float(0.75 * A_horno.magnitude)  # Capello / Hilly & Chaussin: ~0.75 kg/(h·cm²)
-    dP_soplado_mmca = 400.0  # Rango típico cubilotes chicos (350–500 mmCA, Hilly & Chaussin / Capello)
     eta_vent = 0.60  # Rendimiento global ventilador centrífugo + transmisión
     P_soplador_kw = float((Q_aire.to("m**3 / s").magnitude) * (dP_soplado_mmca * 9.80665) / (eta_vent * 1000.0))
-    P_soplador_hp = P_soplador_kw / 0.7457
+    P_soplador_hp = _ov("p_soplador_hp", P_soplador_kw / 0.7457)
 
-    # 6. Dimensionamiento constructivo completo para las 11 piezas CAD (Fuente Única de Verdad)
+    # Tabla XIX de Capello (p. 206 libro) para referencia dinámica de 400 a 1600 mm
+    _TABLA_CAPELLO_XIX = (
+        {"d_i": 400, "s_rev": 150, "d_e": 730, "H": 2800, "C": 7.0, "prod": 700, "p_cm": "20–25", "Q": 12, "pot_cv": 3},
+        {"d_i": 450, "s_rev": 150, "d_e": 780, "H": 3200, "C": 7.0, "prod": 900, "p_cm": "25–30", "Q": 15, "pot_cv": 4},
+        {"d_i": 500, "s_rev": 180, "d_e": 900, "H": 3500, "C": 6.8, "prod": 1200, "p_cm": "25–30", "Q": 20, "pot_cv": 5},
+        {"d_i": 550, "s_rev": 180, "d_e": 950, "H": 3800, "C": 6.8, "prod": 1600, "p_cm": "30–40", "Q": 27, "pot_cv": 6},
+        {"d_i": 600, "s_rev": 200, "d_e": 1040, "H": 4000, "C": 6.6, "prod": 2000, "p_cm": "30–45", "Q": 35, "pot_cv": 7},
+        {"d_i": 650, "s_rev": 200, "d_e": 1100, "H": 4200, "C": 6.4, "prod": 2400, "p_cm": "35–50", "Q": 42, "pot_cv": 9},
+        {"d_i": 700, "s_rev": 200, "d_e": 1150, "H": 4400, "C": 6.2, "prod": 3000, "p_cm": "40–60", "Q": 53, "pot_cv": 11},
+        {"d_i": 800, "s_rev": 220, "d_e": 1280, "H": 4800, "C": 6.0, "prod": 3800, "p_cm": "50–65", "Q": 65, "pot_cv": 15},
+        {"d_i": 900, "s_rev": 220, "d_e": 1380, "H": 5400, "C": 6.0, "prod": 4800, "p_cm": "60–70", "Q": 85, "pot_cv": 22},
+        {"d_i": 1000, "s_rev": 220, "d_e": 1480, "H": 5800, "C": 5.8, "prod": 6000, "p_cm": "65–80", "Q": 105, "pot_cv": 29},
+        {"d_i": 1100, "s_rev": 250, "d_e": 1650, "H": 6200, "C": 5.6, "prod": 7200, "p_cm": "70–90", "Q": 125, "pot_cv": 38},
+        {"d_i": 1200, "s_rev": 250, "d_e": 1750, "H": 6500, "C": 5.4, "prod": 8500, "p_cm": "75–95", "Q": 150, "pot_cv": 47},
+        {"d_i": 1300, "s_rev": 250, "d_e": 1850, "H": 7000, "C": 5.4, "prod": 9900, "p_cm": "80–100", "Q": 165, "pot_cv": 55},
+        {"d_i": 1400, "s_rev": 300, "d_e": 2050, "H": 7200, "C": 5.2, "prod": 11400, "p_cm": "80–105", "Q": 200, "pot_cv": 65},
+        {"d_i": 1500, "s_rev": 300, "d_e": 2150, "H": 7500, "C": 5.0, "prod": 13100, "p_cm": "85–110", "Q": 220, "pot_cv": 80},
+        {"d_i": 1600, "s_rev": 300, "d_e": 2250, "H": 8000, "C": 5.0, "prod": 15000, "p_cm": "90–110", "Q": 250, "pot_cv": 100},
+    )
+    ref_capello = min(_TABLA_CAPELLO_XIX, key=lambda r: abs(r["d_i"] - float(D_int.magnitude)))
+
+    # 6. Dimensionamiento constructivo completo para las 14 piezas CAD (Fuente Única de Verdad)
     _d_int_v = float(D_int.magnitude)
     _d_ext_v = float(D_ext_virola.magnitude)
     _h_cris_v = float(h_crisol.magnitude)
     _h_util_v = float(H_util.magnitude)
 
-    a_boca_carga = Q_(_h_cris_v + _h_util_v, "mm")
+    a_boca_carga = Q_(_ov("a_boca_carga", _h_cris_v + _h_util_v), "mm")
     # Boca de carga cuadrada: ~0.75*D_int redondeado a 10 mm, acotada <= 0.50*D_ext para curvatura limpia
-    l_boca_carga = Q_(max(160.0, min(round((0.75 * _d_int_v) / 10.0) * 10.0, round((0.50 * _d_ext_v) / 10.0) * 10.0)), "mm")
+    l_boca_carga = Q_(
+        _ov("l_boca_carga", max(160.0, min(round((0.75 * _d_int_v) / 10.0) * 10.0, round((0.50 * _d_ext_v) / 10.0) * 10.0))),
+        "mm",
+    )
     # Altura total virola: boca de carga + altura puerta + margen superior 250 mm (aloja guías 2*l_boca_carga)
-    l_cubilote = Q_(a_boca_carga.magnitude + l_boca_carga.magnitude + 250.0, "mm")
+    l_cubilote = Q_(_ov("l_cubilote", a_boca_carga.magnitude + l_boca_carga.magnitude + 250.0), "mm")
 
     # Abertura cuadrada inferior del aro (inscrita en D_int: lado <= D_int/sqrt(2), múltiplo de 10 mm -> 100% apoyo refractario)
-    lado_abertura_fondo = Q_(max(120.0, float(int((_d_int_v / np.sqrt(2.0)) // 10.0) * 10)), "mm")
-    e_tapa_fondo = Q_(12.0 if _d_ext_v <= 550.0 else 20.0, "mm")
-    d_oreja_fondo = Q_(round((0.30 * (lado_abertura_fondo.magnitude / 2.0)) / 5.0) * 5.0, "mm")
+    lado_abertura_fondo = Q_(
+        _ov("lado_abertura_fondo", max(120.0, float(int((_d_int_v / np.sqrt(2.0)) // 10.0) * 10))),
+        "mm",
+    )
+    e_tapa_fondo = Q_(_ov("e_tapa_fondo", 12.0 if _d_ext_v <= 550.0 else 20.0), "mm")
+    d_oreja_fondo = Q_(_ov("d_oreja_fondo", round((0.30 * (lado_abertura_fondo.magnitude / 2.0)) / 5.0) * 5.0), "mm")
 
     # Bisagras comerciales munición de ala soldable (catálogo AR: 75×75×3 mm para fondo <=250, 100×75×3 mm para >250)
-    l_bisagra_fondo = Q_(75.0 if lado_abertura_fondo.magnitude <= 250.0 else 100.0, "mm")
-    l_planchuela_bisagra = Q_(37.5, "mm")  # ala comercial 75/2 = 37.5 mm (catálogo TBM / herrero)
-    e_planchuela_bisagra = Q_(3.0, "mm")   # chapa comercial 3.0 mm reforzada
-    r_vastago_bisagra = Q_(7.0, "mm")      # nudo exterior Ø14 mm (perno Ø8 mm + arandelas bronce)
-    d_perno_bisagra = Q_(8.0, "mm")
-    e_arandela_bisagra = Q_(1.0, "mm")
+    l_bisagra_fondo = Q_(_ov("l_bisagra_fondo", 75.0 if lado_abertura_fondo.magnitude <= 250.0 else 100.0), "mm")
+    l_planchuela_bisagra = Q_(_ov("l_planchuela_bisagra", 37.5), "mm")  # ala comercial 75/2 = 37.5 mm (catálogo TBM / herrero)
+    e_planchuela_bisagra = Q_(_ov("e_planchuela_bisagra", 3.0), "mm")   # chapa comercial 3.0 mm reforzada
+    r_vastago_bisagra = Q_(_ov("r_vastago_bisagra", 7.0), "mm")         # nudo exterior Ø14 mm (perno Ø8 mm + arandelas bronce)
+    d_perno_bisagra = Q_(_ov("d_perno_bisagra", 8.0), "mm")
+    e_arandela_bisagra = Q_(_ov("e_arandela_bisagra", 1.0), "mm")
 
     # Patas de soporte inclinadas (4 unidades a 45°/135°/225°/315° con Caño 1 1/2" Sch 40 = Ø48.3 mm)
-    h_patas = Q_(500.0, "mm")
-    d_patas = Q_(48.3, "mm")
-    d_base_patas = Q_(_d_ext_v - d_patas.magnitude, "mm")
-    d_piso_patas = Q_(d_base_patas.magnitude + 200.0, "mm")
+    h_patas = Q_(_ov("h_patas", 500.0), "mm")
+    d_patas = Q_(_ov("d_patas", 48.3), "mm")
+    d_base_patas = Q_(_ov("d_base_patas", _d_ext_v - d_patas.magnitude), "mm")
+    d_piso_patas = Q_(_ov("d_piso_patas", d_base_patas.magnitude + 200.0), "mm")
 
     # Piquera de colada (-Y) y escoriadero (+X, ~135 mm bajo eje de toberas)
-    d_colada = Q_(30.0 if _d_int_v <= 350.0 else 40.0, "mm")
-    l_canal_colada = Q_(150.0, "mm")
-    angulo_colada = 10.0
-    e_canal = Q_(4.0, "mm")
-    d_escoriadero = Q_(45.0 if _d_int_v <= 350.0 else 80.0, "mm")
-    a_escoriadero = Q_(max(90.0, round((_h_cris_v - 160.0) / 10.0) * 10.0), "mm")
-    l_canal_escoriadero = Q_(150.0, "mm")
-    angulo_escoriadero = 10.0
+    d_colada = Q_(_ov("d_colada", 30.0 if _d_int_v <= 350.0 else 40.0), "mm")
+    l_canal_colada = Q_(_ov("l_canal_colada", 150.0), "mm")
+    angulo_colada = _ov("angulo_colada", 10.0)
+    e_canal = Q_(_ov("e_canal", 4.0), "mm")
+    d_escoriadero = Q_(_ov("d_escoriadero", 45.0 if _d_int_v <= 350.0 else 80.0), "mm")
+    a_escoriadero = Q_(_ov("a_escoriadero", max(90.0, round((_h_cris_v - 160.0) / 10.0) * 10.0)), "mm")
+    l_canal_escoriadero = Q_(_ov("l_canal_escoriadero", 150.0), "mm")
+    angulo_escoriadero = _ov("angulo_escoriadero", 10.0)
 
     # Campana superior y salida de chimenea (~0.55*D_int redondeado a 10 mm)
-    d_chimenea = Q_(max(120.0, round((0.55 * _d_int_v) / 10.0) * 10.0), "mm")
-    l_campana = Q_(max(250.0, round((0.80 * _d_ext_v) / 50.0) * 50.0), "mm")
-    e_campana = Q_(float(esp_chapa.magnitude), "mm")
+    d_chimenea = Q_(_ov("d_chimenea", max(120.0, round((0.55 * _d_int_v) / 10.0) * 10.0)), "mm")
+    l_campana = Q_(_ov("l_campana", max(250.0, round((0.80 * _d_ext_v) / 50.0) * 50.0)), "mm")
+    e_campana = Q_(_ov("e_campana", float(esp_chapa.magnitude)), "mm")
 
     # Caja de viento y caños de tobera
-    l_tobera = Q_(120.0 if _d_ext_v <= 550.0 else 200.0, "mm")
-    e_caja_viento = Q_(float(esp_chapa.magnitude), "mm")
+    l_tobera = Q_(_ov("l_tobera", 120.0 if _d_ext_v <= 550.0 else 200.0), "mm")
+    e_caja_viento = Q_(_ov("e_caja_viento", float(esp_chapa.magnitude)), "mm")
 
     # Compuerta de boca de carga y guías verticales
-    e_tapa_carga = Q_(6.35 if _d_ext_v <= 550.0 else 10.0, "mm")
-    dx_agarre_carga = Q_(round((0.30 * l_boca_carga.magnitude) / 5.0) * 5.0, "mm")
-    luz_guia_carga = Q_(round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0, "mm")
-    l_guia_carga = Q_(2.0 * l_boca_carga.magnitude, "mm")
+    e_tapa_carga = Q_(_ov("e_tapa_carga", 6.35 if _d_ext_v <= 550.0 else 10.0), "mm")
+    dx_agarre_carga = Q_(_ov("dx_agarre_carga", round((0.30 * l_boca_carga.magnitude) / 5.0) * 5.0), "mm")
+    luz_guia_carga = Q_(_ov("luz_guia_carga", round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0), "mm")
+    l_guia_carga = Q_(_ov("l_guia_carga", 2.0 * l_boca_carga.magnitude), "mm")
 
     # 7. Parámetros secundarios de piezas + TODA la geometría/trigonometría de montaje de ensamblajes
     #    (CERO cálculos en los scripts de FreeCAD: todo nace, se verifica y se exporta desde aquí)
     _r_ext_v = _d_ext_v / 2.0
-    _r_int_tapa = _r_ext_v - float(e_tapa_carga.magnitude)
+    _r_int_tapa = max(1.0, _r_ext_v - float(e_tapa_carga.magnitude))
     _x_borde_carga = float(l_boca_carga.magnitude) / 2.0
-    _ang_borde_rad = float(np.arcsin(min(0.95, _x_borde_carga / _r_ext_v)))
-    _ang_borde_deg = float(np.degrees(_ang_borde_rad))
+    _ang_borde_rad = float(np.arcsin(min(0.95, _x_borde_carga / max(1.0, _r_ext_v))))
+    _ang_borde_deg = _ov("ang_borde_boca_carga", round(float(np.degrees(_ang_borde_rad)), 3))
     _y_ext_b = float(np.sqrt(max(1.0, _r_ext_v**2 - _x_borde_carga**2)))
     _y_int_b = float(np.sqrt(max(1.0, _r_int_tapa**2 - _x_borde_carga**2)))
-    _ala_guia = 15.0
-    _e_guia = 3.0
-    _e_tope = 5.0
-    _dy_tapa = float(np.ceil((float(e_tapa_carga.magnitude) + 0.5 * float(luz_guia_carga.magnitude) + _e_guia + 4.0) / max(0.5, float(np.cos(_ang_borde_rad)))))
-    _pen_canal = 5.0
+    _ala_guia = _ov("ala_guia", 15.0)
+    _e_guia = _ov("e_guia", 3.0)
+    _e_tope = _ov("e_tope", 5.0)
+    _dy_tapa = _ov(
+        "dy_tapa_carga",
+        float(np.ceil((float(e_tapa_carga.magnitude) + 0.5 * float(luz_guia_carga.magnitude) + _e_guia + 4.0) / max(0.5, float(np.cos(_ang_borde_rad))))),
+    )
+    _pen_canal = _ov("pen_canal_guia", 5.0)
     _y_mid_rel = 0.5 * (_y_ext_b + _y_int_b) + _dy_tapa - _r_ext_v
-    _gx_guia = _x_borde_carga - _pen_canal * float(np.cos(_ang_borde_rad))
-    _gy_guia = _y_mid_rel + _pen_canal * float(np.sin(_ang_borde_rad))
+    _gx_guia = _ov("gx_guia_carga", round(_x_borde_carga - _pen_canal * float(np.cos(_ang_borde_rad)), 3))
+    _gy_guia = _ov("gy_guia_carga", round(_y_mid_rel + _pen_canal * float(np.sin(_ang_borde_rad)), 3))
 
-    _holg_axial = 0.25
-    _holg_perno = 0.20
-    _gap_ar = float(e_arandela_bisagra.magnitude) + 2.0 * _holg_axial
+    _holg_axial = _ov("holgura_axial", 0.25)
+    _holg_perno = _ov("holgura_perno", 0.20)
+    _gap_ar = _ov("gap_arandela_bisagra", round(float(e_arandela_bisagra.magnitude) + 2.0 * _holg_axial, 2))
     _l_bis = float(l_bisagra_fondo.magnitude)
-    _l_nud = (_l_bis - 4.0 * _gap_ar) / 5.0
-    _h_lado = float(lado_abertura_fondo.magnitude) / 2.0
-    _y_bis = min(_h_lado - 0.5 * _l_bis - 6.0, max(0.55 * _h_lado, 0.5 * _l_bis + 18.0))
+    _l_nud = _ov("l_nudillo_bisagra", round((_l_bis - 4.0 * _gap_ar) / 5.0, 2))
+    _h_lado = _ov("x_eje_bisagra_fondo", round(float(lado_abertura_fondo.magnitude) / 2.0, 2))
+    _y_bis = _ov(
+        "y_montaje_bisagra_fondo",
+        round(min(_h_lado - 0.5 * _l_bis - 6.0, max(0.55 * _h_lado, 0.5 * _l_bis + 18.0)), 2),
+    )
 
-    _r2_cv = float(np.sqrt(float(A_caja_viento.magnitude) * 100.0 / np.pi))
-    _r1_cv = _r_ext_v + float(l_tobera.magnitude) + _r2_cv - 10.0
-    _r_base_patas = float(d_base_patas.magnitude) / 2.0
-    _xy_pata_diag = _r_base_patas * float(np.sin(np.radians(45.0)))
+    _r2_cv = _ov("r2_toro_caja_viento", round(float(np.sqrt(max(0.1, float(A_caja_viento.magnitude)) * 100.0 / np.pi)), 2))
+    _r1_cv = _ov("r1_toro_caja_viento", round(_r_ext_v + float(l_tobera.magnitude) + _r2_cv - 10.0, 2))
+    _r_base_patas = _ov("r_base_patas", round(float(d_base_patas.magnitude) / 2.0, 2))
+    _xy_pata_diag = _ov("xy_pata_diag", round(_r_base_patas * float(np.sin(np.radians(45.0))), 2))
 
     # Verificaciones geométricas y de despeje en ensamblaje (100% en Marimo)
     _margen_apoyo_refr = (_d_int_v - float(lado_abertura_fondo.magnitude) * float(np.sqrt(2.0))) / 2.0
@@ -349,41 +618,41 @@ def _(
         # Parámetros secundarios de piezas (antes fijos en FreeCAD)
         "holgura_axial": (Q_(_holg_axial, "mm"), "Holgura axial por lado entre nudillo y arandela de bronce", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
         "holgura_perno": (Q_(_holg_perno, "mm"), "Holgura radial entre perno y alojamiento de nudillo (anti-engrane)", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
-        "d_taladro_ala": (Q_(6.5, "mm"), "Diámetro taladro fijación M6 o soldadura tapón en alas de bisagra (×2)", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
-        "d_cabeza_perno": (Q_(12.0, "mm"), "Diámetro exterior cabezas tope del perno comercial de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
-        "h_cabeza_perno": (Q_(3.0, "mm"), "Altura axial de cada cabeza terminal del perno de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
-        "holgura_cabeza": (Q_(0.20, "mm"), "Holgura axial entre cabeza del perno y nudillo extremo", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
-        "holgura_arandela": (Q_(0.15, "mm"), "Holgura radial interior de arandela de bronce respecto al perno", "geometria-solera-cama-arena", ["Bisagra_06D_Arandela_Bronce"]),
-        "ancho_traba": (Q_(32.0, "mm"), "Ancho exterior (Y) de la horquilla de traba inferior de puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
-        "alto_traba": (Q_(14.0, "mm"), "Altura exterior (Z) de la horquilla de traba bajo la puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
-        "e_traba": (Q_(4.0, "mm"), "Espesor de pared de la horquilla de traba inferior reforzada", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
-        "prof_traba": (Q_(12.0, "mm"), "Ancho axial (X) de la horquilla de traba inferior", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
-        "l_boca_aire": (Q_(220.0, "mm"), "Longitud del tramo tangencial de entrada de aire desde soplador", "fuente-catalogo-chicago-blower", ["Caja_Viento_Toberas_09"]),
-        "l_agarre": (Q_(50.0, "mm"), "Longitud radial total del pomo de agarre de compuerta de carga", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
-        "d_agarre_ext": (Q_(36.0, "mm"), "Diámetro exterior de base y cabeza del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
-        "d_agarre_cint": (Q_(22.0, "mm"), "Diámetro de cintura del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "d_taladro_ala": (Q_(_ov("d_taladro_ala", 6.5), "mm"), "Diámetro taladro fijación M6 o soldadura tapón en alas de bisagra (×2)", "geometria-solera-cama-arena", ["Bisagra_06A_Hoja_Fija", "Bisagra_06B_Hoja_Movil"]),
+        "d_cabeza_perno": (Q_(_ov("d_cabeza_perno", 12.0), "mm"), "Diámetro exterior cabezas tope del perno comercial de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "h_cabeza_perno": (Q_(_ov("h_cabeza_perno", 3.0), "mm"), "Altura axial de cada cabeza terminal del perno de bisagra", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "holgura_cabeza": (Q_(_ov("holgura_cabeza", 0.20), "mm"), "Holgura axial entre cabeza del perno y nudillo extremo", "geometria-solera-cama-arena", ["Bisagra_06C_Perno"]),
+        "holgura_arandela": (Q_(_ov("holgura_arandela", 0.15), "mm"), "Holgura radial interior de arandela de bronce respecto al perno", "geometria-solera-cama-arena", ["Bisagra_06D_Arandela_Bronce"]),
+        "ancho_traba": (Q_(_ov("ancho_traba", 32.0), "mm"), "Ancho exterior (Y) de la horquilla de traba inferior de puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "alto_traba": (Q_(_ov("alto_traba", 14.0), "mm"), "Altura exterior (Z) de la horquilla de traba bajo la puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "e_traba": (Q_(_ov("e_traba", 4.0), "mm"), "Espesor de pared de la horquilla de traba inferior reforzada", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "prof_traba": (Q_(_ov("prof_traba", 12.0), "mm"), "Ancho axial (X) de la horquilla de traba inferior", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
+        "l_boca_aire": (Q_(_ov("l_boca_aire", 220.0), "mm"), "Longitud del tramo tangencial de entrada de aire desde soplador", "fuente-catalogo-chicago-blower", ["Caja_Viento_Toberas_09"]),
+        "l_agarre": (Q_(_ov("l_agarre", 50.0), "mm"), "Longitud radial total del pomo de agarre de compuerta de carga", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "d_agarre_ext": (Q_(_ov("d_agarre_ext", 36.0), "mm"), "Diámetro exterior de base y cabeza del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
+        "d_agarre_cint": (Q_(_ov("d_agarre_cint", 22.0), "mm"), "Diámetro de cintura del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
         "ala_guia": (Q_(_ala_guia, "mm"), "Profundidad libre interior de las alas del perfil U guía", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
         "e_guia": (Q_(_e_guia, "mm"), "Espesor de pared del perfil U plegado de guía vertical", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
         "e_tope": (Q_(_e_tope, "mm"), "Espesor del tope inferior soldado en cada guía vertical", "dec-tapa-carga-guillotina", ["Guia_Puerta_Carga_11"]),
         # Cotas de montaje precalculadas para Ensamblaje_Horno_Cubilote y Subensamblaje_Bisagra_Comercial_06
-        "r2_toro_caja_viento": (Q_(round(_r2_cv, 2), "mm"), "Radio transversal de sección del colector toroidal (sqrt(A_cv/pi))", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
-        "r1_toro_caja_viento": (Q_(round(_r1_cv, 2), "mm"), "Radio mayor al eje del colector toroidal (R_ext+l_tob+r2-10)", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
-        "ang_desfase_toberas": (round(180.0 / max(1, n_tob), 2), "Desfase angular de la corona de toberas [deg] (despeja piquera y escoria)", "altura-y-distribucion-toberas", ["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"]),
-        "r_base_patas": (Q_(round(_r_base_patas, 2), "mm"), "Radio de apoyo superior de las 4 patas bajo Aro_Fondo_04", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
-        "xy_pata_diag": (Q_(round(_xy_pata_diag, 2), "mm"), "Coordenada X/Y de apoyo de las 4 patas a 45°/135°/225°/315°", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
-        "gap_arandela_bisagra": (Q_(round(_gap_ar, 2), "mm"), "Intersticio axial entre nudillos de bisagra comercial (arandela + 2*holgura)", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "l_nudillo_bisagra": (Q_(round(_l_nud, 2), "mm"), "Longitud axial de cada uno de los 5 nudillos de la bisagra comercial", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "dy_arandela_1": (Q_(round(1 * _l_nud + 0.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #1 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "dy_arandela_2": (Q_(round(2 * _l_nud + 1.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #2 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "dy_arandela_3": (Q_(round(3 * _l_nud + 2.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #3 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "dy_arandela_4": (Q_(round(4 * _l_nud + 3.5 * _gap_ar - 0.5 * _l_bis, 3), "mm"), "Posición Y relativa arandela bronce #4 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
-        "x_eje_bisagra_fondo": (Q_(round(_h_lado, 2), "mm"), "Posición ±X del eje de bisagra y borde de abertura cuadrada", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
-        "y_montaje_bisagra_fondo": (Q_(round(_y_bis, 2), "mm"), "Posición ±Y de montaje de cada par de bisagras en borde de puerta", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
-        "ang_borde_boca_carga": (round(_ang_borde_deg, 3), "Ángulo tangente del borde de la compuerta curva sobre virola [deg]", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
-        "dy_tapa_carga": (Q_(round(_dy_tapa, 2), "mm"), "Despeje radial exterior de compuerta de carga respecto a virola", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "r2_toro_caja_viento": (Q_(_r2_cv, "mm"), "Radio transversal de sección del colector toroidal (sqrt(A_cv/pi))", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
+        "r1_toro_caja_viento": (Q_(_r1_cv, "mm"), "Radio mayor al eje del colector toroidal (R_ext+l_tob+r2-10)", "fuente-cubilote-ingenieria-quimica", ["Caja_Viento_Toberas_09"]),
+        "ang_desfase_toberas": (_ov("ang_desfase_toberas", round(180.0 / max(1, n_tob), 2)), "Desfase angular de la corona de toberas [deg] (despeja piquera y escoria)", "altura-y-distribucion-toberas", ["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"]),
+        "r_base_patas": (Q_(_r_base_patas, "mm"), "Radio de apoyo superior de las 4 patas bajo Aro_Fondo_04", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
+        "xy_pata_diag": (Q_(_xy_pata_diag, "mm"), "Coordenada X/Y de apoyo de las 4 patas a 45°/135°/225°/315°", "partes-funcionales-cubilote", ["Ensamblaje_Horno_Cubilote"]),
+        "gap_arandela_bisagra": (Q_(_gap_ar, "mm"), "Intersticio axial entre nudillos de bisagra comercial (arandela + 2*holgura)", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "l_nudillo_bisagra": (Q_(_l_nud, "mm"), "Longitud axial de cada uno de los 5 nudillos de la bisagra comercial", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_1": (Q_(_ov("dy_arandela_1", round(1 * _l_nud + 0.5 * _gap_ar - 0.5 * _l_bis, 3)), "mm"), "Posición Y relativa arandela bronce #1 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_2": (Q_(_ov("dy_arandela_2", round(2 * _l_nud + 1.5 * _gap_ar - 0.5 * _l_bis, 3)), "mm"), "Posición Y relativa arandela bronce #2 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_3": (Q_(_ov("dy_arandela_3", round(3 * _l_nud + 2.5 * _gap_ar - 0.5 * _l_bis, 3)), "mm"), "Posición Y relativa arandela bronce #3 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "dy_arandela_4": (Q_(_ov("dy_arandela_4", round(4 * _l_nud + 3.5 * _gap_ar - 0.5 * _l_bis, 3)), "mm"), "Posición Y relativa arandela bronce #4 respecto a LCS_Eje_Giro", "geometria-solera-cama-arena", ["Subensamblaje_Bisagra_Comercial_06", "Ensamblaje_Horno_Cubilote"]),
+        "x_eje_bisagra_fondo": (Q_(_h_lado, "mm"), "Posición ±X del eje de bisagra y borde de abertura cuadrada", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
+        "y_montaje_bisagra_fondo": (Q_(_y_bis, "mm"), "Posición ±Y de montaje de cada par de bisagras en borde de puerta", "geometria-solera-cama-arena", ["Ensamblaje_Horno_Cubilote"]),
+        "ang_borde_boca_carga": (_ang_borde_deg, "Ángulo tangente del borde de la compuerta curva sobre virola [deg]", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "dy_tapa_carga": (Q_(_dy_tapa, "mm"), "Despeje radial exterior de compuerta de carga respecto a virola", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
         "pen_canal_guia": (Q_(_pen_canal, "mm"), "Penetración del borde de la compuerta dentro del canal U de guía", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
-        "gx_guia_carga": (Q_(round(_gx_guia, 3), "mm"), "Coordenada ±X de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
-        "gy_guia_carga": (Q_(round(_gy_guia, 3), "mm"), "Coordenada Y de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "gx_guia_carga": (Q_(_gx_guia, "mm"), "Coordenada ±X de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
+        "gy_guia_carga": (Q_(_gy_guia, "mm"), "Coordenada Y de montaje de guías verticales respecto a LCS_Boca_Carga", "dec-tapa-carga-guillotina", ["Ensamblaje_Horno_Cubilote"]),
     }
     verif_montaje = {
         "margen_apoyo_refr": round(_margen_apoyo_refr, 1),
@@ -392,6 +661,7 @@ def _(
         "margen_guia_virola": round(_margen_guia_virola, 1),
         "y_bis": round(_y_bis, 1),
         "dy_tapa": round(_dy_tapa, 1),
+        "n_overrides": len(_ovr),
     }
 
     tema_css
@@ -399,6 +669,7 @@ def _(
         A_caja_viento,
         A_conducto,
         A_horno,
+        A_salida_vent,
         A_tob_real,
         A_tob_teo,
         D_ext_virola,
@@ -407,6 +678,7 @@ def _(
         H_util,
         P_soplador_hp,
         P_soplador_kw,
+        P_variador_hp,
         Q_aire,
         Q_aire_m3h,
         W_fusion_kgh,
@@ -415,6 +687,7 @@ def _(
         adop_cano,
         angulo_colada,
         angulo_escoriadero,
+        angulo_toberas,
         cad_extra,
         dP_soplado_mmca,
         d_base_patas,
@@ -426,6 +699,8 @@ def _(
         d_patas,
         d_perno_bisagra,
         d_piso_patas,
+        d_salida_vent,
+        d_salida_vent_max,
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
@@ -438,6 +713,7 @@ def _(
         e_tapa_carga,
         e_tapa_fondo,
         esbeltez,
+        esbeltez_real,
         esp_arena,
         esp_chapa,
         esp_refr,
@@ -461,7 +737,9 @@ def _(
         r_tob,
         r_tob_real,
         r_vastago_bisagra,
+        ref_capello,
         rel_h_crisol,
+        rel_tob_salida_vent,
         v_tob_real,
         verif_montaje,
     )
@@ -470,14 +748,20 @@ def _(
 @app.cell
 def _(
     A_horno,
+    A_salida_vent,
     A_tob_real,
     A_tob_teo,
     D_int,
     H_util,
     P_soplador_hp,
+    P_variador_hp,
     Q_aire,
+    angulo_toberas,
+    dP_soplado_mmca,
+    d_salida_vent,
+    d_salida_vent_max,
     d_tob_teo,
-    esbeltez,
+    esbeltez_real,
     mch,
     mo,
     n_tob,
@@ -485,6 +769,7 @@ def _(
     r_tob,
     r_tob_real,
     rel_h_crisol,
+    rel_tob_salida_vent,
     v_tob_real,
 ):
     # Slide 2 — Módulo 1: Ecuaciones estilo Mathcad + Semáforos con citas a Obsidian
@@ -508,7 +793,7 @@ def _(
         unidad_salida="mm",
         decimales=2,
         ref_wiki="relacion-area-toberas",
-        nota=f"Área teórica total de toberas: {A_tob_teo.magnitude:.1f} cm².",
+        nota=f"Área teórica total de toberas: {A_tob_teo.magnitude:.1f} cm² · Área efectiva real: {A_tob_real.magnitude:.1f} cm².",
     )
     eq3 = mch.ecuacion_mathcad(
         mo,
@@ -527,11 +812,26 @@ def _(
         titulo="4. Altura útil de precalentamiento (eje toberas a puerta de carga)",
         simbolo_lhs="H_{util}",
         expr_simbolica=r"\lambda_{util} \cdot D_{int}",
-        expr_sustitucion=rf"{esbeltez:.2f} \cdot {D_int.magnitude:.0f}\text{{ mm}}",
+        expr_sustitucion=rf"{esbeltez_real:.2f} \cdot {D_int.magnitude:.0f}\text{{ mm}}",
         resultado=H_util,
         unidad_salida="mm",
         decimales=0,
         ref_wiki="esbeltez-altura-util-cubilote",
+    )
+    eq5 = mch.ecuacion_mathcad(
+        mo,
+        titulo="5. Relación de secciones toberas / boca expelente del ventilador (Capello p. 206)",
+        simbolo_lhs="k_{Capello}",
+        expr_simbolica=r"\frac{A_{tob,real}}{A_{sal,vent}}",
+        expr_sustitucion=rf"\frac{{{A_tob_real.magnitude:.1f}\text{{ cm}}^2}}{{{A_salida_vent.magnitude:.1f}\text{{ cm}}^2}}",
+        resultado=rel_tob_salida_vent,
+        unidad_salida="",
+        decimales=2,
+        ref_wiki="fuente-tecnologia-fundicion-capello",
+        nota=(
+            f"Boca expelente adoptada: Ø {d_salida_vent.magnitude:.1f} mm ({A_salida_vent.magnitude:.1f} cm²). "
+            f"Capello p. 206 exige k_Capello ≥ 2,00 → Ø máx. admisible de boca expelente: {d_salida_vent_max.magnitude:.1f} mm."
+        ),
     )
 
     sem_vel = mch.semaforo_verificacion(
@@ -557,50 +857,86 @@ def _(
         criterio_ok="Relación efectiva con el caño comercial dentro del rango clásico (0.15–0.25).",
         criterio_alerta="Al redondear al caño comercial, la relación efectiva salió del rango 0.15–0.25.",
     )
+    sem_capello_vent = mch.semaforo_verificacion(
+        mo,
+        parametro="Comprobación Capello p. 206: A_tob,real / A_salida_ventilador (≥ 2×)",
+        valor=rel_tob_salida_vent,
+        minimo=2.00,
+        decimales=2,
+        ref_wiki="fuente-tecnologia-fundicion-capello",
+        criterio_ok=(
+            f"Cumple Capello p. 206 (≥ 2,0×): Ø máx. de boca expelente admisible = {d_salida_vent_max.magnitude:.1f} mm."
+        ),
+        criterio_alerta=(
+            f"Incumple Capello p. 206 (< 2,0×): reducí la boca expelente a ≤ {d_salida_vent_max.magnitude:.1f} mm o aumentá la sección de toberas."
+        ),
+    )
+    sem_inc_tob = mch.semaforo_verificacion(
+        mo,
+        parametro="Inclinación descendente de toberas hacia el interior (Capello p. 206)",
+        valor=angulo_toberas,
+        minimo=3.0,
+        maximo=12.0,
+        unidad="°",
+        decimales=1,
+        ref_wiki="fuente-tecnologia-fundicion-capello",
+        criterio_ok="Inclinación descendente adecuada: impide reflujo de escoria o metal líquido hacia la caja de viento.",
+        criterio_alerta="Menor a 3° (horizontal) conlleva riesgo de ingreso de escoria/metal (Capello p. 206); mayor a 12° dirige el chorro hacia el crisol.",
+    )
     sem_esb = mch.semaforo_verificacion(
         mo,
         parametro="Esbeltez útil H_util / D_int",
-        valor=esbeltez,
+        valor=esbeltez_real,
         minimo=3.5,
-        maximo=6.0,
+        maximo=7.0,
         decimales=2,
         ref_wiki="esbeltez-altura-util-cubilote",
-        criterio_ok="Proporción adecuada para precalentamiento y operación segura en laboratorio.",
-        criterio_alerta="Esbeltez atípica: menor a 3.5 pierde eficiencia térmica; mayor a 6.0 dificulta carga didáctica.",
+        criterio_ok="Proporción adecuada para precalentamiento (Capello Tabla XIX: 5,0–7,0; didáctico: 3,5–6,0).",
+        criterio_alerta="Esbeltez atípica: menor a 3.5 pierde eficiencia térmica; mayor a 7.0 aumenta pérdida de carga y dificulta carga.",
     )
     sem_crisol = mch.semaforo_verificacion(
         mo,
-        parametro="Relación altura de crisol h_crisol / D_int (EPN / UNAM)",
+        parametro="Relación altura de crisol h_crisol / D_int (Capello / EPN / UNAM)",
         valor=rel_h_crisol,
-        minimo=0.80,
+        minimo=0.60,
         maximo=1.50,
         decimales=2,
         ref_wiki="lecciones-arranque-operacion-cubilotes-pequenos",
-        criterio_ok="Dentro del límite experimental (0.8–1.5): evita enfriamiento del metal en la caída al crisol.",
-        criterio_alerta="Fuera de 0.8–1.5: si >1.5 el hierro sale pastoso/frío (falla comprobada en UNAM 1992 con 700 mm).",
+        criterio_ok="Dentro del límite experimental y Capello (0.6–1.5): evita enfriamiento del metal en la caída al crisol.",
+        criterio_alerta="Fuera de 0.6–1.5: si >1.5 el hierro sale pastoso/frío (falla comprobada en UNAM 1992 con 700 mm).",
     )
+    _pct_var = (P_soplador_hp / max(0.01, P_variador_hp)) * 100.0
     sem_pot = mch.semaforo_verificacion(
         mo,
-        parametro="Potencia estimada de ventilador centrífugo (400 mmCA, η=60%)",
+        parametro=f"Potencia estimada de ventilador centrífugo ({dP_soplado_mmca:.0f} mmCA, η=60%)",
         valor=P_soplador_hp,
-        minimo=0.40,
-        maximo=2.00,
+        minimo=0.30,
+        maximo=P_variador_hp,
         unidad="HP",
         decimales=2,
         ref_wiki="fuente-catalogo-chicago-blower",
-        criterio_ok="Compatible con el variador de velocidad disponible (≤ 2.0 HP). Ver Chicago Blower D53 / D99.",
-        criterio_alerta="Supera los 2.0 HP del variador disponible (o resulta insuficiente): ajustá D_int o q_esp.",
+        criterio_ok=(
+            f"Compatible con el variador configurado de {P_variador_hp:g} HP (uso estimado: {_pct_var:.0f} %). Ver Chicago Blower D53 / D99 / D2300B."
+        ),
+        criterio_alerta=(
+            f"Supera los {P_variador_hp:g} HP del variador configurado ({_pct_var:.0f} %) o resulta insuficiente: elegí un variador mayor o ajustá D_int / ΔP / q_esp."
+        ),
     )
+    _max_ntob = 6 if float(D_int.magnitude) <= 500.0 else 12
     sem_ntob = mch.semaforo_verificacion(
         mo,
-        parametro="Cantidad de toberas equidistantes n (UNAM / EPN / Capello)",
+        parametro="Cantidad de toberas equidistantes n (UNAM / EPN / Capello p. 204)",
         valor=n_tob,
         minimo=4,
-        maximo=6,
+        maximo=_max_ntob,
         decimales=0,
         ref_wiki="comparativa-cubilotes-didacticos-construidos",
-        criterio_ok="Distribución homogénea probada en caliente (EPN: 4 toberas; UNAM: 6 toberas).",
-        criterio_alerta="Con n < 4 se forman plastas frías en paredes opuestas (falla UNAM con 2 toberas); con n > 6 se complica la fabricación.",
+        criterio_ok=(
+            f"Distribución homogénea (rango 4–{_max_ntob} para Ø{D_int.magnitude:.0f} mm según EPN/UNAM/Capello)."
+        ),
+        criterio_alerta=(
+            f"Con n < 4 se forman plastas frías en paredes opuestas (falla UNAM con 2 toberas); para Ø{D_int.magnitude:.0f} mm se recomienda hasta {_max_ntob} toberas."
+        ),
     )
 
     mo.vstack(
@@ -610,9 +946,12 @@ def _(
             eq2,
             eq3,
             eq4,
-            mo.md("### Semáforos de verificación automática (Capello + Tesis EPN 2009 / UNAM 1992)"),
+            eq5,
+            mo.md("### Semáforos de verificación automática (Capello p. 206 + Tesis EPN 2009 / UNAM 1992)"),
             sem_vel,
             sem_rel,
+            sem_capello_vent,
+            sem_inc_tob,
             sem_esb,
             sem_crisol,
             sem_pot,
@@ -628,6 +967,7 @@ def _(
     a_boca_carga,
     a_escoriadero,
     adop_cano,
+    angulo_toberas,
     d_base_patas,
     d_chimenea,
     d_colada,
@@ -656,10 +996,10 @@ def _(
     mo,
     verif_montaje,
 ):
-    # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (11 Piezas CAD)
+    # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (14 Piezas CAD)
     tarj_cano = mch.tarjeta_adopcion_comercial(
         mo,
-        titulo="Toberas de inyección de aire (IRAM 2502 / Sch 40)",
+        titulo="Toberas de inyección de aire (IRAM 2502 / ASTM A53 Sch 40)",
         resultado_adop=adop_cano,
         ref_wiki="relacion-area-toberas",
     )
@@ -667,7 +1007,7 @@ def _(
     resumen_virola = mo.callout(
         mo.md(
             f"**Capas radiales y carcasa adoptadas para el CAD:**  \n"
-            f"- **Agujero de alojamiento de tobera en virola (`d_ext_tobera`):** `{d_tob_ext_adop.magnitude:.1f} mm` *(Ø exterior real del {adop_cano['designacion']})*  \n"
+            f"- **Agujero de alojamiento de tobera en virola (`d_ext_tobera`):** `{d_tob_ext_adop.magnitude:.1f} mm` *(Ø exterior real del {adop_cano['designacion']}, inclinación `{angulo_toberas:.1f}°↓`)*  \n"
             f"- **Pared refractaria (`esp_refractario`):** `{esp_refr.magnitude:.0f} mm` — *{dd_refractario.selected_key}*  \n"
             f"- **Junta dilatación arena seca (`esp_arena_dilatacion`):** `{esp_arena.magnitude:.0f} mm` *(Capello Cap. XII / EPN p. 62)*  \n"
             f"- **Chapa virola (`esp_chapa_virola`):** `{esp_chapa.magnitude:.2f} mm` — *{dd_chapa.selected_key}*  \n"
@@ -678,25 +1018,30 @@ def _(
 
     tabla_cad_derivado = mo.callout(
         mo.md(
-            f"**Parámetros constructivos derivados para las 11 piezas FreeCAD (`parametros_calculados.json`):**\n\n"
+            f"**Parámetros constructivos derivados para las 14 piezas FreeCAD (`parametros_calculados.json`):**\n\n"
             f"| Subconjunto | Parámetros adoptados (SSOT Marimo → FreeCAD) |\n"
             f"|---|---|\n"
             f"| **Virola (`01`)** | Altura total `l_cubilote = {l_cubilote.magnitude:.0f} mm` · Boca carga `l_boca_carga = {l_boca_carga.magnitude:.0f}×{l_boca_carga.magnitude:.0f} mm` en `Z = {a_boca_carga.magnitude:.0f} mm` |\n"
-            f"| **Fondo y puertas (`04`/`05`/`06`)** | Abertura cuadrada `lado_abertura_fondo = {lado_abertura_fondo.magnitude:.0f}×{lado_abertura_fondo.magnitude:.0f} mm` (2 puertas `{lado_abertura_fondo.magnitude/2:.0f}×{lado_abertura_fondo.magnitude:.0f}×{e_tapa_fondo.magnitude:.0f} mm` del mismo chapón) · 4 bisagras `L = {l_bisagra_fondo.magnitude:.0f} mm` |\n"
-            f"| **Patas (`03`)** | 4 patas a `45°/135°/225°/315°` (frente y escoriadero libres), `h_patas = {h_patas.magnitude:.0f} mm`, `Ø{d_patas.magnitude:.1f} mm` (caño 1 1/2\" Sch 40), `Øbase = {d_base_patas.magnitude:.1f} mm` / `Øpiso = {d_piso_patas.magnitude:.1f} mm` |\n"
+            f"| **Fondo y puertas (`04`/`05`/`06A..D`)** | Abertura cuadrada `lado_abertura_fondo = {lado_abertura_fondo.magnitude:.0f}×{lado_abertura_fondo.magnitude:.0f} mm` (2 puertas `{lado_abertura_fondo.magnitude/2:.0f}×{lado_abertura_fondo.magnitude:.0f}×{e_tapa_fondo.magnitude:.0f} mm` del mismo chapón) · 4 bisagras `L = {l_bisagra_fondo.magnitude:.0f} mm` |\n"
+            f"| **Patas (`03`)** | 4 patas a `45°/135°/225°/315°` (frente y escoriadero libres), `h_patas = {h_patas.magnitude:.0f} mm`, `Ø{d_patas.magnitude:.1f} mm`, `Øbase = {d_base_patas.magnitude:.1f} mm` / `Øpiso = {d_piso_patas.magnitude:.1f} mm` |\n"
             f"| **Colada y escoriadero (`07`/`08`)** | Piquera `Ø{d_colada.magnitude:.0f} mm` (`-Y`, 10°) · Escoriadero `Ø{d_escoriadero.magnitude:.0f} mm` (`+X`, `Z = {a_escoriadero.magnitude:.0f} mm`, 10°) |\n"
-            f"| **Campana (`02`) y carga (`10`/`11`)** | Campana `h = {l_campana.magnitude:.0f} mm`, salida `Ø{d_chimenea.magnitude:.0f} mm`, `e = {e_campana.magnitude:.1f} mm` · Tapa carga `e = {e_tapa_carga.magnitude:.2f} mm` · Guías `L = {l_guia_carga.magnitude:.0f} mm`, luz `{luz_guia_carga.magnitude:.1f} mm` · Caños tobera `L = {l_tobera.magnitude:.0f} mm` |"
+            f"| **Campana (`02`), toberas (`09`) y carga (`10`/`11`)** | Campana `h = {l_campana.magnitude:.0f} mm`, salida `Ø{d_chimenea.magnitude:.0f} mm`, `e = {e_campana.magnitude:.1f} mm` · Tapa carga `e = {e_tapa_carga.magnitude:.2f} mm` · Guías `L = {l_guia_carga.magnitude:.0f} mm`, luz `{luz_guia_carga.magnitude:.1f} mm` · Caños tobera `L = {l_tobera.magnitude:.0f} mm` (`{angulo_toberas:.1f}°↓`) |"
         ),
         kind="info",
     )
 
+    _nota_ovr = (
+        f"  \n- **Ediciones manuales activas desde resumen final (Slide 6):** `{verif_montaje['n_overrides']}` parámetro(s)"
+        if verif_montaje.get("n_overrides", 0) > 0
+        else ""
+    )
     verif_cad = mo.callout(
         mo.md(
             f"**Verificaciones Mecánicas y de Montaje (100 % calculadas en Marimo):**  \n"
-            f"- **Apoyo del refractario en las 4 esquinas del aro cuadrado:** margen **`+{verif_montaje['margen_apoyo_refr']:.1f} mm`** *(100 % apoyado)*  \n"
+            f"- **Apoyo del refractario en las 4 esquinas del aro cuadrado:** margen **`{verif_montaje['margen_apoyo_refr']:+.1f} mm`** *(100 % apoyado si > 0)*  \n"
             f"- **Luz libre al piso con puertas abatidas a -90°:** **`{verif_montaje['luz_piso_puerta']:.0f} mm`**  \n"
-            f"- **Despeje vertical Caja de Viento ↔ Escoriadero:** **`+{verif_montaje['despeje_cv_esc']:.1f} mm`**  \n"
-            f"- **Margen superior guías de carga ↔ brida campana:** **`+{verif_montaje['margen_guia_virola']:.0f} mm`** · despeje radial compuerta: **`{verif_montaje['dy_tapa']:.0f} mm`** · montaje bisagras: **`Y = ±{verif_montaje['y_bis']:.1f} mm`**"
+            f"- **Despeje vertical Caja de Viento ↔ Escoriadero:** **`{verif_montaje['despeje_cv_esc']:+.1f} mm`**  \n"
+            f"- **Margen superior guías de carga ↔ brida campana:** **`{verif_montaje['margen_guia_virola']:+.0f} mm`** · despeje radial compuerta: **`{verif_montaje['dy_tapa']:.0f} mm`** · montaje bisagras: **`Y = ±{verif_montaje['y_bis']:.1f} mm`**{_nota_ovr}"
         ),
         kind="success" if min(verif_montaje["margen_apoyo_refr"], verif_montaje["despeje_cv_esc"], verif_montaje["margen_guia_virola"]) > 0 else "warn",
     )
@@ -716,6 +1061,7 @@ def _(
 def _(
     D_int,
     H_util,
+    angulo_toberas,
     d_tob_adop,
     esp_arena,
     esp_chapa,
@@ -732,10 +1078,10 @@ def _(
 ):
     # Slide 4 — Módulo 2 + Módulo 4: Croquis Técnico SVG en vivo + Ajuste fino sincronizado al costado
     ctrl_d_fino = mch.controles_sincronizados(
-        mo, get_d_int, set_d_int, "D_int", 160, 450, paso_grueso=10, paso_fino=1, unidad="mm"
+        mo, get_d_int, set_d_int, "D_int", 160, 1600, paso_grueso=10, paso_fino=1, unidad="mm"
     )
     ctrl_esb_fino = mch.controles_sincronizados(
-        mo, get_esbeltez, set_esbeltez, "Esbeltez H_util/D_int", 3.0, 6.5, paso_grueso=0.2, paso_fino=0.05
+        mo, get_esbeltez, set_esbeltez, "Esbeltez H_util/D_int", 3.0, 7.5, paso_grueso=0.2, paso_fino=0.05
     )
 
     croquis_svg = mch.croquis_corte_cubilote_svg(
@@ -748,6 +1094,7 @@ def _(
         n_toberas=n_tob,
         tema=nombre_tema,
         esp_arena_mm=esp_arena.magnitude,
+        angulo_toberas_deg=angulo_toberas,
     )
 
     panel_derecho_svg = mo.vstack(
@@ -757,7 +1104,7 @@ def _(
             mo.md("---"),
             ctrl_esb_fino.panel_lateral,
             mo.md(
-                "*Pasá el mouse sobre las zonas del corte técnico (virola, refractario, crisol, toberas) para inspeccionar cada elemento.*"
+                "*Pasá el mouse sobre las zonas del corte técnico (virola, refractario, crisol, toberas inclinadas) para inspeccionar cada elemento.*"
             ),
         ],
         gap=0.8,
@@ -775,8 +1122,11 @@ def _(
 @app.cell
 def _(
     D_int,
+    P_soplador_hp,
+    P_variador_hp,
     Q_aire,
     adop_cano,
+    angulo_toberas,
     d_tob_adop,
     d_tob_teo,
     get_q_esp,
@@ -789,19 +1139,28 @@ def _(
     paleta,
     plt,
     r_tob,
+    rel_tob_salida_vent,
     set_q_esp,
     set_r_tob,
     v_tob_real,
 ):
-    # Slide 5 — Curvas paramétricas + Diagrama Mermaid reactivo + Ajuste fino aerodinámico al costado
+    # Slide 5 — Curvas paramétricas (adaptables hasta Ø1600 mm) + Diagrama Mermaid reactivo + Ajuste fino
     ctrl_r_fino = mch.controles_sincronizados(
         mo, get_r_tob, set_r_tob, "Relación A_tob / A_horno", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
     )
     ctrl_q_fino = mch.controles_sincronizados(
-        mo, get_q_esp, set_q_esp, "Caudal esp. q_esp", 50, 150, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+        mo, get_q_esp, set_q_esp, "Caudal esp. q_esp", 50, 180, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
     )
 
-    d_rango = np.linspace(160, 450, 120)
+    _d_cur = float(D_int.magnitude)
+    if _d_cur <= 450.0:
+        _x_min, _x_max = 160.0, 460.0
+    elif _d_cur <= 900.0:
+        _x_min, _x_max = 160.0, 1000.0
+    else:
+        _x_min, _x_max = 160.0, max(1650.0, _d_cur * 1.08)
+
+    d_rango = np.linspace(_x_min, _x_max, 160)
     a_rango = np.pi * (d_rango / 2) ** 2
     d_tob_curva = 2 * np.sqrt((r_tob * a_rango / n_tob) / np.pi)
 
@@ -817,10 +1176,24 @@ def _(
         linewidth=st0["linewidth"],
         label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})",
     )
+
+    _y_top = max(float(d_tob_curva.max()), float(d_tob_adop.magnitude) * 1.15)
+    _y_bot = max(15.0, float(d_tob_curva.min()) * 0.75)
+    _min_sep = (_y_top - _y_bot) * 0.055
+    _ultimo_y = -1e9
     for it in mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"]:
-        if 18 <= it["d_int_mm"] <= 70:
-            ax.axhline(it["d_int_mm"], color=paleta["gris"], linestyle=":", linewidth=0.9)
-            ax.text(163, it["d_int_mm"] + 0.9, it["designacion"].split(" Sch")[0], fontsize=8, color=paleta["gris"])
+        _di = float(it["d_int_mm"])
+        if _y_bot <= _di <= _y_top * 1.05:
+            ax.axhline(_di, color=paleta["gris"], linestyle=":", linewidth=0.85)
+            if (_di - _ultimo_y) >= _min_sep:
+                ax.text(
+                    _x_min + (_x_max - _x_min) * 0.012,
+                    _di + (_y_top - _y_bot) * 0.012,
+                    it["designacion"].split(" Sch")[0],
+                    fontsize=7.6,
+                    color=paleta["gris"],
+                )
+                _ultimo_y = _di
 
     ax.scatter(
         [D_int.magnitude],
@@ -842,18 +1215,20 @@ def _(
     )
     ax.set_xlabel("Diámetro interno del crisol D_int [mm]")
     ax.set_ylabel("Diámetro interno de tobera [mm]")
-    ax.set_title("Escalones comerciales IRAM 2502 vs Curva teórica", color=paleta["titulo"])
+    ax.set_title("Escalones comerciales Sch 40 (3/4\"–16\") vs Curva teórica", color=paleta["titulo"])
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.5, frameon=False)
+    ax.legend(loc="upper left", fontsize=8.3, frameon=False)
     plt.tight_layout()
 
+    est_s = "ok" if P_soplador_hp <= P_variador_hp else "alerta"
+    est_c = "cian" if rel_tob_salida_vent >= 2.0 else "alerta"
     est_z = "ok" if 12.0 <= v_tob_real.magnitude <= 25.0 else "alerta"
     desig_segura = mch.etiqueta_mermaid(adop_cano["designacion"])
     diagrama_mermaid_str = f"""flowchart LR
-    S["Soplador<br/>Q = {Q_aire.magnitude:.2f} m³/min"] --> C["{desig_segura}<br/>{n_tob} × Øint {d_tob_adop.magnitude:.1f} mm"]
+    S["Soplador ({P_soplador_hp:.2f} / {P_variador_hp:g} HP)<br/>Q = {Q_aire.magnitude:.2f} m³/min"] --> C["{desig_segura}<br/>{n_tob} × Ø{d_tob_adop.magnitude:.1f} mm ({angulo_toberas:.1f}°↓) · k={rel_tob_salida_vent:.2f}×"]
     C --> Z["Zona de Fusión<br/>v = {v_tob_real.magnitude:.1f} m/s"]
-    style S {mch.estilo_mermaid_nodo(nombre_tema, "normal")}
-    style C {mch.estilo_mermaid_nodo(nombre_tema, "cian")}
+    style S {mch.estilo_mermaid_nodo(nombre_tema, est_s)}
+    style C {mch.estilo_mermaid_nodo(nombre_tema, est_c)}
     style Z {mch.estilo_mermaid_nodo(nombre_tema, est_z)}"""
 
     mo.vstack(
@@ -884,16 +1259,21 @@ def _(
 def _(
     A_caja_viento,
     A_conducto,
+    A_salida_vent,
     D_ext_virola,
     D_int,
     H_util,
     P_soplador_hp,
     P_soplador_kw,
+    P_variador_hp,
     Q_aire,
     Q_aire_m3h,
     W_fusion_kgh,
+    angulo_toberas,
     dP_soplado_mmca,
     d_conducto,
+    d_salida_vent,
+    d_salida_vent_max,
     d_tob_adop,
     esp_arena,
     esp_chapa,
@@ -902,35 +1282,41 @@ def _(
     mo,
     n_tob,
     r_tob_real,
+    ref_capello,
     rel_h_crisol,
+    rel_tob_salida_vent,
 ):
-    # Slide 5B — Validación Experimental (Tesis EPN 2009 & UNAM 1992), Soplador ≤2 HP y Checklist Operativo
+    # Slide 5B — Validación Experimental (EPN 2009 + UNAM 1992 + Capello Tabla XIX), Soplador y Checklist
     _h_tot_boca = h_crisol.magnitude + H_util.magnitude
     tabla_benchmark = f"""
-    ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992`), Soplador (`≤ 2 HP`) y Operación
+    ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992` + `Capello T. XIX`), Soplador (`≤ {P_variador_hp:g} HP`) y Operación
 
-    Comparativa en vivo del **diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`):
+    Comparativa en vivo del **diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`) y la fila más cercana de **Capello Tabla XIX (p. 206)**:
 
-    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Prototipo CAD inicial |
+    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Capello T. XIX (ref. `Ø{ref_capello['d_i']}`) |
     |---|---:|---:|---:|---:|
-    | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `230 mm` | `254 mm` | `800 mm` *(industrial)* |
-    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.1f} mm`** | `480 mm` | `508 mm` | `970 mm` |
-    | **Chapa / Refract. + Arena** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f}+{esp_arena.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `10 / 75 mm` |
-    | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `874 mm` (`1,09`) |
-    | **Altura total a boca de carga** | **`{_h_tot_boca:.0f} mm`** | `1380 mm` | `2040 mm` | `1600 mm` |
-    | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`)** | `4` (`20,0 %`) | `6` (`16,7 %`) | `20×Ø20` (`1,25 %` ⚠️) |
-    | **Producción estimada** | **`~{W_fusion_kgh:.0f} kg/h`** | Didáctico | `~100 kg/h` | `~4000 kg/h` |
+    | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `230 mm` | `254 mm` | `{ref_capello['d_i']} mm` |
+    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.1f} mm`** | `480 mm` | `508 mm` | `{ref_capello['d_e']} mm` |
+    | **Chapa / Refract. + Arena** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f}+{esp_arena.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `s = {ref_capello['s_rev']} mm` |
+    | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `0,6–0,8 · D` |
+    | **Altura útil / boca de carga** | **`{_h_tot_boca:.0f} mm`** | `1380 mm` | `2040 mm` | `H = {ref_capello['H']} mm` (`C={ref_capello['C']:.1f}`) |
+    | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`, `{angulo_toberas:.1f}°↓`)** | `4` (`20,0 %`) | `6` (`16,7 %`) | `16–25 %` (`≥ 2×` vent.) |
+    | **Aire / Presión / Potencia** | **`{Q_aire.magnitude:.1f} m³/min` · `{dP_soplado_mmca:.0f} mmCA` · `{P_soplador_hp:.2f} HP`** | Didáctico | Didáctico | `{ref_capello['Q']} m³/min` · `{ref_capello['p_cm']} cmH₂O` · `{ref_capello['pot_cv']} CV` |
+    | **Producción estimada** | **`~{W_fusion_kgh:.0f} kg/h`** | Didáctico | `~100 kg/h` | `{ref_capello['prod']} kg/h` |
     """
 
+    _ok_capello_v = rel_tob_salida_vent >= 2.0
+    _ok_sopl = P_soplador_hp <= P_variador_hp
     caja_y_soplador = mo.callout(
         mo.md(
-            f"**Dimensionamiento de Caja de Viento, Conducto y Ventilador (Capello + EPN + UNAM + Chicago Blower):**  \n"
+            f"**Dimensionamiento de Caja de Viento, Conducto, Comprobación Capello p. 206 y Ventilador:**  \n"
             f"- **Sección caja de viento anular rectangular (`2,15 × A_tob,real`):** **`{A_caja_viento.magnitude:.1f} cm²`** *(UNAM p. 63: rango `2,0–2,5 × A_tt`)*  \n"
             f"- **Conducto circular recto (`1,15 × A_tob,real`, entrada tangencial):** **`{A_conducto.magnitude:.1f} cm²`** → **`Ø {d_conducto.magnitude:.0f} mm`** *(EPN p. 50)*  \n"
+            f"- **Comprobación Capello p. 206 (toberas ≥ 2× boca expelente):** boca `Ø {d_salida_vent.magnitude:.0f} mm` (`{A_salida_vent.magnitude:.1f} cm²`) → relación **`{rel_tob_salida_vent:.2f}×`** {'✅' if _ok_capello_v else '⚠️'} *(Ø máx. boca expelente: `{d_salida_vent_max.magnitude:.1f} mm` · inclinación toberas: `{angulo_toberas:.1f}°↓`)*  \n"
             f"- **Caudal de aire requerido:** **`{Q_aire.magnitude:.2f} m³/min`** (**`{Q_aire_m3h.magnitude:.0f} m³/h`**) a **`{dP_soplado_mmca:.0f} mmCA`**  \n"
-            f"- **Potencia estimada en eje (η = 60 %):** **`{P_soplador_hp:.2f} HP`** (`{P_soplador_kw:.2f} kW`) — **Límite variador disponible: `2,00 HP`** *(ver `[[fuente-catalogo-chicago-blower]]`: Series D53 / D99 SW / D2300B)*"
+            f"- **Potencia estimada en eje (η = 60 %):** **`{P_soplador_hp:.2f} HP`** (`{P_soplador_kw:.2f} kW`) — **Variador configurado: `{P_variador_hp:g} HP`** {'✅' if _ok_sopl else '⚠️'} *(ver `[[fuente-catalogo-chicago-blower]]`: Series D53 / D99 SW / D2300B)*"
         ),
-        kind="info" if P_soplador_hp <= 2.0 else "danger",
+        kind="info" if (_ok_sopl and _ok_capello_v) else ("warn" if _ok_sopl else "danger"),
     )
 
     checklist_op = mo.callout(
@@ -956,12 +1342,15 @@ def _(
     D_int_virola,
     H_util,
     P_soplador_hp,
+    P_variador_hp,
     a_boca_carga,
     a_escoriadero,
     adop_cano,
     angulo_colada,
     angulo_escoriadero,
+    angulo_toberas,
     cad_extra,
+    dP_soplado_mmca,
     d_base_patas,
     d_chimenea,
     d_colada,
@@ -971,11 +1360,13 @@ def _(
     d_patas,
     d_perno_bisagra,
     d_piso_patas,
+    d_salida_vent,
     d_tob_adop,
     d_tob_ext_adop,
     d_tob_teo,
     dd_chapa,
     dd_refractario,
+    dd_variador,
     dx_agarre_carga,
     e_arandela_bisagra,
     e_caja_viento,
@@ -984,6 +1375,7 @@ def _(
     e_planchuela_bisagra,
     e_tapa_carga,
     e_tapa_fondo,
+    esbeltez_real,
     esp_arena,
     esp_chapa,
     esp_refr,
@@ -1002,9 +1394,11 @@ def _(
     luz_guia_carga,
     mch,
     n_tob,
+    q_esp,
+    r_tob,
     r_vastago_bisagra,
 ):
-    # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 11 piezas)
+    # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 14 piezas)
     reg = mch.RegistroMemoria(
         nombre_memoria="MC_01_Demo_Integral_Cubilote",
         titulo="MC-01: Predimensionamiento Geométrico, Toberas, Soplador y Constructivo del Cubilote Didáctico",
@@ -1015,9 +1409,66 @@ def _(
         alias="d_int_crisol",
         valor_adoptado=D_int,
         unidad="mm",
-        descripcion="Diámetro interno libre del revestimiento refractario",
+        descripcion="Diámetro interno libre del revestimiento refractario (Capello T. XIX: hasta 1600 mm)",
         ref_wiki="comparativa-cubilotes-didacticos-construidos",
         piezas_destino=["Cuerpo_Cubilote_01", "Aro_Fondo_04", "Puerta_Fondo_05"],
+    )
+    reg.registrar(
+        alias="esbeltez_cuba",
+        valor_adoptado=esbeltez_real,
+        unidad="",
+        descripcion="Relación de esbeltez útil H_util / D_int (Capello T. XIX: 5,0–7,0)",
+        ref_wiki="esbeltez-altura-util-cubilote",
+        piezas_destino=["Cuerpo_Cubilote_01"],
+    )
+    reg.registrar(
+        alias="r_tob_objetivo",
+        valor_adoptado=r_tob,
+        unidad="",
+        descripcion="Relación teórica objetivo A_tob / A_horno (rango clásico 0,15–0,25)",
+        ref_wiki="relacion-area-toberas",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="q_esp_aire",
+        valor_adoptado=q_esp.magnitude,
+        unidad="m³/(min·m²)",
+        descripcion="Caudal específico de aire comburente por m² de sección de crisol",
+        ref_wiki="velocidad-aire-toberas",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="p_variador_hp",
+        valor_adoptado=P_variador_hp,
+        unidad="HP",
+        descripcion="Potencia nominal del variador de velocidad configurado",
+        designacion_comercial=dd_variador.selected_key,
+        ref_wiki="fuente-catalogo-chicago-blower",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="dp_soplado_mmca",
+        valor_adoptado=dP_soplado_mmca,
+        unidad="mmCA",
+        descripcion="Presión estática de soplado adoptada (Capello T. XIX: 200–1100 mmCA)",
+        ref_wiki="presion-soplado-ventiladores",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="d_salida_ventilador",
+        valor_adoptado=d_salida_vent,
+        unidad="mm",
+        descripcion="Diámetro equivalente de boca expelente del ventilador (Capello p. 206: A_tob ≥ 2×A_sal)",
+        ref_wiki="fuente-tecnologia-fundicion-capello",
+        piezas_destino=["Caja_Viento_Toberas_09"],
+    )
+    reg.registrar(
+        alias="angulo_toberas",
+        valor_adoptado=angulo_toberas,
+        unidad="",
+        descripcion="Inclinación descendente de toberas hacia el interior [deg] (Capello p. 206, anti-reflujo)",
+        ref_wiki="fuente-tecnologia-fundicion-capello",
+        piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
     reg.registrar(
         alias="esp_refractario",
@@ -1111,7 +1562,7 @@ def _(
         alias="n_toberas",
         valor_adoptado=n_tob,
         unidad="",
-        descripcion="Cantidad de toberas radiales equiespaciadas (4–6 recomendadas, orientadas a 45°)",
+        descripcion="Cantidad de toberas radiales equiespaciadas (4–12 según diámetro, orientadas a 180°/n)",
         ref_wiki="relacion-area-toberas",
         piezas_destino=["Cuerpo_Cubilote_01", "Caja_Viento_Toberas_09"],
     )
@@ -1171,7 +1622,7 @@ def _(
         alias="p_soplador_hp",
         valor_adoptado=round(P_soplador_hp, 2),
         unidad="HP",
-        descripcion="Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP)",
+        descripcion=f"Potencia estimada en eje del ventilador ({dP_soplado_mmca:.0f} mmCA, η=60%, variador {P_variador_hp:g} HP)",
         ref_wiki="fuente-catalogo-chicago-blower",
         piezas_destino=["Caja_Viento_Toberas_09"],
     )
@@ -1422,8 +1873,169 @@ def _(
 
 
 @app.cell
-def _(mo, reg):
-    # Slide 6 — Sincronización Rápida FreeCAD (1 clic) + Nota Espejo Obsidian + Exportación HTML
+def _(
+    get_overrides,
+    mo,
+    nombre_tema,
+    reg,
+    set_ang_tob,
+    set_d_int,
+    set_d_sal_vent,
+    set_dp_sop,
+    set_e_arena,
+    set_esbeltez,
+    set_h_crisol,
+    set_n_tob,
+    set_overrides,
+    set_p_var,
+    set_q_esp,
+    set_r_tob,
+):
+    # Slide 6 — Resumen Final Editable (cada parámetro con cuadro de texto) + Puente FreeCAD / Obsidian / HTML
+    _setters_maestros = {
+        "d_int_crisol": set_d_int,
+        "esbeltez_cuba": set_esbeltez,
+        "r_tob_objetivo": set_r_tob,
+        "q_esp_aire": set_q_esp,
+        "n_toberas": set_n_tob,
+        "h_crisol": set_h_crisol,
+        "esp_arena_dilatacion": set_e_arena,
+        "p_variador_hp": set_p_var,
+        "dp_soplado_mmca": set_dp_sop,
+        "d_salida_ventilador": set_d_sal_vent,
+        "angulo_toberas": set_ang_tob,
+    }
+    _grupos_resumen = [
+        (
+            "1. Parámetros maestros, soplado y comprobación Capello p. 206",
+            [
+                "d_int_crisol",
+                "esbeltez_cuba",
+                "r_tob_objetivo",
+                "q_esp_aire",
+                "n_toberas",
+                "h_crisol",
+                "p_variador_hp",
+                "dp_soplado_mmca",
+                "p_soplador_hp",
+                "d_salida_ventilador",
+                "angulo_toberas",
+            ],
+        ),
+        (
+            "2. Cuba, revestimiento refractario, junta de arena y campana",
+            [
+                "esp_refractario",
+                "esp_arena_dilatacion",
+                "esp_chapa_virola",
+                "d_int_virola",
+                "d_ext_virola",
+                "h_util_cuba",
+                "a_boca_carga",
+                "l_cubilote",
+                "d_chimenea",
+                "l_campana",
+                "e_campana",
+            ],
+        ),
+        (
+            "3. Toberas, caja de viento y canales de colada / escoria",
+            [
+                "d_int_tobera",
+                "d_ext_tobera",
+                "l_tobera",
+                "a_caja_viento",
+                "d_conducto_aire",
+                "e_caja_viento",
+                "l_boca_aire",
+                "d_colada",
+                "l_canal_colada",
+                "angulo_colada",
+                "e_canal",
+                "a_escoriadero",
+                "d_escoriadero",
+                "l_canal_escoriadero",
+                "angulo_escoriadero",
+            ],
+        ),
+        (
+            "4. Aro de fondo, puertas, bisagras comerciales y patas",
+            [
+                "lado_abertura_fondo",
+                "e_tapa_fondo",
+                "d_oreja_fondo",
+                "l_bisagra_fondo",
+                "l_planchuela_bisagra",
+                "e_planchuela_bisagra",
+                "r_vastago_bisagra",
+                "d_perno_bisagra",
+                "e_arandela_bisagra",
+                "h_patas",
+                "d_patas",
+                "d_base_patas",
+                "d_piso_patas",
+            ],
+        ),
+        (
+            "5. Boca de carga, compuerta curva y guías verticales",
+            [
+                "l_boca_carga",
+                "e_tapa_carga",
+                "dx_agarre_carga",
+                "luz_guia_carga",
+                "l_guia_carga",
+                "l_agarre",
+                "d_agarre_ext",
+                "d_agarre_cint",
+                "ala_guia",
+                "e_guia",
+                "e_tope",
+            ],
+        ),
+        (
+            "6. Parámetros secundarios y cotas precalculadas de montaje CAD",
+            [
+                "holgura_axial",
+                "holgura_perno",
+                "d_taladro_ala",
+                "d_cabeza_perno",
+                "h_cabeza_perno",
+                "holgura_cabeza",
+                "holgura_arandela",
+                "ancho_traba",
+                "alto_traba",
+                "e_traba",
+                "prof_traba",
+                "r2_toro_caja_viento",
+                "r1_toro_caja_viento",
+                "ang_desfase_toberas",
+                "r_base_patas",
+                "xy_pata_diag",
+                "gap_arandela_bisagra",
+                "l_nudillo_bisagra",
+                "dy_arandela_1",
+                "dy_arandela_2",
+                "dy_arandela_3",
+                "dy_arandela_4",
+                "x_eje_bisagra_fondo",
+                "y_montaje_bisagra_fondo",
+                "ang_borde_boca_carga",
+                "dy_tapa_carga",
+                "pen_canal_guia",
+                "gx_guia_carga",
+                "gy_guia_carga",
+            ],
+        ),
+    ]
+    tabla_editable_resumen = reg.tabla_editable_parametros(
+        mo,
+        setters_maestros=_setters_maestros,
+        get_overrides=get_overrides,
+        set_overrides=set_overrides,
+        tema=nombre_tema,
+        grupos=_grupos_resumen,
+    )
+
     btn_sync_archivos = mo.ui.run_button(
         label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian",
         kind="success",
@@ -1459,8 +2071,8 @@ def _(mo, reg):
 
     mo.vstack(
         [
-            mo.md("## Módulo 5: Puente Directo a FreeCAD (1 clic), Espejo en Obsidian y HTML para Terceros"),
-            mo.md(reg.tabla_diferencias_markdown()),
+            mo.md("## Módulo 5: Resumen Final Editable de Parámetros, Puente Directo a FreeCAD (1 clic) y HTML"),
+            tabla_editable_resumen,
             mo.md("---"),
             mo.md("### Vista rápida del ensamblaje 3D actualizado en FreeCAD"),
             btn_actualizar_cad,
@@ -1498,17 +2110,22 @@ def _(
     dd_refractario,
     dd_tipo_html,
     diagrama_mermaid_str,
+    get_ang_tob,
     get_d_int,
+    get_d_sal_vent,
+    get_dp_sop,
+    get_e_arena,
     get_esbeltez,
+    get_h_crisol,
+    get_n_tob,
+    get_overrides,
+    get_p_var,
     get_q_esp,
     get_r_tob,
     mch,
     mo,
     nombre_tema,
     reg,
-    sl_e_arena,
-    sl_h_crisol,
-    sl_n_toberas,
     sys,
 ):
     es_wasm_browser = sys.platform == "emscripten"
@@ -1520,12 +2137,17 @@ def _(
         "r_tob": float(get_r_tob()),
         "q_esp": float(get_q_esp()),
         "esbeltez": float(get_esbeltez()),
-        "n_toberas": int(sl_n_toberas.value),
-        "h_crisol": int(sl_h_crisol.value),
-        "e_arena": int(sl_e_arena.value),
+        "n_toberas": int(round(float(get_n_tob()))),
+        "h_crisol": int(round(float(get_h_crisol()))),
+        "e_arena": int(round(float(get_e_arena()))),
         "refractario": str(dd_refractario.selected_key),
         "chapa": str(dd_chapa.selected_key),
         "modo_cano": str(dd_modo_cano.selected_key),
+        "p_variador_hp": float(get_p_var()),
+        "dp_soplado_mmca": float(get_dp_sop()),
+        "d_salida_ventilador": float(get_d_sal_vent()),
+        "angulo_toberas": float(get_ang_tob()),
+        "overrides": dict(get_overrides() or {}),
     }
 
     nombre_html_obj = (
