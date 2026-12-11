@@ -1,5 +1,6 @@
 # fc_helpers.py - utilidades comunes para generar piezas paramétricas en FreeCAD.
 # Cada script de pieza hace:  from fc_helpers import Pieza
+import os
 import FreeCAD as App
 
 ORIGENES = ("plano", "usuario", "norma", "calculado", "supuesto")
@@ -302,10 +303,15 @@ class Pieza:
                         orig_val = str(ss.get(f"F{r}")).strip()
                     except Exception:
                         orig_val = "plano"
+                    try:
+                        fuente_val = str(ss.get(f"G{r}")).strip()
+                    except Exception:
+                        fuente_val = ""
                     estado["parametros"][alias_s] = {
                         "nominal": nom_val,
                         "mecha": mecha_val,
                         "origen": orig_val,
+                        "fuente": fuente_val,
                         "fila": r,
                     }
                     r += 1
@@ -416,7 +422,11 @@ class Pieza:
         filas_nuevas = []
         cambios_script = []
         for item in filas:
-            alias, desc, nominal, tipo, mecha, origen = item
+            if len(item) >= 7:
+                alias, desc, nominal, tipo, mecha, origen, fuente = item[:7]
+            else:
+                alias, desc, nominal, tipo, mecha, origen = item
+                fuente = None
             if alias in params_prev:
                 p_prev = params_prev[alias]
                 editado_en_fcstd = False
@@ -436,7 +446,10 @@ class Pieza:
                         else mecha
                     )
                     cambios_script.append((alias, nominal, nuevo_nom, origen))
-                    filas_nuevas.append((alias, desc, nuevo_nom, tipo, nueva_mecha, "usuario"))
+                    if fuente is not None:
+                        filas_nuevas.append((alias, desc, nuevo_nom, tipo, nueva_mecha, "usuario", fuente))
+                    else:
+                        filas_nuevas.append((alias, desc, nuevo_nom, tipo, nueva_mecha, "usuario"))
                     continue
             filas_nuevas.append(item)
 
@@ -469,8 +482,13 @@ class Pieza:
         manifiesto = {
             "cabecera": self.cabecera_actual,
             "parametros": {
-                alias: {"nominal": nominal, "mecha": mecha, "origen": origen}
-                for (alias, _desc, nominal, _tipo, mecha, origen) in self.filas_actuales
+                it[0]: {
+                    "nominal": it[2],
+                    "mecha": it[4],
+                    "origen": it[5],
+                    **({"fuente": it[6]} if len(it) >= 7 and it[6] else {}),
+                }
+                for it in self.filas_actuales
             },
             "objetos": {},
         }
@@ -538,10 +556,44 @@ class Pieza:
         self._usados.add(o.Name)
         return o
 
+    def _aplicar_parametros_marimo(self, filas):
+        """Superpone valores vigentes desde calculos/parametros_calculados.json para filas origen='calculado'."""
+        import json
+
+        if os.environ.get("IGNORA_MARIMO") == "1" or not self.ruta_script:
+            return filas
+        dir_proy = os.path.dirname(os.path.dirname(os.path.abspath(self.ruta_script)))
+        ruta_json = os.path.join(dir_proy, "calculos", "parametros_calculados.json")
+        if not os.path.isfile(ruta_json):
+            return filas
+        try:
+            with open(ruta_json, "r", encoding="utf-8") as f:
+                params_m = json.load(f).get("parametros", {})
+        except Exception:
+            return filas
+        if not params_m:
+            return filas
+        salida = []
+        for item in filas:
+            if len(item) >= 7:
+                alias, desc, nominal, tipo, mecha, origen, fuente = item[:7]
+            else:
+                alias, desc, nominal, tipo, mecha, origen = item
+                fuente = None
+            if origen == "calculado" and alias in params_m:
+                info = params_m[alias]
+                nom_m = str(info.get("nominal_freecad", nominal))
+                fte_m = str(info.get("fuente_columna_g", fuente or ""))
+                salida.append((alias, desc, nom_m, tipo, mecha, origen, fte_m))
+            else:
+                salida.append(item)
+        return salida
+
     # -- hoja de parámetros ---------------------------------------------------
     def parametros(self, filas, modo=2, escala="1.0", holgura_fdm="0.20 mm"):
-        """filas: (alias, descripción, nominal, tipo, mecha|None, origen)."""
-        filas_sync = self._sincronizar_parametros_con_script(filas)
+        """filas: (alias, descripción, nominal, tipo, mecha|None, origen[, fuente])."""
+        filas_marimo = self._aplicar_parametros_marimo(filas)
+        filas_sync = self._sincronizar_parametros_con_script(filas_marimo)
         self.filas_actuales = list(filas_sync)
         self.cabecera_actual = {
             "modo_diseno": str(modo),
@@ -550,7 +602,8 @@ class Pieza:
         }
         ss = self.hoja = self.nuevo("Spreadsheet::Sheet", "Parametros")
         for celda, txt in (("A1", "PARÁMETRO"), ("B1", "VALOR EFECTIVO"), ("C1", "DESCRIPCIÓN"),
-                           ("D1", "NOMINAL"), ("E1", "MECHA (solo Modo 2)"), ("F1", "ORIGEN")):
+                           ("D1", "NOMINAL"), ("E1", "MECHA (solo Modo 2)"), ("F1", "ORIGEN"),
+                           ("G1", "FUENTE / NOTA")):
             ss.set(celda, txt)
         # Cabecera de control (el orden importa: cada alias debe existir antes de usarse)
         ss.set("A2", "Modo de diseño"); ss.set("B2", str(modo)); ss.setAlias("B2", "modo_diseno")
@@ -563,7 +616,12 @@ class Pieza:
         ss.setAlias("B5", "esc")
         ss.set("A6", "Holgura efectiva"); ss.set("B6", "=modo_diseno == 1 ? holgura_fdm : 0 mm")
         ss.setAlias("B6", "holgura"); ss.set("C6", "0 fuera del Modo 1")
-        for r, (alias, desc, nominal, tipo, mecha, origen) in enumerate(filas_sync, start=7):
+        for r, item in enumerate(filas_sync, start=7):
+            if len(item) >= 7:
+                alias, desc, nominal, tipo, mecha, origen, fuente = item[:7]
+            else:
+                alias, desc, nominal, tipo, mecha, origen = item
+                fuente = None
             if origen not in ORIGENES:
                 raise ValueError(f"{alias}: origen '{origen}' inválido, usar {ORIGENES}")
             ss.set(f"A{r}", alias)
@@ -572,11 +630,13 @@ class Pieza:
             if mecha:
                 ss.set(f"E{r}", mecha)
             ss.set(f"F{r}", origen)
+            if fuente:
+                ss.set(f"G{r}", str(fuente))
             ss.set(f"B{r}", FORMULA[tipo].format(r=r))
             ss.setAlias(f"B{r}", alias)
             if origen == "supuesto":              # resaltar lo que NO sale del plano/usuario
                 try:
-                    ss.setBackground(f"A{r}:F{r}", (1.0, 0.85, 0.4, 1.0))
+                    ss.setBackground(f"A{r}:G{r}", (1.0, 0.85, 0.4, 1.0))
                 except Exception:
                     pass
         self.doc.recompute()                      # alias vivos ANTES de vincular el 3D
@@ -680,6 +740,13 @@ class Pieza:
         c.Base, c.Tool, c.Refine = base, herramienta, True
         self.auxiliares.append(c)
         return c
+
+    def interseccion(self, nombre, base, herramienta):
+        """Intersección booleana paramétrica (Part::Common)."""
+        cm = self.nuevo("Part::Common", nombre)
+        cm.Base, cm.Tool, cm.Refine = base, herramienta, True
+        self.auxiliares.append(cm)
+        return cm
 
     def lcs(self, nombre, x=None, y=None, z=None, visible=False):
         o = self.nuevo("PartDesign::CoordinateSystem", nombre)
@@ -1715,16 +1782,36 @@ class EdicionViva:
         return self.solido
 
 
+def _resolver_doc_ensamblaje(doc_asm=None):
+    """
+    Resuelve dinámicamente el documento de ensamblaje activo o abierto sin depender
+    de nombres de proyecto fijos:
+    1) Usa doc_asm si se pasa explícitamente.
+    2) Usa App.ActiveDocument si contiene un Assembly::AssemblyObject o vínculos App::Link.
+    3) Busca cualquier documento abierto con Assembly::AssemblyObject, luego con App::Link.
+    """
+    if doc_asm is not None:
+        return doc_asm
+    act = App.ActiveDocument
+    if act is not None and any(
+        o.TypeId in ("Assembly::AssemblyObject", "App::Link") for o in getattr(act, "Objects", [])
+    ):
+        return act
+    for d in App.listDocuments().values():
+        if any(o.TypeId == "Assembly::AssemblyObject" for o in getattr(d, "Objects", [])):
+            return d
+    for d in App.listDocuments().values():
+        if any(o.TypeId == "App::Link" for o in getattr(d, "Objects", [])):
+            return d
+    return act
+
+
 def mover_en_ensamblaje(nombre_inst_o_junta, x=None, y=None, z=None, rot=None, doc_asm=None, resolver=True):
     """
     Ajusta rápidamente en memoria el Offset1 de una junta (o instancia vinculada) en un ensamblaje
     nativo Assembly::AssemblyObject sin regenerar hojas ni mover la cámara.
     """
-    doc = doc_asm or (
-        App.getDocument("Piloto_Impresion_3D_Assembly")
-        if "Piloto_Impresion_3D_Assembly" in App.listDocuments()
-        else App.ActiveDocument
-    )
+    doc = _resolver_doc_ensamblaje(doc_asm)
     if doc is None:
         raise RuntimeError("No se encontró documento de ensamblaje abierto.")
 
@@ -1778,11 +1865,7 @@ def verificar_colision_rapida(nombres_instancias=None, doc_asm=None, tol_vol=0.0
     instancias recién editadas o movidas durante el diseño en vivo.
     """
     import json
-    doc = doc_asm or (
-        App.getDocument("Piloto_Impresion_3D_Assembly")
-        if "Piloto_Impresion_3D_Assembly" in App.listDocuments()
-        else App.ActiveDocument
-    )
+    doc = _resolver_doc_ensamblaje(doc_asm)
     if doc is None:
         return []
 
@@ -1885,4 +1968,551 @@ def listar_cambios_vivos(imprimir=True):
         print("[PENDIENTE CONSOLIDAR] Ningún cambio pendiente (todo sincronizado con scripts .py)")
     return reporte
 
+
+# =========================================================================
+# ENSAMBLAJE NATIVO (Assembly::AssemblyObject + Solver MbD) REUTILIZABLE
+# =========================================================================
+class EnsamblajeNativo:
+    """
+    Abstracción multi-proyecto para ensamblajes nativos `Assembly::AssemblyObject`
+    (Solver Ondsel MbD) con gestión unificada de:
+    - Vínculos reales `App::Link` y subcarpetas organizadoras (p. ej. `Piezas_Comerciales`)
+    - Juntas cinemáticas (`GroundedJoint`, `Fixed`, `Slider`, `Revolute`, `Cylindrical`, ...)
+      pre-alineadas desde conectores `LCS_*` y con límites opcionales de carrera
+    - `Parametros_Generales` (`explosion` y `modo_diseno_global` sincronizable a hijos)
+    - `Interfaces_Declaradas` para `verificar_interfaces.py`
+    - `Materiales_Generales` (con `TRANSP_INSP` y preservación de `PERSONALIZADO = 1`),
+      `Lista_de_Materiales` (BOM) y `Reporte_Fisico` apuntando siempre al sólido activo `*_Solido`.
+    """
+
+    def __init__(
+        self,
+        nombre_doc,
+        ruta_salida,
+        modo_diseno_global=1,
+        desc_modo=None,
+        incremental=False,
+        forzar=None,
+    ):
+        import UtilsAssembly
+
+        print("FreeCAD", ".".join(App.Version()[:3]))
+        self.nombre_doc = nombre_doc
+        self.ruta_salida = os.path.abspath(ruta_salida)
+        os.makedirs(os.path.dirname(self.ruta_salida), exist_ok=True)
+        if forzar is None:
+            forzar = os.environ.get("FORZAR", "0") == "1"
+
+        if incremental and os.path.exists(self.ruta_salida) and not forzar:
+            doc = next(
+                (
+                    d
+                    for d in App.listDocuments().values()
+                    if os.path.abspath(getattr(d, "FileName", "")) == self.ruta_salida
+                ),
+                None,
+            )
+            if doc is None:
+                doc = App.openDocument(self.ruta_salida)
+            print(f"ACTUALIZACIÓN INCREMENTAL: preservando juntas manuales en {self.ruta_salida}")
+        else:
+            if nombre_doc in App.listDocuments():
+                App.closeDocument(nombre_doc)
+            doc = App.newDocument(nombre_doc)
+            doc.saveAs(self.ruta_salida)
+
+        self.doc = doc
+        asm = doc.getObject(nombre_doc)
+        if asm is None:
+            asm = doc.addObject("Assembly::AssemblyObject", nombre_doc)
+            asm.Label = nombre_doc
+        self.asm = asm
+        self.jg = UtilsAssembly.getJointGroup(asm)
+        self.pg = self.asegurar_parametros_generales(modo_diseno_global, desc_modo)
+        self.grupo_raiz_com = None
+        self.sub_carpetas = {}
+
+    def asegurar_parametros_generales(self, modo=1, desc_modo=None):
+        pg = self.doc.getObject("Parametros_Generales")
+        if pg is None:
+            pg = self.asm.newObject("Spreadsheet::Sheet", "Parametros_Generales")
+            pg.set("A1", "PARÁMETRO")
+            pg.set("B1", "VALOR")
+            pg.set("C1", "DESCRIPCIÓN")
+            pg.set("A2", "Factor de explosión")
+            pg.set("B2", "0.0")
+            pg.setAlias("B2", "explosion")
+            pg.set("C2", "0.0 = Ensamblado | 1.0 = Vista Explotada")
+
+            pg.set("A3", "Modo de diseño global")
+            pg.set("B3", str(int(modo)))
+            pg.setAlias("B3", "modo_diseno_global")
+            pg.set(
+                "C3",
+                desc_modo
+                or "1 = Impresión 3D | 2 = CNC/Planos | 3 = Render (sincroniza piezas vinculadas)",
+            )
+        return pg
+
+    def asegurar_carpetas(self, subcarpetas, nombre_raiz="Piezas_Comerciales"):
+        grp_raiz = self.doc.getObject(nombre_raiz)
+        if grp_raiz is None:
+            grp_raiz = self.asm.newObject("App::DocumentObjectGroup", nombre_raiz)
+            grp_raiz.Label = nombre_raiz
+        elif grp_raiz not in self.asm.Group:
+            self.asm.addObject(grp_raiz)
+        self.grupo_raiz_com = grp_raiz
+
+        for sub in subcarpetas:
+            g = self.doc.getObject(sub)
+            if g is None:
+                g = self.doc.addObject("App::DocumentObjectGroup", sub)
+                g.Label = sub
+            if g not in grp_raiz.Group:
+                grp_raiz.addObject(g)
+            self.sub_carpetas[sub] = g
+        return grp_raiz, self.sub_carpetas
+
+    @staticmethod
+    def abrir_part(ruta_fcstd):
+        ruta_abs = os.path.abspath(ruta_fcstd)
+        if not os.path.exists(ruta_abs):
+            raise FileNotFoundError(f"No existe la pieza: {ruta_abs}")
+        doc_h = next(
+            (
+                d
+                for d in App.listDocuments().values()
+                if os.path.abspath(getattr(d, "FileName", "")) == ruta_abs
+            ),
+            None,
+        )
+        if doc_h is None:
+            doc_h = App.openDocument(ruta_abs, True)
+        part_h = next((o for o in doc_h.Objects if o.TypeId == "App::Part"), None)
+        if part_h is None:
+            raise RuntimeError(f"{ruta_abs} no tiene contenedor App::Part")
+        return doc_h, part_h
+
+    @staticmethod
+    def lcs_placement(part_h, nombre_lcs, estricto=False):
+        if not nombre_lcs or nombre_lcs == "Origin":
+            return App.Placement()
+        for o in part_h.Group:
+            if o.Name == nombre_lcs or o.Label == nombre_lcs:
+                return App.Placement(o.Placement)
+        if estricto:
+            raise RuntimeError(f"Conector '{nombre_lcs}' no encontrado en '{part_h.Label}'")
+        return App.Placement()
+
+    def asegurar_link(self, ruta_fcstd, nombre_inst, carpeta_grupo=None, plc_inicial=None):
+        _, part_h = self.abrir_part(ruta_fcstd)
+        ex = self.doc.getObject(nombre_inst)
+        if ex is not None and ex.TypeId == "App::Link":
+            lnk = ex
+            if lnk.LinkedObject != part_h:
+                lnk.LinkedObject = part_h
+        else:
+            lnk = self.asm.newObject("App::Link", nombre_inst)
+            lnk.Label = nombre_inst
+            lnk.LinkedObject = part_h
+            if plc_inicial is not None:
+                lnk.Placement = plc_inicial
+        if isinstance(carpeta_grupo, str):
+            carpeta_grupo = self.sub_carpetas.get(carpeta_grupo)
+        if carpeta_grupo is not None and lnk not in carpeta_grupo.Group:
+            carpeta_grupo.addObject(lnk)
+        return lnk
+
+    def asegurar_link_com(self, dir_comerciales, subcarpeta, archivo, nombre_inst):
+        ruta = os.path.join(dir_comerciales, subcarpeta, archivo)
+        return self.asegurar_link(ruta, nombre_inst, carpeta_grupo=self.sub_carpetas.get(subcarpeta))
+
+    def asegurar_grounded(self, link_fijo, nombre="Grounded_Base"):
+        import JointObject
+
+        for o in self.jg.Group:
+            if o.Name == nombre or (hasattr(o, "ObjectToGround") and o.ObjectToGround == link_fijo):
+                if App.GuiUp and getattr(o, "ViewObject", None) is not None:
+                    vp = getattr(o.ViewObject, "Proxy", None)
+                    if not isinstance(vp, JointObject.ViewProviderGroundedJoint) or not hasattr(vp, "app_obj"):
+                        vp = JointObject.ViewProviderGroundedJoint(o.ViewObject)
+                        vp.app_obj = o
+                        vp.attach(o.ViewObject)
+                return o
+        g = self.jg.newObject("App::FeaturePython", nombre)
+        JointObject.GroundedJoint(g, link_fijo)
+        if App.GuiUp and getattr(g, "ViewObject", None) is not None:
+            vp = JointObject.ViewProviderGroundedJoint(g.ViewObject)
+            vp.app_obj = g
+            vp.attach(g.ViewObject)
+        return g
+
+    def asegurar_junta(
+        self,
+        nombre,
+        tipo,
+        lnk1,
+        lcs1,
+        lnk2,
+        lcs2,
+        off1=None,
+        off2=None,
+        pre_alinear=True,
+        sobrescribir=True,
+        propiedades_extra=None,
+        min_len=None,
+        max_len=None,
+    ):
+        import JointObject
+
+        ex = self.doc.getObject(nombre)
+        if ex is not None and not sobrescribir:
+            if App.GuiUp and getattr(ex, "ViewObject", None) is not None:
+                vp = getattr(ex.ViewObject, "Proxy", None)
+                if not isinstance(vp, JointObject.ViewProviderJoint) or not hasattr(vp, "app_obj"):
+                    vp = JointObject.ViewProviderJoint(ex.ViewObject)
+                    vp.app_obj = ex
+                    vp.attach(ex.ViewObject)
+            return ex
+
+        off1 = off1 if off1 is not None else App.Placement()
+        off2 = off2 if off2 is not None else App.Placement()
+
+        if pre_alinear:
+            p1 = self.lcs_placement(lnk1.LinkedObject, lcs1)
+            p2 = self.lcs_placement(lnk2.LinkedObject, lcs2)
+            lnk2.Placement = (lnk1.Placement * p1 * off1) * (p2 * off2).inverse()
+
+        if ex is not None:
+            j = ex
+        else:
+            j = self.jg.newObject("App::FeaturePython", nombre)
+            idx_tipo = JointObject.JointTypes.index(tipo)
+            JointObject.Joint(j, idx_tipo)
+            if App.GuiUp and getattr(j, "ViewObject", None) is not None:
+                vp = JointObject.ViewProviderJoint(j.ViewObject)
+                vp.app_obj = j
+                vp.attach(j.ViewObject)
+
+        s1 = f"{lcs1}." if lcs1 and lcs1 != "Origin" else ""
+        s2 = f"{lcs2}." if lcs2 and lcs2 != "Origin" else ""
+        j.Reference1 = [lnk1, [s1, s1]] if s1 else [lnk1, ["", ""]]
+        j.Reference2 = [lnk2, [s2, s2]] if s2 else [lnk2, ["", ""]]
+        j.Offset1 = off1
+        j.Offset2 = off2
+
+        extras = dict(propiedades_extra or {})
+        if min_len is not None:
+            extras["EnableLengthMin"] = True
+            extras["LengthMin"] = float(min_len)
+        if max_len is not None:
+            extras["EnableLengthMax"] = True
+            extras["LengthMax"] = float(max_len)
+        for k, v in extras.items():
+            if hasattr(j, k):
+                setattr(j, k, v)
+
+        if hasattr(j, "Proxy") and j.Proxy and hasattr(j.Proxy, "updateJCSPlacements"):
+            j.Proxy.updateJCSPlacements(j)
+        return j
+
+    def eliminar_si_existe(self, *nombres):
+        for n in nombres:
+            if self.doc.getObject(n) is not None:
+                self.doc.removeObject(n)
+
+    def declarar_interfaces(self, pares_rosca_ajuste=None, interferencias_plano=None, extras=None):
+        import json
+
+        data = {
+            "pares_rosca_ajuste": list(pares_rosca_ajuste or []),
+            "interferencias_plano": list(interferencias_plano or []),
+        }
+        if extras:
+            data.update(extras)
+        if not hasattr(self.asm, "Interfaces_Declaradas"):
+            self.asm.addProperty(
+                "App::PropertyString",
+                "Interfaces_Declaradas",
+                "Ingenieria",
+                "Interfaces coaxiales, pares de rosca y sellos declarados",
+            )
+        self.asm.Interfaces_Declaradas = json.dumps(data, ensure_ascii=False)
+
+    @staticmethod
+    def leer_material_pieza(dh):
+        hm = dh.getObject("Materiales")
+        mat_nombre = ""
+        dens = 0.0
+        rgb = (0.72, 0.74, 0.76)
+        tr = 0
+        if hm is not None:
+            for alias in ("material_nombre", "material", "B2"):
+                try:
+                    val = str(hm.get(alias)).strip()
+                    if val:
+                        mat_nombre = val
+                        break
+                except Exception:
+                    pass
+            for alias in ("densidad_mat", "densidad", "B3"):
+                try:
+                    dens = float(hm.get(alias))
+                    if dens > 0:
+                        break
+                except Exception:
+                    pass
+            try:
+                r, g, b = float(hm.get("color_r")), float(hm.get("color_g")), float(hm.get("color_b"))
+                if r > 1 or g > 1 or b > 1:
+                    r, g, b = r / 255.0, g / 255.0, b / 255.0
+                rgb = (r, g, b)
+            except Exception:
+                pass
+            for alias in ("transparencia_mat", "B7"):
+                try:
+                    tr = int(round(float(hm.get(alias))))
+                    break
+                except Exception:
+                    pass
+        if not mat_nombre or dens <= 0:
+            nl = dh.Name.lower()
+            for k, meta in MATERIALES_BASE.items():
+                if k.lower() in nl:
+                    mat_nombre = meta["nombre"]
+                    dens = float(meta.get("densidad_num", meta.get("densidad", 7.85e-6)))
+                    rgb = meta["color"]
+                    tr = int(meta.get("transparencia", 0))
+                    break
+        if not mat_nombre or dens <= 0:
+            nl = dh.Name.lower()
+            if any(w in nl for w in ("tornillo", "tuerca", "arandela", "esparrago")):
+                meta = MATERIALES_BASE["Acero_Inoxidable"]
+                mat_nombre = meta["nombre"]
+                dens = float(meta["densidad_num"])
+                rgb = meta["color"]
+                tr = int(meta.get("transparencia", 0))
+            else:
+                mat_nombre = mat_nombre or "Acero / Genérico"
+                dens = dens if dens > 0 else 7.85e-6
+        return mat_nombre, dens, rgb, tr
+
+    @staticmethod
+    def solido_principal_part(part_h):
+        for o in part_h.Group:
+            if (
+                getattr(o, "Visibility", False)
+                and not o.isDerivedFrom("Part::Datum")
+                and not o.isDerivedFrom("PartDesign::CoordinateSystem")
+                and hasattr(o, "Shape")
+                and not o.Shape.isNull()
+                and getattr(o.Shape, "Solids", None)
+            ):
+                return o
+        for o in part_h.Group:
+            if (
+                not o.isDerivedFrom("Part::Datum")
+                and not o.isDerivedFrom("PartDesign::CoordinateSystem")
+                and hasattr(o, "Shape")
+                and not o.Shape.isNull()
+            ):
+                return o
+        return None
+
+    def obtener_links(self):
+        vistos = set()
+        res = []
+        for o in list(self.asm.Group) + list(self.doc.Objects):
+            if o.TypeId == "App::Link" and getattr(o, "LinkedObject", None) and o.Name not in vistos:
+                vistos.add(o.Name)
+                res.append(o)
+        return res
+
+    def generar_hojas_materiales_y_bom(self, transp_insp_map=None):
+        transp_insp_map = transp_insp_map or {}
+        links = self.obtener_links()
+
+        mg_old = self.doc.getObject("Materiales_Generales")
+        preservados = {}
+        if mg_old is not None:
+            r = 2
+            while True:
+                try:
+                    comp = str(mg_old.get(f"A{r}")).strip()
+                except Exception:
+                    break
+                if not comp:
+                    break
+                try:
+                    pers = int(float(mg_old.get(f"I{r}")))
+                except Exception:
+                    pers = 0
+                if pers == 1:
+                    preservados[comp] = (
+                        str(mg_old.get(f"B{r}")),
+                        float(mg_old.get(f"C{r}")),
+                        float(mg_old.get(f"D{r}")),
+                        float(mg_old.get(f"E{r}")),
+                        float(mg_old.get(f"F{r}")),
+                        int(round(float(mg_old.get(f"G{r}")))),
+                        int(round(float(mg_old.get(f"H{r}")))),
+                        1,
+                    )
+                r += 1
+            self.doc.removeObject("Materiales_Generales")
+
+        mg = self.doc.addObject("Spreadsheet::Sheet", "Materiales_Generales")
+        headers_mg = [
+            "COMPONENTE", "MATERIAL", "DENSIDAD",
+            "COLOR_R", "COLOR_G", "COLOR_B",
+            "TRANSP_BASE", "TRANSP_INSP", "PERSONALIZADO",
+        ]
+        for idx_c, txt in enumerate(headers_mg):
+            mg.set(f"{chr(ord('A') + idx_c)}1", txt)
+
+        bom_conteo = {}
+        for idx, lnk in enumerate(links, start=2):
+            dh = lnk.LinkedObject.Document
+            mat_nombre, dens, rgb, tr_base = self.leer_material_pieza(dh)
+            tr_insp = int(transp_insp_map.get(lnk.Name, 0))
+
+            if lnk.Name in preservados:
+                mat_nombre, dens, rr, gg, bb, tr_base, tr_insp, pers = preservados[lnk.Name]
+                rgb = (rr, gg, bb)
+            else:
+                pers = 0
+
+            mg.set(f"A{idx}", lnk.Name)
+            mg.set(f"B{idx}", mat_nombre)
+            mg.set(f"C{idx}", f"{dens:.8g}")
+            mg.set(f"D{idx}", f"{rgb[0]:.3f}")
+            mg.set(f"E{idx}", f"{rgb[1]:.3f}")
+            mg.set(f"F{idx}", f"{rgb[2]:.3f}")
+            mg.set(f"G{idx}", str(int(tr_base)))
+            mg.set(f"H{idx}", str(int(tr_insp)))
+            mg.set(f"I{idx}", str(pers))
+
+            archivo = os.path.basename(getattr(dh, "FileName", "") or f"{dh.Name}.FCStd")
+            clave_bom = (archivo, dh.Name, mat_nombre)
+            bom_conteo[clave_bom] = bom_conteo.get(clave_bom, 0) + 1
+
+            if App.GuiUp and hasattr(lnk, "ViewObject") and lnk.ViewObject:
+                try:
+                    tr_ef = max(0.0, min(1.0, (tr_insp if tr_insp > 0 else tr_base) / 100.0))
+                    mat = App.Material()
+                    mat.DiffuseColor = rgb
+                    mat.Transparency = tr_ef
+                    lnk.ViewObject.OverrideMaterial = True
+                    if hasattr(lnk.ViewObject, "ShapeAppearance"):
+                        lnk.ViewObject.ShapeAppearance = (mat,)
+                    elif hasattr(lnk.ViewObject, "ShapeMaterial"):
+                        lnk.ViewObject.ShapeMaterial = mat
+                except Exception:
+                    pass
+
+        if self.doc.getObject("Lista_de_Materiales"):
+            self.doc.removeObject("Lista_de_Materiales")
+        bom = self.doc.addObject("Spreadsheet::Sheet", "Lista_de_Materiales")
+        for col, txt in (("A", "ARCHIVO"), ("B", "PIEZA"), ("C", "CANTIDAD"), ("D", "MATERIAL")):
+            bom.set(f"{col}1", txt)
+        for idx, ((archivo, pieza, mat_n), cant) in enumerate(sorted(bom_conteo.items()), start=2):
+            bom.set(f"A{idx}", archivo)
+            bom.set(f"B{idx}", pieza)
+            bom.set(f"C{idx}", str(cant))
+            bom.set(f"D{idx}", mat_n)
+
+        if self.doc.getObject("Reporte_Fisico"):
+            self.doc.removeObject("Reporte_Fisico")
+        rf = self.doc.addObject("Spreadsheet::Sheet", "Reporte_Fisico")
+        for col, txt in (
+            ("A", "COMPONENTE"),
+            ("B", "MATERIAL"),
+            ("C", "VOLUMEN (mm^3)"),
+            ("D", "DENSIDAD (kg/mm^3)"),
+            ("E", "MASA (kg)"),
+        ):
+            rf.set(f"{col}1", txt)
+
+        for idx, lnk in enumerate(links, start=2):
+            dh = lnk.LinkedObject.Document
+            sol = self.solido_principal_part(lnk.LinkedObject)
+            rf.set(f"A{idx}", lnk.Name)
+            rf.set(f"B{idx}", f"=<<Materiales_Generales>>.B{idx}")
+            if sol is not None:
+                rf.set(f"C{idx}", f"={dh.Name}#{sol.Name}.Shape.Volume")
+            else:
+                rf.set(f"C{idx}", "0")
+            rf.set(f"D{idx}", f"=<<Materiales_Generales>>.C{idx}")
+            rf.set(f"E{idx}", f"=C{idx} * D{idx} * 1 kg")
+
+        fila_tot = len(links) + 2
+        rf.set(f"A{fila_tot}", "MASA TOTAL ENSAMBLAJE")
+        rf.set(f"E{fila_tot}", f"=sum(E2:E{max(2, fila_tot - 1)})")
+        rf.setAlias(f"E{fila_tot}", "masa_total_ensamblaje")
+        return mg, bom, rf
+
+    def sincronizar_modo_diseno_hijos(self):
+        if self.pg is None:
+            return
+        try:
+            val_raw = self.pg.get("modo_diseno_global")
+            if val_raw is None:
+                return
+            modo_global = int(float(str(val_raw).strip()))
+        except Exception:
+            return
+
+        docs_hijos = set()
+        for lnk in self.obtener_links():
+            dh = getattr(lnk.LinkedObject, "Document", None)
+            if dh and dh != self.doc:
+                docs_hijos.add(dh)
+
+        for dh in docs_hijos:
+            sp = dh.getObject("Parametros")
+            if sp and hasattr(sp, "getAlias") and sp.getAlias("B2") == "modo_diseno":
+                try:
+                    cur = int(float(str(sp.get("B2")).strip()))
+                except Exception:
+                    cur = None
+                if cur != modo_global:
+                    sp.set("B2", str(modo_global))
+                    dh.recompute()
+
+    def ocultar_juntas(self):
+        """Oculta el grupo de joints y cada junta individual para una vista 3D limpia."""
+        objetos = []
+        if self.jg is not None:
+            objetos.append(self.jg)
+            objetos.extend(list(getattr(self.jg, "Group", [])))
+        for o in self.doc.Objects:
+            if (
+                o.TypeId == "Assembly::JointGroup"
+                or hasattr(o, "JointType")
+                or o.Name.startswith(("Joint_", "Grounded_"))
+            ):
+                objetos.append(o)
+        for o in objetos:
+            try:
+                o.Visibility = False
+            except Exception:
+                pass
+            if getattr(o, "ViewObject", None) is not None:
+                try:
+                    o.ViewObject.Visibility = False
+                except Exception:
+                    pass
+
+    def resolver_y_guardar(self, transp_insp_map=None, sincronizar_modo_hijos=False):
+        self.doc.recompute()
+        res = self.asm.solve()
+        print(f"Solver Assembly (0 = OK): {res}")
+        self.generar_hojas_materiales_y_bom(transp_insp_map=transp_insp_map)
+        if sincronizar_modo_hijos:
+            self.sincronizar_modo_diseno_hijos()
+        self.ocultar_juntas()
+        self.doc.recompute()
+        self.doc.saveAs(self.ruta_salida)
+        print("Guardado ensamblaje nativo:", self.ruta_salida)
+        return res
 
