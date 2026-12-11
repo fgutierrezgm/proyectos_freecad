@@ -1,6 +1,7 @@
-# Respaldos automáticos de FreeCAD (el historial lo lleva git)
+# Respaldos automáticos y archivos sin nombre de FreeCAD (el historial lo lleva git)
 *.FCBak
-*.FCStd1
+*.FCStd[0-9]*
+Unnamed_*.FCStd
 # Entregables de Release (publicar como assets en GitHub Releases, no en git)
 proyectos/*/planos/*.pdf
 proyectos/*/planos/**/*.pdf
@@ -12,14 +13,22 @@ proyectos/*/ensamblajes/*.pdf
 *.webm
 # STLs sueltos/temporales fuera de la carpeta stl/ oficial
 proyectos/*/piezas/*.stl
-# Python
+# Python y estado local de Marimo
 __pycache__/
 *.pyc
 .venv*/
-# Bibliografía pesada local (se sincroniza aparte en Google Drive)
-proyectos/*/wiki/Bibliografía/
+proyectos/*/calculos/__marimo__/
+proyectos/*/calculos/_tmp_export_*
+# Bibliografía pesada y material crudo local (se sincronizan aparte en Google Drive)
+proyectos/*/wiki*/Bibliografía/
+proyectos/*/Bandeja de entrada/
+# Estado personal del espacio de trabajo de Obsidian
+proyectos/*/wiki*/.obsidian/workspace.json
+proyectos/*/wiki*/.obsidian/workspace-mobile.json
 # Temporales de coordinación multiagente
 .agents/teamwork/
+# Índice de embeddings local (regenerable con buscar_wiki.py --reindexar)
+proyectos/*/wiki*/.indice_embeddings.json
 # Temporales
 *.tmp
 .~lock*
