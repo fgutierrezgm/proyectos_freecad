@@ -54,14 +54,26 @@ function crearBoton(texto, colorBorde, onClick) {
 
 // 1. Abrir Marimo local editable
 crearBoton("🧮 Abrir Memoria en Marimo (Local)", "#2ea043", () => {
+  const nb = path.join(proyDir, "calculos", "01_demo_integral_cubilote.py");
   new Notice("🧮 Iniciando Marimo local... se abrirá en tu navegador en unos segundos.");
   if (isWin) {
     const bat = path.join(proyDir, "abrir_calculos.bat");
-    const child = cp.spawn("cmd.exe", ["/c", "start", "", bat], { cwd: proyDir, detached: true, stdio: "ignore" });
+    const child = cp.spawn("cmd.exe", ["/c", "start", "", bat, nb], { cwd: proyDir, detached: true, stdio: "ignore" });
     child.unref();
   } else {
     const sh = path.join(proyDir, "abrir_calculos.sh");
-    const child = cp.spawn("bash", [sh], { cwd: proyDir, detached: true, stdio: "ignore" });
+    const logPath = path.join(require("os").tmpdir(), "marimo_horno_cubilote.log");
+    const outFd = fs.openSync(logPath, "w");
+    const envLimpio = { ...process.env };
+    delete envLimpio.PYTHONPATH;
+    delete envLimpio.PYTHONHOME;
+    const child = cp.spawn("bash", [sh, nb], { cwd: proyDir, env: envLimpio, detached: true, stdio: ["ignore", outFd, outFd] });
+    child.on("exit", (code) => {
+      if (code && code !== 0) {
+        outBox.style.display = "block";
+        outBox.textContent = "❌ Error al iniciar Marimo (código " + code + "):\n" + (fs.existsSync(logPath) ? fs.readFileSync(logPath, "utf8") : "");
+      }
+    });
     child.unref();
   }
 });
@@ -122,6 +134,24 @@ crearBoton("🔄 Ver Diferencias Marimo → FreeCAD", "#3fb950", () => {
 crearBoton("📁 Abrir Carpeta del Proyecto", "#8b949e", () => {
   shell.openPath(proyDir);
 });
+
+// 7. Abrir Qwen Offline (Notas / Fichas en rama actual, aislado a horno_cubilote)
+crearBoton("🤖 Abrir Qwen Offline (Notas)", "#0969da", () => {
+  if (isWin) { new Notice("Disponible en Linux (Ollama local)."); return; }
+  const sh = path.join(repoDir, "_herramientas", "ollama", "lanzar_offline.sh");
+  new Notice("🤖 Abriendo terminal con Qwen Offline (horno_cubilote — Notas)...");
+  const child = cp.spawn("bash", [sh, "notas", "horno_cubilote"], { cwd: repoDir, detached: true, stdio: "ignore" });
+  child.unref();
+});
+
+// 8. Abrir Qwen Offline (CAD / STEP en rama *-offline, aislado a horno_cubilote)
+crearBoton("🛠️ Abrir Qwen Offline (CAD / STEP)", "#d29922", () => {
+  if (isWin) { new Notice("Disponible en Linux (Ollama local)."); return; }
+  const sh = path.join(repoDir, "_herramientas", "ollama", "lanzar_offline.sh");
+  new Notice("🛠️ Activando rama *-offline y abriendo Qwen Offline (horno_cubilote — CAD / STEP)...");
+  const child = cp.spawn("bash", [sh, "cad", "horno_cubilote"], { cwd: repoDir, detached: true, stdio: "ignore" });
+  child.unref();
+});
 ```
 
 > [!note]- Respaldo por terminal (si usás Obsidian sin plugins comunitarios o desde GitHub web)
@@ -145,18 +175,18 @@ crearBoton("📁 Abrir Carpeta del Proyecto", "#8b949e", () => {
 | Fase / Entregable | Estado | Avance actual | Referencia clave |
 |---|---|---|---|
 | **1. Wiki Zettelkasten y Bibliografía** | 🟢 Activo | 17 fuentes (Capello OCR, Chicago Blower, EPN 2009, UNAM 1992) + 27 notas atómicas | [[MOC_Metalurgia_y_Termoquimica]] · [[MOC_Diseno_Mecanico_y_Proyecto]] |
-| **2. Memoria de Cálculo (Marimo)** | 🟢 Operativa | Predimensionamiento + benchmark EPN/UNAM + soplador `≤ 2 HP` + checklist operativo | [[MC_01_Demo_Integral_Cubilote]] |
-| **3. Piezas CAD Base (fiel al prototipo)** | 🟢 Completa | **11/11 piezas** 100 % paramétricas CSG + planos IRAM embebidos (`VALIDACION: OK`) | `ESTADO_PARAMETRICO_PIEZAS.md` · `FICHA_*.md` |
-| **4. Ensamblaje Modular Nativo** | 🟢 Completo | **19 instancias** (`App::Link` + `LCS_*` + juntas móviles `Revolute`/`Slider`) | `ensamblajes/Ensamblaje_Horno_Cubilote.FCStd` |
-| **5. Rediseño Definitivo (`2 HP`)** | 🟡 Pendiente | Escala `Ø230–300` vs `Ø800`, `Subensamblaje_Boca_Carga` c/polea, caja viento rectangular | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
-| **6. Repo Colaborativo (Fase 2)** | 🟡 Pendiente | `README.md`, `CONTRIBUTING.md`, `pyproject.toml`, exportador headless PDF/SVG | Pendiente tras revisión del tablero |
+| **2. Memoria de Cálculo (Marimo)** | 🟢 Operativa | **83 parámetros SSOT** (100 % cálculos en Marimo), benchmark EPN/UNAM, soplador `≤ 2 HP` y botón rápido 3D | [[MC_01_Demo_Integral_Cubilote]] · [[pendientes-memoria-calculo-marimo]] |
+| **3. Piezas CAD Paramétricas** | 🟢 Completa | **14 piezas activas** (`01..11` + bisagra comercial `06A..06D`) CSG + planos IRAM embebidos (`VALIDACION: OK`) | `ESTADO_PARAMETRICO_PIEZAS.md` · `FICHA_*.md` |
+| **4. Ensamblaje Modular Nativo** | 🟢 Completo | **43 instancias** (`Ø290/Ø454,4 mm`, aro/puertas cuadradas `200×200`, `Subensamblaje_Bisagra_Comercial_06`, joints ocultos) | `ensamblajes/Ensamblaje_Horno_Cubilote.FCStd` |
+| **5. Verificaciones y Mejoras CAD** | 🟡 En curso | Catálogos y esfuerzos de bisagras/seguro, inclinación toberas (Capello p. 206), `Subensamblaje_Boca_Carga`, Pyrex | [[dudas-abiertas-diseno-mecanico-y-proceso]] · [[ESTADO_Y_TRASPASO]] |
+| **6. Repo Colaborativo (Fase 2)** | 🟡 Pendiente | `README.md`, `CONTRIBUTING.md`, `pyproject.toml`, `.gitattributes`, exportador headless PDF/SVG | [[ESTADO_Y_TRASPASO]] |
 
 ---
 
 ## Panel Vivo de Administración (`Dataview`)
 
-> [!warning] Divergencia de escala abierta (`Ø230–300 mm` didáctico vs `Ø800 mm` prototipo/Bayona)
-> El prototipo CAD actual (`Ø800 mm`, `20×Ø20 mm`) exige ~`12–15 CV`, incompatible con el variador de **`2 HP`**. Las tesis probadas en caliente ([[comparativa-cubilotes-didacticos-construidos]]) validan la franja **`Ø230–254 mm`** (`4–6` toberas, `16–25 %·F`). Definir escala final antes de fabricar.
+> [!warning] Divergencia de escala abierta (`Ø290 / Ø454,4 mm` didáctico vigente vs `~Ø800 mm` externo chacarita/Bayona)
+> La iteración vigente en Marimo + FreeCAD (`D_int = 290 mm`, `D_ext = 454,4 mm`, `4` toberas `2 1/2" Sch 40`, `P = 1,41 HP`) cumple con el variador de **`2 HP`**. Si la cátedra adopta una virola exterior `~Ø800 mm` de chacarita, habrá que recalcular variador/soplador y actualizar la escala ([[comparativa-cubilotes-didacticos-construidos]]).
 
 ### Pendientes y Tareas Abiertas (automático desde todo el vault)
 ```dataview
@@ -167,12 +197,12 @@ GROUP BY file.link
 ```
 
 > [!success]- Tareas Completadas (clic para desplegar)
-> ```dataview
-> TASK
-> FROM ""
-> WHERE completed
-> GROUP BY file.link
-> ```
+ ```dataview
+ TASK
+ FROM ""
+ WHERE completed
+ GROUP BY file.link
+ ```
 
 ### Consultas Pendientes a Cátedra / Profesores (`#Consulta/Cubilote`)
 > Para agregar una consulta desde cualquier nota del vault, escribí `- [ ] Tu pregunta #Consulta/Cubilote` y aparecerá automáticamente aquí.

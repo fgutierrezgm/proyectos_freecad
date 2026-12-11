@@ -9,6 +9,7 @@ archivo_local_ref: "/home/fgutierrez/obsidian/F/Ms1/Horno de cubilote.md"
 url_drive: ""
 ---
 
+
 # Fuente: Apunte central `Horno de cubilote.md`
 
 ## Datos de registro

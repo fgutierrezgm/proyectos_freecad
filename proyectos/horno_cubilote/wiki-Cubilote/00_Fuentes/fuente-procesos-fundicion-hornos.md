@@ -8,7 +8,10 @@ paginas_relevantes: "p. 2 (ventajas y desventajas del cubilote); p. 4 (comparaci
 archivo_local_ref: "/home/fgutierrez/obsidian/Bibliografía/TM/Teoría Bayona/Procesos de Fundición Hornos.pdf"
 url_drive: ""
 ---
-
+# Datos extraídos de la lectura
+- [ ] Mínimo 24 horas de reposo luego de reparar el refractario interno antes de una nueva colada
+- [ ] Solera preparada con arena con grafito y agua y secado con fuego
+- [ ] 2 horas antes de encender el horno se hace un fuego con leña con todas las mirillas y piqueras abiertas
 # Fuente: `Procesos de Fundición Hornos.pdf`
 
 ## Datos de registro

@@ -1,0 +1,115 @@
+---
+id: MC_01_Demo_Integral_Cubilote
+tipo: memoria-calculo-espejo
+proyecto: horno_cubilote
+script_marimo: "calculos/01_demo_integral_cubilote.py"
+actualizado: "2026-12-10T14:57:37"
+estado: calculado
+---
+
+# MC-01: Predimensionamiento Geométrico, Toberas, Soplador y Constructivo del Cubilote Didáctico
+
+> [!NOTE] Nota generada automáticamente desde Marimo
+> Fuente ejecutable: `proyectos/horno_cubilote/calculos/01_demo_integral_cubilote.py`.
+> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[relacion-area-toberas]]
+
+## Parámetros Exportados hacia FreeCAD
+
+| Alias CAD | Descripción | Valor Teórico | Valor Adoptado | Criterio / Estándar Comercial | Fundamento Atómico |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `d_int_crisol` | Diámetro interno libre del revestimiento refractario | — | **290.00 mm** | Directo de cálculo | [[comparativa-cubilotes-didacticos-construidos]] |
+| `esp_refractario` | Espesor radial de pared refractaria | — | **64.00 mm** | Ladrillo refractario de canto / 1/4 (64 mm) | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `esp_arena_dilatacion` | Holgura radial de arena seca para dilatación térmica del refractario | — | **15.00 mm** | Directo de cálculo | [[ladrillos-refractarios-cuna-silicosos]] |
+| `esp_chapa_virola` | Espesor radial de chapa de acero de la carcasa exterior | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[comparativa-cubilotes-didacticos-construidos]] |
+| `d_int_virola` | Diámetro interior de la virola metálica (D_int + 2*(refractario + arena)) | — | **448.00 mm** | Directo de cálculo | [[comparativa-cubilotes-didacticos-construidos]] |
+| `d_ext_virola` | Diámetro exterior nominal de la virola metálica (incluye junta de arena) | — | **454.40 mm** | Directo de cálculo | [[comparativa-cubilotes-didacticos-construidos]] |
+| `h_crisol` | Altura desde solera Z=0 hasta eje de toberas (<= 1.5*D_int) | — | **280.00 mm** | Directo de cálculo | [[lecciones-arranque-operacion-cubilotes-pequenos]] |
+| `h_util_cuba` | Altura útil desde eje de toberas hasta borde inferior de boca de carga | — | **1450.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
+| `a_boca_carga` | Cota Z inferior de la boca de carga (h_crisol + h_util_cuba) | — | **1730.00 mm** | Directo de cálculo | [[altura-puerta-carga-cubilote]] |
+| `l_boca_carga` | Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int) | — | **220.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior) | — | **2200.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
+| `n_toberas` | Cantidad de toberas radiales equiespaciadas (4–6 recomendadas, orientadas a 45°) | — | **4.00 ** | Directo de cálculo | [[relacion-area-toberas]] |
+| `d_int_tobera` | Diámetro interno efectivo de cada tobera | 64.85 mm | **62.70 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
+| `d_ext_tobera` | Diámetro exterior del caño de tobera (alojamiento en virola) | — | **73.00 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
+| `l_tobera` | Longitud libre radial de cada caño de tobera entre virola y caja de viento | — | **120.00 mm** | Directo de cálculo | [[altura-y-distribucion-toberas]] |
+| `a_caja_viento` | Sección transversal mínima caja de viento (2.15 * A_tob) | — | **265.54 cm^2** | Directo de cálculo | [[fuente-cubilote-ingenieria-quimica]] |
+| `d_conducto_aire` | Diámetro mínimo conducto tangencial de entrada de aire (1.15 * A_tob) | — | **134.48 mm** | Directo de cálculo | [[fuente-cubilote-ingenieria-mecanica]] |
+| `e_caja_viento` | Espesor de pared del colector/caja de viento | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[fuente-cubilote-ingenieria-quimica]] |
+| `p_soplador_hp` | Potencia estimada en eje del ventilador (400 mmCA, η=60%, límite 2 HP) | — | **1.41 HP** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
+| `d_colada` | Diámetro interior de la piquera / boca de colada (-Y) | — | **30.00 mm** | Directo de cálculo | [[dec-orificio-sangrado-20-40mm]] |
+| `l_canal_colada` | Longitud inclinada del canal de colada | — | **150.00 mm** | Directo de cálculo | [[dec-orificio-sangrado-20-40mm]] |
+| `angulo_colada` | Inclinación descendente del canal de colada (grados) | — | **10.00 ** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `e_canal` | Espesor radial de pared de los canales de colada y escoriadero | — | **4.00 mm** | Directo de cálculo | [[dec-orificio-sangrado-20-40mm]] |
+| `a_escoriadero` | Cota Z inferior del escoriadero (+X, ~135 mm debajo del eje de toberas) | — | **120.00 mm** | Directo de cálculo | [[escoriadero-nivel-y-operacion]] |
+| `d_escoriadero` | Diámetro interior del orificio y canal de escoriadero (+X) | — | **45.00 mm** | Directo de cálculo | [[escoriadero-nivel-y-operacion]] |
+| `l_canal_escoriadero` | Longitud inclinada del canal de escoriadero | — | **150.00 mm** | Directo de cálculo | [[escoriadero-nivel-y-operacion]] |
+| `angulo_escoriadero` | Inclinación descendente del canal de escoriadero (grados) | — | **10.00 ** | Directo de cálculo | [[escoriadero-nivel-y-operacion]] |
+| `lado_abertura_fondo` | Lado de la abertura cuadrada inferior (inscrita en D_int; recorte aprovechado para las 2 puertas) | — | **200.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `e_tapa_fondo` | Espesor del chapón compartido por aro de fondo y ambas puertas rectangulares | — | **12.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `d_oreja_fondo` | Distancia X desde borde de encuentro central hasta la horquilla de traba | — | **30.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `l_bisagra_fondo` | Largo comercial bisagra munición soldable (75×75×3 mm AR, 2 por hoja) | — | **75.00 mm** | Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR) | [[geometria-solera-cama-arena]] |
+| `l_planchuela_bisagra` | Semiancho de ala comercial desde eje del perno (75/2 = 37.5 mm) | — | **37.50 mm** | Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR) | [[geometria-solera-cama-arena]] |
+| `e_planchuela_bisagra` | Espesor comercial de chapa de ala reforzada (3.0 mm) | — | **3.00 mm** | Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR) | [[geometria-solera-cama-arena]] |
+| `r_vastago_bisagra` | Radio exterior del nudo/barril comercial (Ø14 mm) | — | **7.00 mm** | Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR) | [[geometria-solera-cama-arena]] |
+| `d_perno_bisagra` | Diámetro nominal del perno pasante de acero SAE 1045 (Ø8 mm) | — | **8.00 mm** | Bisagra Munición Ala Soldable 75×75×3 mm (Herrero AR) | [[geometria-solera-cama-arena]] |
+| `e_arandela_bisagra` | Espesor de cada arandela/munición antifricción de bronce SAE 841 (×4) | — | **1.00 mm** | Arandela Bronce SAE 841 Ø14/Ø8.2×1 mm | [[geometria-solera-cama-arena]] |
+| `h_patas` | Altura libre vertical bajo el aro de fondo para abatir puertas y operar | — | **500.00 mm** | Directo de cálculo | [[partes-funcionales-cubilote]] |
+| `d_patas` | Diámetro exterior de cada pata inclinada (Caño 1 1/2" Sch 40 IRAM 2502) | — | **48.30 mm** | Caño 1 1/2" Sch 40 (IRAM 2502) | [[partes-funcionales-cubilote]] |
+| `d_base_patas` | Diámetro de circunferencia de apoyo superior de las 4 patas bajo aro (d_ext_virola - d_patas) | — | **406.10 mm** | Directo de cálculo | [[partes-funcionales-cubilote]] |
+| `d_piso_patas` | Diámetro de circunferencia de apoyo de las 4 patas en piso (inclinación 11,31°) | — | **606.10 mm** | Directo de cálculo | [[partes-funcionales-cubilote]] |
+| `d_chimenea` | Diámetro interior de salida superior de la campana hacia chimenea (~0.55*D_int) | — | **160.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `l_campana` | Altura axial de la campana cónica de transición | — | **350.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `e_campana` | Espesor de chapa de la campana cónica | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[chimenea-y-arrestallamas]] |
+| `e_tapa_carga` | Espesor de chapa de la compuerta de carga (Chapa LAC 1/4" anti-alabeo) | — | **6.35 mm** | Chapa LAC 1/4" (6.35 mm) | [[dec-tapa-carga-guillotina]] |
+| `dx_agarre_carga` | Desplazamiento lateral (-X) del pomo de agarre en la compuerta de carga | — | **65.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `luz_guia_carga` | Luz interior del canal U de guía vertical (e_tapa_carga + holgura térmica) | — | **10.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `l_guia_carga` | Longitud total de cada guía vertical de puerta de carga (2 * l_boca_carga) | — | **440.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `holgura_axial` | Holgura axial por lado entre nudillo y arandela de bronce | — | **0.25 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `holgura_perno` | Holgura radial entre perno y alojamiento de nudillo (anti-engrane) | — | **0.20 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `d_taladro_ala` | Diámetro taladro fijación M6 o soldadura tapón en alas de bisagra (×2) | — | **6.50 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `d_cabeza_perno` | Diámetro exterior cabezas tope del perno comercial de bisagra | — | **12.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `h_cabeza_perno` | Altura axial de cada cabeza terminal del perno de bisagra | — | **3.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `holgura_cabeza` | Holgura axial entre cabeza del perno y nudillo extremo | — | **0.20 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `holgura_arandela` | Holgura radial interior de arandela de bronce respecto al perno | — | **0.15 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `ancho_traba` | Ancho exterior (Y) de la horquilla de traba inferior de puerta | — | **32.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `alto_traba` | Altura exterior (Z) de la horquilla de traba bajo la puerta | — | **14.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `e_traba` | Espesor de pared de la horquilla de traba inferior reforzada | — | **4.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `prof_traba` | Ancho axial (X) de la horquilla de traba inferior | — | **12.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `l_boca_aire` | Longitud del tramo tangencial de entrada de aire desde soplador | — | **220.00 mm** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
+| `l_agarre` | Longitud radial total del pomo de agarre de compuerta de carga | — | **50.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `d_agarre_ext` | Diámetro exterior de base y cabeza del pomo de agarre | — | **36.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `d_agarre_cint` | Diámetro de cintura del pomo de agarre | — | **22.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `ala_guia` | Profundidad libre interior de las alas del perfil U guía | — | **15.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `e_guia` | Espesor de pared del perfil U plegado de guía vertical | — | **3.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `e_tope` | Espesor del tope inferior soldado en cada guía vertical | — | **5.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `r2_toro_caja_viento` | Radio transversal de sección del colector toroidal (sqrt(A_cv/pi)) | — | **91.94 mm** | Directo de cálculo | [[fuente-cubilote-ingenieria-quimica]] |
+| `r1_toro_caja_viento` | Radio mayor al eje del colector toroidal (R_ext+l_tob+r2-10) | — | **429.14 mm** | Directo de cálculo | [[fuente-cubilote-ingenieria-quimica]] |
+| `ang_desfase_toberas` | Desfase angular de la corona de toberas [deg] (despeja piquera y escoria) | — | **45.00 ** | Directo de cálculo | [[altura-y-distribucion-toberas]] |
+| `r_base_patas` | Radio de apoyo superior de las 4 patas bajo Aro_Fondo_04 | — | **203.05 mm** | Directo de cálculo | [[partes-funcionales-cubilote]] |
+| `xy_pata_diag` | Coordenada X/Y de apoyo de las 4 patas a 45°/135°/225°/315° | — | **143.58 mm** | Directo de cálculo | [[partes-funcionales-cubilote]] |
+| `gap_arandela_bisagra` | Intersticio axial entre nudillos de bisagra comercial (arandela + 2*holgura) | — | **1.50 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `l_nudillo_bisagra` | Longitud axial de cada uno de los 5 nudillos de la bisagra comercial | — | **13.80 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `dy_arandela_1` | Posición Y relativa arandela bronce #1 respecto a LCS_Eje_Giro | — | **-22.95 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `dy_arandela_2` | Posición Y relativa arandela bronce #2 respecto a LCS_Eje_Giro | — | **-7.65 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `dy_arandela_3` | Posición Y relativa arandela bronce #3 respecto a LCS_Eje_Giro | — | **7.65 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `dy_arandela_4` | Posición Y relativa arandela bronce #4 respecto a LCS_Eje_Giro | — | **22.95 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `x_eje_bisagra_fondo` | Posición ±X del eje de bisagra y borde de abertura cuadrada | — | **100.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `y_montaje_bisagra_fondo` | Posición ±Y de montaje de cada par de bisagras en borde de puerta | — | **55.50 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
+| `ang_borde_boca_carga` | Ángulo tangente del borde de la compuerta curva sobre virola [deg] | — | **28.96 ** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `dy_tapa_carga` | Despeje radial exterior de compuerta de carga respecto a virola | — | **21.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `pen_canal_guia` | Penetración del borde de la compuerta dentro del canal U de guía | — | **5.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `gx_guia_carga` | Coordenada ±X de montaje de guías verticales respecto a LCS_Boca_Carga | — | **105.62 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+| `gy_guia_carga` | Coordenada Y de montaje de guías verticales respecto a LCS_Boca_Carga | — | **-8.63 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
+
+## Croquis Técnico Paramétrico
+![[MC_01_Demo_Integral_Cubilote_croquis.svg]]
+
+## Flujo y Verificación
+```mermaid
+flowchart LR
+S["Soplador<br/>Q = 9.64 m³/min"] --> C["Caño 2 1/2″ Sch 40 (IRAM 2502)<br/>4 × Øint 62.7 mm"]
+C --> Z["Zona de Fusión<br/>v = 13.0 m/s"]
+style S fill:#262a32,stroke:#61afef,color:#d7dce5,stroke-width:1.5px
+style C fill:#262a32,stroke:#56b6c2,color:#d7dce5,stroke-width:1.5px
+style Z fill:#222e27,stroke:#98c379,color:#d7dce5,stroke-width:2px
+```
