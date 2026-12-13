@@ -558,6 +558,7 @@ def _(
     d_chimenea = Q_(_ov("d_chimenea", max(120.0, round((0.55 * _d_int_v) / 10.0) * 10.0)), "mm")
     l_campana = Q_(_ov("l_campana", max(250.0, round((0.80 * _d_ext_v) / 50.0) * 50.0)), "mm")
     e_campana = Q_(_ov("e_campana", float(esp_chapa.magnitude)), "mm")
+    h_total_estructura = Q_(_ov("h_total_estructura", h_patas.magnitude + l_cubilote.magnitude + l_campana.magnitude), "mm")
 
     # Caja de viento y caños de tobera
     l_tobera = Q_(_ov("l_tobera", 120.0 if _d_ext_v <= 550.0 else 200.0), "mm")
@@ -719,6 +720,7 @@ def _(
         esp_refr,
         h_crisol,
         h_patas,
+        h_total_estructura,
         l_bisagra_fondo,
         l_boca_carga,
         l_campana,
@@ -762,6 +764,10 @@ def _(
     d_salida_vent_max,
     d_tob_teo,
     esbeltez_real,
+    esp_chapa,
+    esp_refr,
+    h_total_estructura,
+    l_cubilote,
     mch,
     mo,
     n_tob,
@@ -939,6 +945,72 @@ def _(
         ),
     )
 
+    sem_bayona_dint = mch.semaforo_verificacion(
+        mo,
+        parametro="[TP Cátedra Ravalle/Bayona] Diámetro interno D_int (0,5–1,0 m)",
+        valor=D_int,
+        minimo=500.0,
+        maximo=1000.0,
+        unidad="mm",
+        decimales=0,
+        ref_wiki="requisitos-prof-bayona",
+        criterio_ok="Cumple el rango orientativo del TP Experimental (500–1000 mm). Verificá que el variador elegido cubra la potencia de soplado.",
+        criterio_alerta=(
+            f"Fuera del rango orientativo del TP (500–1000 mm). Con D_int = {D_int.magnitude:.0f} mm se prioriza compatibilidad con el variador disponible de {P_variador_hp:g} HP; definir criterio definitivo con la cátedra."
+        ),
+    )
+    sem_bayona_alt = mch.semaforo_verificacion(
+        mo,
+        parametro="[TP Cátedra Ravalle/Bayona] Altura del horno / virola l_cubilote (2–3 m)",
+        valor=l_cubilote,
+        minimo=2000.0,
+        maximo=3000.0,
+        unidad="mm",
+        decimales=0,
+        ref_wiki="requisitos-prof-bayona",
+        criterio_ok=(
+            f"Altura de virola dentro del rango educativo 2–3 m ({l_cubilote.magnitude / 1000:.2f} m; altura total con patas y campana: {h_total_estructura.magnitude / 1000:.2f} m)."
+        ),
+        criterio_alerta=(
+            f"Altura de virola ({l_cubilote.magnitude / 1000:.2f} m; total con patas y campana: {h_total_estructura.magnitude / 1000:.2f} m) fuera de la referencia educativa 2–3 m del TP."
+        ),
+    )
+    sem_bayona_refr = mch.semaforo_verificacion(
+        mo,
+        parametro="[TP Cátedra Ravalle/Bayona] Espesor revestimiento refractario (10–15 cm)",
+        valor=esp_refr,
+        minimo=100.0,
+        maximo=150.0,
+        unidad="mm",
+        decimales=0,
+        ref_wiki="requisitos-prof-bayona",
+        criterio_ok="Cumple el espesor orientativo del TP (100–150 mm, ladrillos refractarios de cuña silicosos + mortero).",
+        criterio_alerta=(
+            "Fuera de 100–150 mm (TP Ravalle/Bayona): en escala didáctica compacta (Ø290 mm) se adopta 64 mm (ladrillo de canto + 15 mm arena); para Ø500–1000 mm subir a 100–150+ mm."
+        ),
+    )
+    sem_bayona_chapa = mch.semaforo_verificacion(
+        mo,
+        parametro="[TP Cátedra Ravalle/Bayona] Estructura externa en acero resistente (apunte Bayona: 10–12 mm en Ø800)",
+        valor=esp_chapa,
+        minimo=3.0,
+        maximo=12.7,
+        unidad="mm",
+        decimales=2,
+        ref_wiki="requisitos-prof-bayona",
+        criterio_ok="Chapa de acero estructural comercial apta (3,2 mm en escala compacta; considerar 6,35–12 mm si se pasa a carcasa Ø800 mm de chacarita).",
+        criterio_alerta="Espesor de chapa atípico (< 3,0 mm poco rígido ante temperatura y soldadura; > 12,7 mm sobredimensionado).",
+    )
+    resumen_criterios_tp = mo.callout(
+        mo.md(
+            "**Checklist cualitativo de consigna TP Experimental (`[[fuente-tp-integrador-horno-cubilote]]` / `[[requisitos-prof-bayona]]`):**  \n"
+            "- **Componentes principales (§4.3):** Toberas ✅ · Puerta de carga superior ✅ · Salida metal fundido (piquera) ✅ · Salida escoria (escoriadero) ✅  \n"
+            "- **Materiales y combustible (§4.1):** Ladrillos refractarios + estructura de acero + coque metalúrgico ✅  \n"
+            "- **Pendientes de diseño didáctico, seguridad y entregables (§2, §4.4–4.7):** secciones desmontables 🟡 · ventanas de observación Pyrex 🟡 · ventilación laboratorio + EPP 🟡 · costos (materiales, mano de obra, indirectos y mantenimiento en ARS/USD/diésel) + manual operación/mantenimiento 🟡 *(registrados como tareas en `[[requisitos-prof-bayona]]`)*."
+        ),
+        kind="info",
+    )
+
     mo.vstack(
         [
             mo.md("## Módulo 1: Memoria estilo Mathcad + Verificación con Fundamentos Atómicos"),
@@ -956,6 +1028,12 @@ def _(
             sem_crisol,
             sem_pot,
             sem_ntob,
+            mo.md("### Cumplimiento de Lineamientos de Cátedra (TP Ravalle & Bayona — 16/04/2025)"),
+            sem_bayona_dint,
+            sem_bayona_alt,
+            sem_bayona_refr,
+            sem_bayona_chapa,
+            resumen_criterios_tp,
         ]
     )
 
@@ -1279,6 +1357,8 @@ def _(
     esp_chapa,
     esp_refr,
     h_crisol,
+    h_total_estructura,
+    l_cubilote,
     mo,
     n_tob,
     r_tob_real,
@@ -1286,23 +1366,23 @@ def _(
     rel_h_crisol,
     rel_tob_salida_vent,
 ):
-    # Slide 5B — Validación Experimental (EPN 2009 + UNAM 1992 + Capello Tabla XIX), Soplador y Checklist
+    # Slide 5B — Validación Experimental (EPN 2009 + UNAM 1992 + Capello T. XIX + Consigna TP Cátedra)
     _h_tot_boca = h_crisol.magnitude + H_util.magnitude
     tabla_benchmark = f"""
-    ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992` + `Capello T. XIX`), Soplador (`≤ {P_variador_hp:g} HP`) y Operación
+    ## Módulo 4B: Validación Experimental (`EPN 2009` + `UNAM 1992` + `Capello T. XIX` + `TP Ravalle/Bayona`), Soplador (`≤ {P_variador_hp:g} HP`) y Operación
 
-    Comparativa en vivo del **diseño actual** frente a dos cubilotes didácticos **construidos y probados en caliente** (`[[comparativa-cubilotes-didacticos-construidos]]`) y la fila más cercana de **Capello Tabla XIX (p. 206)**:
+    Comparativa en vivo del **diseño actual** frente a cubilotes didácticos probados en caliente (`[[comparativa-cubilotes-didacticos-construidos]]`), **Capello Tabla XIX** y la **consigna oficial del TP** (`[[requisitos-prof-bayona]]`):
 
-    | Parámetro | **Tu diseño (en vivo)** | EPN Quito (2009) | UNAM México (1992) | Capello T. XIX (ref. `Ø{ref_capello['d_i']}`) |
-    |---|---:|---:|---:|---:|
-    | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `230 mm` | `254 mm` | `{ref_capello['d_i']} mm` |
-    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.1f} mm`** | `480 mm` | `508 mm` | `{ref_capello['d_e']} mm` |
-    | **Chapa / Refract. + Arena** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f}+{esp_arena.magnitude:.0f} mm`** | `3 / 97+25 mm` | `12,7 / 114 mm` | `s = {ref_capello['s_rev']} mm` |
-    | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `0,6–0,8 · D` |
-    | **Altura útil / boca de carga** | **`{_h_tot_boca:.0f} mm`** | `1380 mm` | `2040 mm` | `H = {ref_capello['H']} mm` (`C={ref_capello['C']:.1f}`) |
-    | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`, `{angulo_toberas:.1f}°↓`)** | `4` (`20,0 %`) | `6` (`16,7 %`) | `16–25 %` (`≥ 2×` vent.) |
-    | **Aire / Presión / Potencia** | **`{Q_aire.magnitude:.1f} m³/min` · `{dP_soplado_mmca:.0f} mmCA` · `{P_soplador_hp:.2f} HP`** | Didáctico | Didáctico | `{ref_capello['Q']} m³/min` · `{ref_capello['p_cm']} cmH₂O` · `{ref_capello['pot_cv']} CV` |
-    | **Producción estimada** | **`~{W_fusion_kgh:.0f} kg/h`** | Didáctico | `~100 kg/h` | `{ref_capello['prod']} kg/h` |
+    | Parámetro | **Tu diseño (en vivo)** | TP Cátedra (Ravalle/Bayona) | EPN Quito (2009) | UNAM México (1992) | Capello T. XIX (ref. `Ø{ref_capello['d_i']}`) |
+    |---|---:|---:|---:|---:|---:|
+    | **Diámetro interno $D_{{int}}$** | **`{D_int.magnitude:.0f} mm`** | `500–1000 mm` | `230 mm` | `254 mm` | `{ref_capello['d_i']} mm` |
+    | **Diámetro exterior $D_{{ext}}$** | **`{D_ext_virola.magnitude:.1f} mm`** | `±800 mm` *(apunte)* | `480 mm` | `508 mm` | `{ref_capello['d_e']} mm` |
+    | **Chapa / Refract. + Arena** | **`{esp_chapa.magnitude:.1f} / {esp_refr.magnitude:.0f}+{esp_arena.magnitude:.0f} mm`** | `Acero (10–12*) / 100–150 mm` | `3 / 97+25 mm` | `12,7 / 114 mm` | `s = {ref_capello['s_rev']} mm` |
+    | **Altura crisol $h_{{crisol}}$ ($h/D$)** | **`{h_crisol.magnitude:.0f} mm` (`{rel_h_crisol:.2f}`)** | Según diseño | `180 mm` (`0,78`) | `305–380 mm` (`1,2–1,5`) | `0,6–0,8 · D` |
+    | **Altura virola / total (boca carga)** | **`{l_cubilote.magnitude:.0f}` / `{h_total_estructura.magnitude:.0f} mm`** *(`{_h_tot_boca:.0f}`)* | `2000–3000 mm` (`2–3 m`) | `1380 mm` *(boca)* | `2040 mm` *(boca)* | `H = {ref_capello['H']} mm` (`C={ref_capello['C']:.1f}`) |
+    | **Toberas ($n$ y $A_{{tob}}/A_{{horno}}$)** | **`{n_tob}` (`{r_tob_real*100:.1f} %`, `{angulo_toberas:.1f}°↓`)** | Con mirillas Pyrex | `4` (`20,0 %`) | `6` (`16,7 %`) | `16–25 %` (`≥ 2×` vent.) |
+    | **Aire / Presión / Potencia** | **`{Q_aire.magnitude:.1f} m³/min` · `{dP_soplado_mmca:.0f} mmCA` · `{P_soplador_hp:.2f} HP`** | Variador `2 HP` *(apunte)* | Didáctico | Didáctico | `{ref_capello['Q']} m³/min` · `{ref_capello['p_cm']} cmH₂O` · `{ref_capello['pot_cv']} CV` |
+    | **Producción / Arquitectura** | **`~{W_fusion_kgh:.0f} kg/h`** | Pequeño y desmontable | Didáctico (desmont.) | `~100 kg/h` | `{ref_capello['prod']} kg/h` |
     """
 
     _ok_capello_v = rel_tob_salida_vent >= 2.0
@@ -1381,6 +1461,7 @@ def _(
     esp_refr,
     h_crisol,
     h_patas,
+    h_total_estructura,
     l_bisagra_fondo,
     l_boca_carga,
     l_campana,
@@ -1554,9 +1635,17 @@ def _(
         alias="l_cubilote",
         valor_adoptado=l_cubilote,
         unidad="mm",
-        descripcion="Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior)",
-        ref_wiki="esbeltez-altura-util-cubilote",
+        descripcion="Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm; TP Cátedra: 2000–3000 mm)",
+        ref_wiki="requisitos-prof-bayona",
         piezas_destino=["Cuerpo_Cubilote_01"],
+    )
+    reg.registrar(
+        alias="h_total_estructura",
+        valor_adoptado=h_total_estructura,
+        unidad="mm",
+        descripcion="Altura total ensamblada desde piso hasta tope de campana (h_patas + l_cubilote + l_campana)",
+        ref_wiki="requisitos-prof-bayona",
+        piezas_destino=["Ensamblaje_Horno_Cubilote"],
     )
     reg.registrar(
         alias="n_toberas",
@@ -1933,6 +2022,7 @@ def _(
                 "h_util_cuba",
                 "a_boca_carga",
                 "l_cubilote",
+                "h_total_estructura",
                 "d_chimenea",
                 "l_campana",
                 "e_campana",

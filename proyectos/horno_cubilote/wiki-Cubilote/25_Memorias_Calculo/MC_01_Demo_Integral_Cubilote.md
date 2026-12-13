@@ -3,7 +3,7 @@ id: MC_01_Demo_Integral_Cubilote
 tipo: memoria-calculo-espejo
 proyecto: horno_cubilote
 script_marimo: "calculos/01_demo_integral_cubilote.py"
-actualizado: "2026-12-11T19:22:21"
+actualizado: "2026-12-13T12:21:00"
 estado: calculado
 ---
 
@@ -11,7 +11,7 @@ estado: calculado
 
 > [!NOTE] Nota generada automáticamente desde Marimo
 > Fuente ejecutable: `proyectos/horno_cubilote/calculos/01_demo_integral_cubilote.py`.
-> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[fuente-tecnologia-fundicion-capello]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[presion-soplado-ventiladores]], [[relacion-area-toberas]], [[velocidad-aire-toberas]]
+> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[fuente-tecnologia-fundicion-capello]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[presion-soplado-ventiladores]], [[relacion-area-toberas]], [[requisitos-prof-bayona]], [[velocidad-aire-toberas]]
 
 ## Parámetros Exportados hacia FreeCAD
 
@@ -34,7 +34,8 @@ estado: calculado
 | `h_util_cuba` | Altura útil desde eje de toberas hasta borde inferior de boca de carga | — | **1450.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
 | `a_boca_carga` | Cota Z inferior de la boca de carga (h_crisol + h_util_cuba) | — | **1730.00 mm** | Directo de cálculo | [[altura-puerta-carga-cubilote]] |
 | `l_boca_carga` | Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int) | — | **220.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
-| `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior) | — | **2200.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
+| `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm; TP Cátedra: 2000–3000 mm) | — | **2200.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
+| `h_total_estructura` | Altura total ensamblada desde piso hasta tope de campana (h_patas + l_cubilote + l_campana) | — | **3050.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
 | `n_toberas` | Cantidad de toberas radiales equiespaciadas (4–12 según diámetro, orientadas a 180°/n) | — | **4.00 ** | Directo de cálculo | [[relacion-area-toberas]] |
 | `d_int_tobera` | Diámetro interno efectivo de cada tobera | 64.85 mm | **62.70 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
 | `d_ext_tobera` | Diámetro exterior del caño de tobera (alojamiento en virola) | — | **73.00 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |

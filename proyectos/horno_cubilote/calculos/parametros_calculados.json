@@ -16,7 +16,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_int_tobera": {
       "valor_adoptado": 62.7,
@@ -31,7 +31,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "esp_refractario": {
       "valor_adoptado": 64.0,
@@ -47,7 +47,7 @@
         "Cuerpo_Cubilote_01",
         "Aro_Fondo_04"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "esp_chapa_virola": {
       "valor_adoptado": 3.2,
@@ -63,7 +63,7 @@
         "Cuerpo_Cubilote_01",
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_ext_virola": {
       "valor_adoptado": 454.4,
@@ -82,7 +82,7 @@
         "Caja_Viento_Toberas_09",
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "h_crisol": {
       "valor_adoptado": 280.0,
@@ -97,7 +97,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "h_util_cuba": {
       "valor_adoptado": 1450.0,
@@ -112,7 +112,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "n_toberas": {
       "valor_adoptado": 4.0,
@@ -128,7 +128,7 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_ext_tobera": {
       "valor_adoptado": 73.0,
@@ -144,7 +144,7 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "a_caja_viento": {
       "valor_adoptado": 265.536,
@@ -159,7 +159,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_conducto_aire": {
       "valor_adoptado": 134.4765,
@@ -174,7 +174,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "p_soplador_hp": {
       "valor_adoptado": 1.41,
@@ -189,7 +189,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "esp_arena_dilatacion": {
       "valor_adoptado": 15.0,
@@ -205,7 +205,7 @@
         "Cuerpo_Cubilote_01",
         "Aro_Fondo_04"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_int_virola": {
       "valor_adoptado": 448.0,
@@ -221,7 +221,7 @@
         "Cuerpo_Cubilote_01",
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "a_boca_carga": {
       "valor_adoptado": 1730.0,
@@ -236,7 +236,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_boca_carga": {
       "valor_adoptado": 220.0,
@@ -253,7 +253,7 @@
         "Tapa_Boca_Carga_10",
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_cubilote": {
       "valor_adoptado": 2200.0,
@@ -261,14 +261,14 @@
       "nominal_freecad": "2200.00 mm",
       "valor_teorico": null,
       "designacion_comercial": null,
-      "descripcion": "Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm margen superior)",
+      "descripcion": "Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm; TP Cátedra: 2000–3000 mm)",
       "memoria_origen": "MC_01_Demo_Integral_Cubilote",
-      "ref_wiki": "[[esbeltez-altura-util-cubilote]]",
-      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]",
+      "ref_wiki": "[[requisitos-prof-bayona]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[requisitos-prof-bayona]]",
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_tobera": {
       "valor_adoptado": 120.0,
@@ -283,7 +283,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_caja_viento": {
       "valor_adoptado": 3.2,
@@ -298,7 +298,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_colada": {
       "valor_adoptado": 30.0,
@@ -314,7 +314,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_canal_colada": {
       "valor_adoptado": 150.0,
@@ -330,7 +330,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "angulo_colada": {
       "valor_adoptado": 10.0,
@@ -346,7 +346,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Colada_07"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_canal": {
       "valor_adoptado": 4.0,
@@ -362,7 +362,7 @@
         "Canal_Colada_07",
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "a_escoriadero": {
       "valor_adoptado": 120.0,
@@ -377,7 +377,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_escoriadero": {
       "valor_adoptado": 45.0,
@@ -393,7 +393,7 @@
         "Cuerpo_Cubilote_01",
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_canal_escoriadero": {
       "valor_adoptado": 150.0,
@@ -408,7 +408,7 @@
       "piezas_destino": [
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "angulo_escoriadero": {
       "valor_adoptado": 10.0,
@@ -423,7 +423,7 @@
       "piezas_destino": [
         "Canal_Escoriadero_08"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "lado_abertura_fondo": {
       "valor_adoptado": 200.0,
@@ -439,7 +439,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_tapa_fondo": {
       "valor_adoptado": 12.0,
@@ -455,7 +455,7 @@
         "Aro_Fondo_04",
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_oreja_fondo": {
       "valor_adoptado": 30.0,
@@ -470,7 +470,7 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_bisagra_fondo": {
       "valor_adoptado": 75.0,
@@ -487,7 +487,7 @@
         "Bisagra_06B_Hoja_Movil",
         "Bisagra_06C_Perno"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_planchuela_bisagra": {
       "valor_adoptado": 37.5,
@@ -503,7 +503,7 @@
         "Bisagra_06A_Hoja_Fija",
         "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_planchuela_bisagra": {
       "valor_adoptado": 3.0,
@@ -519,7 +519,7 @@
         "Bisagra_06A_Hoja_Fija",
         "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "r_vastago_bisagra": {
       "valor_adoptado": 7.0,
@@ -536,7 +536,7 @@
         "Bisagra_06B_Hoja_Movil",
         "Bisagra_06D_Arandela_Bronce"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "h_patas": {
       "valor_adoptado": 500.0,
@@ -551,7 +551,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_patas": {
       "valor_adoptado": 48.3,
@@ -566,7 +566,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_base_patas": {
       "valor_adoptado": 406.1,
@@ -581,7 +581,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_piso_patas": {
       "valor_adoptado": 606.1,
@@ -596,7 +596,7 @@
       "piezas_destino": [
         "Pata_Soporte_03"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_chimenea": {
       "valor_adoptado": 160.0,
@@ -611,7 +611,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_campana": {
       "valor_adoptado": 350.0,
@@ -626,7 +626,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_campana": {
       "valor_adoptado": 3.2,
@@ -641,7 +641,7 @@
       "piezas_destino": [
         "Campana_Chimenea_02"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_tapa_carga": {
       "valor_adoptado": 6.35,
@@ -656,7 +656,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dx_agarre_carga": {
       "valor_adoptado": 65.0,
@@ -671,7 +671,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "luz_guia_carga": {
       "valor_adoptado": 10.0,
@@ -686,7 +686,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_guia_carga": {
       "valor_adoptado": 440.0,
@@ -701,7 +701,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_perno_bisagra": {
       "valor_adoptado": 8.0,
@@ -719,7 +719,7 @@
         "Bisagra_06C_Perno",
         "Bisagra_06D_Arandela_Bronce"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_arandela_bisagra": {
       "valor_adoptado": 1.0,
@@ -734,7 +734,7 @@
       "piezas_destino": [
         "Bisagra_06D_Arandela_Bronce"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "holgura_axial": {
       "valor_adoptado": 0.25,
@@ -750,7 +750,7 @@
         "Bisagra_06A_Hoja_Fija",
         "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "holgura_perno": {
       "valor_adoptado": 0.2,
@@ -766,7 +766,7 @@
         "Bisagra_06A_Hoja_Fija",
         "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_taladro_ala": {
       "valor_adoptado": 6.5,
@@ -782,7 +782,7 @@
         "Bisagra_06A_Hoja_Fija",
         "Bisagra_06B_Hoja_Movil"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_cabeza_perno": {
       "valor_adoptado": 12.0,
@@ -797,7 +797,7 @@
       "piezas_destino": [
         "Bisagra_06C_Perno"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "h_cabeza_perno": {
       "valor_adoptado": 3.0,
@@ -812,7 +812,7 @@
       "piezas_destino": [
         "Bisagra_06C_Perno"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "holgura_cabeza": {
       "valor_adoptado": 0.2,
@@ -827,7 +827,7 @@
       "piezas_destino": [
         "Bisagra_06C_Perno"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "holgura_arandela": {
       "valor_adoptado": 0.15,
@@ -842,7 +842,7 @@
       "piezas_destino": [
         "Bisagra_06D_Arandela_Bronce"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "ancho_traba": {
       "valor_adoptado": 32.0,
@@ -857,7 +857,7 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "alto_traba": {
       "valor_adoptado": 14.0,
@@ -872,7 +872,7 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_traba": {
       "valor_adoptado": 4.0,
@@ -887,7 +887,7 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "prof_traba": {
       "valor_adoptado": 12.0,
@@ -902,7 +902,7 @@
       "piezas_destino": [
         "Puerta_Fondo_05"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_boca_aire": {
       "valor_adoptado": 220.0,
@@ -917,7 +917,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_agarre": {
       "valor_adoptado": 50.0,
@@ -932,7 +932,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_agarre_ext": {
       "valor_adoptado": 36.0,
@@ -947,7 +947,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_agarre_cint": {
       "valor_adoptado": 22.0,
@@ -962,7 +962,7 @@
       "piezas_destino": [
         "Tapa_Boca_Carga_10"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "ala_guia": {
       "valor_adoptado": 15.0,
@@ -977,7 +977,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_guia": {
       "valor_adoptado": 3.0,
@@ -992,7 +992,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "e_tope": {
       "valor_adoptado": 5.0,
@@ -1007,7 +1007,7 @@
       "piezas_destino": [
         "Guia_Puerta_Carga_11"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "r2_toro_caja_viento": {
       "valor_adoptado": 91.94,
@@ -1022,7 +1022,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "r1_toro_caja_viento": {
       "valor_adoptado": 429.14,
@@ -1037,7 +1037,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "ang_desfase_toberas": {
       "valor_adoptado": 45.0,
@@ -1053,7 +1053,7 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "r_base_patas": {
       "valor_adoptado": 203.05,
@@ -1068,7 +1068,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "xy_pata_diag": {
       "valor_adoptado": 143.58,
@@ -1083,7 +1083,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "gap_arandela_bisagra": {
       "valor_adoptado": 1.5,
@@ -1099,7 +1099,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "l_nudillo_bisagra": {
       "valor_adoptado": 13.8,
@@ -1115,7 +1115,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dy_arandela_1": {
       "valor_adoptado": -22.95,
@@ -1131,7 +1131,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dy_arandela_2": {
       "valor_adoptado": -7.65,
@@ -1147,7 +1147,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dy_arandela_3": {
       "valor_adoptado": 7.65,
@@ -1163,7 +1163,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dy_arandela_4": {
       "valor_adoptado": 22.95,
@@ -1179,7 +1179,7 @@
         "Subensamblaje_Bisagra_Comercial_06",
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "x_eje_bisagra_fondo": {
       "valor_adoptado": 100.0,
@@ -1194,7 +1194,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "y_montaje_bisagra_fondo": {
       "valor_adoptado": 55.5,
@@ -1209,7 +1209,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "ang_borde_boca_carga": {
       "valor_adoptado": 28.957,
@@ -1224,7 +1224,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dy_tapa_carga": {
       "valor_adoptado": 21.0,
@@ -1239,7 +1239,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "pen_canal_guia": {
       "valor_adoptado": 5.0,
@@ -1254,7 +1254,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "gx_guia_carga": {
       "valor_adoptado": 105.625,
@@ -1269,7 +1269,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "gy_guia_carga": {
       "valor_adoptado": -8.628,
@@ -1284,7 +1284,7 @@
       "piezas_destino": [
         "Ensamblaje_Horno_Cubilote"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "esbeltez_cuba": {
       "valor_adoptado": 5.0,
@@ -1299,7 +1299,7 @@
       "piezas_destino": [
         "Cuerpo_Cubilote_01"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "r_tob_objetivo": {
       "valor_adoptado": 0.2,
@@ -1314,7 +1314,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "q_esp_aire": {
       "valor_adoptado": 146.0,
@@ -1329,7 +1329,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "p_variador_hp": {
       "valor_adoptado": 2.0,
@@ -1344,7 +1344,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "dp_soplado_mmca": {
       "valor_adoptado": 400.0,
@@ -1359,7 +1359,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "d_salida_ventilador": {
       "valor_adoptado": 80.0,
@@ -1374,7 +1374,7 @@
       "piezas_destino": [
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
     },
     "angulo_toberas": {
       "valor_adoptado": 5.0,
@@ -1390,8 +1390,23 @@
         "Cuerpo_Cubilote_01",
         "Caja_Viento_Toberas_09"
       ],
-      "actualizado": "2026-12-11T19:22:21"
+      "actualizado": "2026-12-13T12:21:00"
+    },
+    "h_total_estructura": {
+      "valor_adoptado": 3050.0,
+      "unidad": "mm",
+      "nominal_freecad": "3050.00 mm",
+      "valor_teorico": null,
+      "designacion_comercial": null,
+      "descripcion": "Altura total ensamblada desde piso hasta tope de campana (h_patas + l_cubilote + l_campana)",
+      "memoria_origen": "MC_01_Demo_Integral_Cubilote",
+      "ref_wiki": "[[requisitos-prof-bayona]]",
+      "fuente_columna_g": "MC_01_Demo_Integral_Cubilote [[requisitos-prof-bayona]]",
+      "piezas_destino": [
+        "Ensamblaje_Horno_Cubilote"
+      ],
+      "actualizado": "2026-12-13T12:21:00"
     }
   },
-  "ultima_actualizacion": "2026-12-11T19:22:21"
+  "ultima_actualizacion": "2026-12-13T12:21:00"
 }

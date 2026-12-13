@@ -174,8 +174,8 @@ crearBoton("🛠️ Abrir Qwen Offline (CAD / STEP)", "#d29922", () => {
 
 | Fase / Entregable | Estado | Avance actual | Referencia clave |
 |---|---|---|---|
-| **1. Wiki Zettelkasten y Bibliografía** | 🟢 Activo | 17 fuentes (Capello OCR, Chicago Blower, EPN 2009, UNAM 1992) + 27 notas atómicas | [[MOC_Metalurgia_y_Termoquimica]] · [[MOC_Diseno_Mecanico_y_Proyecto]] |
-| **2. Memoria de Cálculo (Marimo)** | 🟢 Operativa | **83 parámetros SSOT** (100 % cálculos en Marimo), benchmark EPN/UNAM, soplador `≤ 2 HP` y botón rápido 3D | [[MC_01_Demo_Integral_Cubilote]] · [[pendientes-memoria-calculo-marimo]] |
+| **1. Wiki Zettelkasten y Bibliografía** | 🟢 Activo | 17 fuentes (TP Oficial Ravalle/Bayona, Capello OCR, Chicago Blower, EPN 2009, UNAM 1992) + 27 notas atómicas | [[MOC_Metalurgia_y_Termoquimica]] · [[MOC_Diseno_Mecanico_y_Proyecto]] |
+| **2. Memoria de Cálculo (Marimo)** | 🟢 Operativa | **91 parámetros SSOT** editables en vivo, rango Capello hasta `Ø1600 mm`, variador configurable, Capello p. 206 y criterios TP Ravalle/Bayona | [[MC_01_Demo_Integral_Cubilote]] · [[pendientes-memoria-calculo-marimo]] |
 | **3. Piezas CAD Paramétricas** | 🟢 Completa | **14 piezas activas** (`01..11` + bisagra comercial `06A..06D`) CSG + planos IRAM embebidos (`VALIDACION: OK`) | `ESTADO_PARAMETRICO_PIEZAS.md` · `FICHA_*.md` |
 | **4. Ensamblaje Modular Nativo** | 🟢 Completo | **43 instancias** (`Ø290/Ø454,4 mm`, aro/puertas cuadradas `200×200`, `Subensamblaje_Bisagra_Comercial_06`, joints ocultos) | `ensamblajes/Ensamblaje_Horno_Cubilote.FCStd` |
 | **5. Verificaciones y Mejoras CAD** | 🟡 En curso | Catálogos y esfuerzos de bisagras/seguro, inclinación toberas (Capello p. 206), `Subensamblaje_Boca_Carga`, Pyrex | [[dudas-abiertas-diseno-mecanico-y-proceso]] · [[ESTADO_Y_TRASPASO]] |
@@ -185,8 +185,8 @@ crearBoton("🛠️ Abrir Qwen Offline (CAD / STEP)", "#d29922", () => {
 
 ## Panel Vivo de Administración (`Dataview`)
 
-> [!warning] Divergencia de escala abierta (`Ø290 / Ø454,4 mm` didáctico vigente vs `~Ø800 mm` externo chacarita/Bayona)
-> La iteración vigente en Marimo + FreeCAD (`D_int = 290 mm`, `D_ext = 454,4 mm`, `4` toberas `2 1/2" Sch 40`, `P = 1,41 HP`) cumple con el variador de **`2 HP`**. Si la cátedra adopta una virola exterior `~Ø800 mm` de chacarita, habrá que recalcular variador/soplador y actualizar la escala ([[comparativa-cubilotes-didacticos-construidos]]).
+> [!warning] Divergencia de escala abierta (`Ø290 / Ø454,4 mm` didáctico vigente vs consigna TP `D_int = 500–1000 mm` / `revestimiento 100–150 mm`)
+> La iteración vigente en Marimo + FreeCAD (`D_int = 290 mm`, `D_ext = 454,4 mm`, virola `2,20 m`, `4` toberas `2 1/2" Sch 40`, `P = 1,41 HP`) cumple con el variador de **`2 HP`** y con la altura del TP (`2–3 m`), pero queda por debajo del rango orientativo del TP Oficial (`D_int = 500–1000 mm`, `revestimiento = 100–150 mm`, [[requisitos-prof-bayona]]). Si la cátedra mantiene `D_int ≥ 500 mm`, habrá que adoptar un variador/soplador mayor (`≥ 5 HP`).
 
 ### Pendientes y Tareas Abiertas (automático desde todo el vault)
 ```dataview
@@ -241,7 +241,8 @@ SORT file.name ASC
 ## Catálogo Completo del Vault (Índices Colapsables — Respaldo Estático)
 
 > [!abstract]- Capa 1 — Catálogo de Fuentes y Bibliografía (`00_Fuentes/` — 17 fichas)
-> **Fuentes transcritas o relevadas (`9`):**
+> **Fuentes transcritas o relevadas (`10`):**
+> - [[fuente-tp-integrador-horno-cubilote]] — Consigna oficial del TP Experimental (16/04/2025, Prof. A. R. Ravalle / JTP J. Bayona, FCAI-UNCUYO).
 > - [[fuente-apunte-horno-de-cubilote]] — Transcripción literal de `Horno de cubilote.md`.
 > - [[fuente-nota-fundicion]] — Transcripción literal de `Fundición.md` (foco en fundición gris).
 > - [[fuente-nota-alto-horno]] — Transcripción literal de `Alto horno.md`.
@@ -252,8 +253,8 @@ SORT file.name ASC
 > - [[fuente-cubilote-ingenieria-mecanica]] — Tesis Ing. Mecánica EPN Quito (Medina & Taco, 2009, 250 pp., `Ø230 mm`, aire `300 °C`, cuba desmontable).
 > - [[fuente-cubilote-ingenieria-quimica]] — Tesis Ing. Química Metalúrgica UNAM (Bautista & Sandoval, 1992, 123 pp., `Ø254 mm`, 6 lecciones de arranque).
 >
-> **Pendientes de lectura (`5`):**
-> - [[fuente-procesos-fundicion-hornos]] · [[fuente-abril-metalurgia]] · [[fuente-siderurgia-pezzano]] · [[fuente-tp-integrador-horno-cubilote]] · [[fuente-procesos-fundicion]]
+> **Pendientes de lectura (`4`):**
+> - [[fuente-procesos-fundicion-hornos]] · [[fuente-abril-metalurgia]] · [[fuente-siderurgia-pezzano]] · [[fuente-procesos-fundicion]]
 >
 > **Pendientes de conseguir (`2`) + Obsoleta corregida (`1`):**
 > - [[fuente-hierro-aceros-fundiciones]] · [[fuente-sturla-apraiz-barreiro]] · [[fuente-norma-din-6920]] *(corregida → Capello)*

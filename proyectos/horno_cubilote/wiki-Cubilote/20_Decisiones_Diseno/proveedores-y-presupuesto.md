@@ -30,9 +30,11 @@ Consolidación de los proveedores locales mencionados por el Prof. Bayona y de l
 | `Analizador de gases (CO2, CO y NOX)` | *Sin proveedor anotado en apunte* | l. 10 | **Pendiente**: relevar disponibilidad/alquiler o equipamiento existente en laboratorio |
 | `Fundente y coque, leña, fundición gris, silicio` y ferroaleaciones | *Sin proveedor anotado en apunte* | l. 11, 15 | **Pendiente**: relevar proveedores de insumos de fundición y ferroaleaciones |
 
-## 2. Estructura obligatoria del presupuesto (3 referencias)
+## 2. Estructura obligatoria del presupuesto (TP Oficial + 3 referencias)
 
-Conforme a `Horno de cubilote.md` (línea 12), todo presupuesto del proyecto debe presentarse en **tres expresiones equivalentes**:
+Conforme al **TP Experimental Oficial** (§2 y §4.6, [[fuente-tp-integrador-horno-cubilote]]) y `Horno de cubilote.md` (línea 12), el estudio de costos debe cubrir:
+- **Rubros obligatorios:** **materiales**, **mano de obra**, **costos indirectos** de construcción y **costo estimado de mantenimiento**, acompañados de la **justificación de rentabilidad didáctica** (alta rentabilidad educativa pese a no tener rentabilidad económica directa).
+- **Tres expresiones equivalentes** para todo el presupuesto:
 
 1. **Pesos argentinos (ARS)** — moneda local de compra.
 2. **Dólares estadounidenses (USD)** — referencia cambiaria para insumos importados o indexados.
