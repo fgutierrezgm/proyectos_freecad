@@ -1,10 +1,21 @@
 # Cuerpo del Cubilote (Virola Principal) — Pieza 01 — 100% Paramétrico (SSOT Marimo + Plano IRAM embebido)
 # Ejecución: /snap/bin/freecad.cmd proyectos/horno_cubilote/piezas/generar_cuerpo_cubilote_01.py
+import glob
 import math
 import os
 import sys
 import time
 import FreeCAD as App
+
+# Compatibilidad FreeCAD Snap 27.1+ (expone freecad.deprecation requerido por Draft)
+try:
+    _snap_usr = os.path.dirname(os.path.dirname(App.getResourceDir()))
+    import freecad as _fc_pkg
+    for _d in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages", "freecad")):
+        if _d not in getattr(_fc_pkg, "__path__", []):
+            _fc_pkg.__path__.append(_d)
+except Exception:
+    pass
 import Draft
 
 AQUI = os.path.dirname(os.path.abspath(globals().get("__file__", "pieza.py")))
@@ -20,6 +31,7 @@ from planos_iram import (
     acotar_distancia_coords_iram,
     acotar_diametro_exacto_iram,
     agregar_ejes_simetria_iram,
+    agregar_simbolo_soldadura_iram,
     crear_cuadro_cotas_editable_iram,
     vincular_alias_cota_iram,
     resetear_colisiones_pagina,
@@ -39,7 +51,7 @@ MATERIAL_ACERO_F24 = {
 
 # (alias, descripción, nominal, tipo, mecha, origen, fuente)
 DIMS = [
-    ("l_cubilote",           "Altura total de la virola desde solera Z=0",             "2200.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[esbeltez-altura-util-cubilote]]"),
+    ("l_cubilote",           "Altura total de la virola desde solera Z=0",             "2250.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[requisitos-prof-bayona]]"),
     ("d_ext_virola",         "Diámetro exterior nominal de la virola metálica",        "454.40 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]"),
     ("esp_chapa_virola",     "Espesor radial real de chapa de acero",                  "3.20 mm",    "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[comparativa-cubilotes-didacticos-construidos]]"),
     ("esp_arena_dilatacion", "Holgura radial de arena seca para dilatación térmica",   "15.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[ladrillos-refractarios-cuna-silicosos]]"),
@@ -54,6 +66,7 @@ DIMS = [
     ("h_crisol",             "Cota Z del eje de la corona de toberas",                 "280.00 mm",  "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[lecciones-arranque-operacion-cubilotes-pequenos]]"),
     ("d_ext_tobera",         "Diámetro exterior de alojamiento de cada tobera",        "73.00 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]"),
     ("n_toberas",            "Cantidad de toberas en corona circular (orientadas 45°)","4",          "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[relacion-area-toberas]]"),
+    ("cateto_soldadura_brida","Cateto z soldadura perimetral Brida_Virola_12 (IRAM 4536)","5.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dudas-abiertas-diseno-mecanico-y-proceso]]"),
     ("ver_alias_cota",       "0=valor cota | 1=nombre parámetro en plano",             "0",          "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
@@ -182,6 +195,7 @@ z_esc_c = a_esc + d_esc / 2.0
 h_cris = float(ss.get("h_crisol").Value)
 d_tob = float(ss.get("d_ext_tobera").Value)
 n_tob = int(round(float(ss.get("n_toberas"))))
+z_sold = float(ss.get("cateto_soldadura_brida").Value)
 zc = 0.5 * l_cub
 
 masa_kg = sol_doc.Shape.Volume * 0.00000785
@@ -278,10 +292,12 @@ crear_cuadro_cotas_editable_iram(
         ("Cantidad", "1 unidad"),
         ("Virola acero", f"Chapa LAC F-24 Ø{d_ext:.1f}/Ø{d_int_v:.1f} × e={e_ch:.2f} mm, H={l_cub:.0f} mm"),
         ("Capas internas", f"Arena {e_ar:.0f} mm + refractario {e_ref:.0f} mm -> Ø_int crisol = {d_crisol:.0f} mm"),
+        ("BRIDA SUPERIOR", f"SOLDAR Brida_Virola_12 (slip-on enrasada en Z={l_cub:.0f}): filete continuo z={z_sold:.0f} mm (IRAM 4536 / E7018)"),
         ("Aberturas", f"Carga {l_carga:.0f}×{l_carga:.0f} (+Y) | Colada Ø{d_col:.0f} (-Y) | Escoria Ø{d_esc:.0f} (+X) | {n_tob}×Ø{d_tob:.0f} a 45°"),
     ],
     notas_taller=[
         f"Sincronizado con Marimo (MC_01). Toberas desfasadas {180.0/max(1,n_tob):.0f}° para despejar piquera y escoriadero.",
+        f"Borde superior en Z={l_cub:.0f} mm: soldar perimetralmente Brida_Virola_12 (cara de junta plana enrasada con el tope).",
     ],
     y_base_min=64.5,
 )
@@ -294,6 +310,22 @@ _esperar_hlr_vista(doc_p, v_planta, 15.0)
 agregar_ejes_simetria_iram(v_frente, es_revolucion=True, dx_ext=4.0, dy_ext=5.0, eje_h=False, eje_v=True)
 agregar_ejes_simetria_iram(v_lat, es_revolucion=True, dx_ext=4.0, dy_ext=5.0, eje_h=False, eje_v=True)
 agregar_ejes_simetria_iram(v_planta, es_revolucion=True, dx_ext=5.0, dy_ext=5.0, eje_h=True, eje_v=True)
+
+# Símbolo normativo IRAM 4536 indicando soldadura perimetral de Brida_Virola_12 en el borde superior
+agregar_simbolo_soldadura_iram(
+    doc_p,
+    page,
+    v_frente,
+    "01_Brida_Superior",
+    pt_ancla_2d=(r_ext, l_cub - zc),
+    dx_codo_mm=16.0,
+    dy_codo_mm=-10.0,
+    largo_ref_mm=22.0,
+    lado_flecha={"tipo": "fillet", "izq": f"z{z_sold:.0f}"},
+    lado_opuesto={"tipo": "bead", "izq": "sello"},
+    perimetral=True,
+    cola_txt="SOLDAR Brida_Virola_12 (IRAM 4536)",
+)
 
 # Cotas sobre VP_01_Frente (X = coord X, Y = Z - zc)
 x_tob_f = r_ext * math.sin(math.pi / max(1, n_tob))

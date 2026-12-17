@@ -2736,3 +2736,125 @@ def vincular_alias_cota_iram(dim_obj, alias_txt, param_toggle="ver_alias_cota"):
     dim_obj.setExpression("FormatSpec", f"{cond} ? <<{alias_txt}>> : <<{fmt_normal}>>")
     return dim_obj
 
+
+def _resolver_svg_soldadura_iram(tipo="fillet", lado="arriba"):
+    """Localiza el símbolo SVG nativo de soldadura de FreeCAD TechDraw (AWS/ISO)."""
+    arriba = str(lado).lower() in ("arriba", "up", "flecha", "0")
+    mapa = {
+        "fillet": "filletUp.svg" if arriba else "filletDown.svg",
+        "filete": "filletUp.svg" if arriba else "filletDown.svg",
+        "bead": "beadUp.svg" if arriba else "beadDown.svg",
+        "sello": "beadUp.svg" if arriba else "beadDown.svg",
+        "square": "SquareUp.svg" if arriba else "SquareDown.svg",
+        "tope": "SquareUp.svg" if arriba else "SquareDown.svg",
+        "v": "VUp.svg" if arriba else "VDown.svg",
+    }
+    archivo = mapa.get(str(tipo).lower(), "filletUp.svg" if arriba else "filletDown.svg")
+    rutas = []
+    try:
+        if hasattr(App, "getResourceDir"):
+            rutas.append(os.path.join(App.getResourceDir(), "Mod", "TechDraw", "Symbols", "Welding", "AWS", archivo))
+    except Exception:
+        pass
+    rutas.extend([
+        f"/snap/freecad/current/usr/share/Mod/TechDraw/Symbols/Welding/AWS/{archivo}",
+        f"/usr/share/freecad/Mod/TechDraw/Symbols/Welding/AWS/{archivo}",
+    ])
+    for r in rutas:
+        if os.path.isfile(r):
+            return r
+    return ""
+
+
+def agregar_simbolo_soldadura_iram(
+    doc,
+    page,
+    vista,
+    prefijo,
+    pt_ancla_2d,
+    dx_codo_mm=16.0,
+    dy_codo_mm=10.0,
+    largo_ref_mm=24.0,
+    lado_flecha=None,
+    lado_opuesto=None,
+    perimetral=True,
+    en_obra=False,
+    cola_txt="IRAM 4536 / E7018",
+):
+    """
+    Agrega un símbolo normativo de soldadura nativo de TechDraw (IRAM 4536 / ISO 2553)
+    mediante `DrawLeaderLine` + `DrawWeldSymbol` + `DrawTileWeld` anclado al punto 2D
+    sin escalar `pt_ancla_2d` dentro de `vista`.
+
+    - `lado_flecha` (`TileRow = 0`, sobre línea de referencia en ISO/IRAM): dict opcional
+      `{"tipo": "fillet", "izq": "z5", "der": ""}`.
+    - `lado_opuesto` (`TileRow = -1`, debajo de línea de referencia): dict opcional
+      `{"tipo": "bead", "izq": "sello", "der": ""}`.
+    - `perimetral=True` activa el círculo de soldadura perimetral continua (`AllAround`).
+    """
+    escala = float(getattr(vista, "Scale", 1.0) or 1.0)
+    ll = doc.addObject("TechDraw::DrawLeaderLine", f"Lider_{prefijo}")
+    page.addView(ll)
+    ll.LeaderParent = vista
+    ll.Scalable = False
+    ll.AutoHorizontal = True
+    ll.StartSymbol = 0  # Filled arrow
+    ll.EndSymbol = 7    # None
+    ll.X = float(pt_ancla_2d[0]) * escala
+    ll.Y = float(pt_ancla_2d[1]) * escala
+
+    signo_x = 1.0 if float(dx_codo_mm) >= 0.0 else -1.0
+    p0 = App.Vector(0.0, 0.0, 0.0)
+    p1 = App.Vector(float(dx_codo_mm), float(dy_codo_mm), 0.0)
+    p2 = App.Vector(float(dx_codo_mm) + signo_x * float(largo_ref_mm), float(dy_codo_mm), 0.0)
+    ll.WayPoints = [p0, p1, p2]
+
+    ws = doc.addObject("TechDraw::DrawWeldSymbol", f"Sold_{prefijo}")
+    page.addView(ws)
+    ws.Leader = ll
+    ws.AllAround = bool(perimetral)
+    ws.FieldWeld = bool(en_obra)
+    ws.TailText = _formatear_decimales_coma(cola_txt) if cola_txt else ""
+
+    tiles = []
+    if lado_flecha is None and lado_opuesto is None:
+        lado_flecha = {"tipo": "fillet", "izq": "z5", "der": ""}
+
+    if lado_flecha:
+        tw0 = doc.addObject("TechDraw::DrawTileWeld", f"TileSold_{prefijo}_Flecha")
+        tw0.TileParent = ws
+        tw0.TileRow = 0
+        tw0.TileColumn = 0
+        tw0.LeftText = _formatear_decimales_coma(lado_flecha.get("izq", ""))
+        tw0.RightText = _formatear_decimales_coma(lado_flecha.get("der", ""))
+        tw0.CenterText = _formatear_decimales_coma(lado_flecha.get("centro", ""))
+        svg_f = _resolver_svg_soldadura_iram(lado_flecha.get("tipo", "fillet"), lado="arriba")
+        if svg_f:
+            tw0.SymbolFile = svg_f
+        tiles.append(tw0)
+
+    if lado_opuesto:
+        tw1 = doc.addObject("TechDraw::DrawTileWeld", f"TileSold_{prefijo}_Opuesto")
+        tw1.TileParent = ws
+        tw1.TileRow = -1
+        tw1.TileColumn = 0
+        tw1.LeftText = _formatear_decimales_coma(lado_opuesto.get("izq", ""))
+        tw1.RightText = _formatear_decimales_coma(lado_opuesto.get("der", ""))
+        tw1.CenterText = _formatear_decimales_coma(lado_opuesto.get("centro", ""))
+        svg_o = _resolver_svg_soldadura_iram(lado_opuesto.get("tipo", "fillet"), lado="abajo")
+        if svg_o:
+            tw1.SymbolFile = svg_o
+        tiles.append(tw1)
+
+    # Registrar área aproximada en control de colisiones para que cotas posteriores la esquiven
+    vx = float(vista.X.Value) if hasattr(vista.X, "Value") else float(vista.X)
+    vy = float(vista.Y.Value) if hasattr(vista.Y, "Value") else float(vista.Y)
+    x_ini = vx + float(ll.X) + min(p1.x, p2.x)
+    x_fin = vx + float(ll.X) + max(p1.x, p2.x) + (len(str(cola_txt)) * 1.6 if cola_txt else 0.0)
+    y_ref = vy + float(ll.Y) + p1.y
+    _CAJAS_OCUPADAS_POR_PAGINA.setdefault(page.Name, []).append(
+        (x_ini - 2.0, y_ref - 6.0, x_fin + 2.0, y_ref + 6.0, f"Sold_{prefijo}")
+    )
+    return ll, ws, tiles
+
+

@@ -54,10 +54,10 @@ En el prototipo original (`Cut003`) la campana superior (`Body008`) estaba fusio
 4. **Bridas de unión:** El prototipo no tiene brida superior para abulonar la campana ni anillo de refuerzo en la boca de carga.
 
 ## 7. Detalles pendientes de modelar / tareas pendientes
-- [ ] Corregir fórmula `d_ext_virola = d_int_virola + 2 * e_chapa` cuando el usuario apruebe salir del modelo prototipo.
-- [ ] Incorporar brida superior (anillo abulonado) para vincular `Campana_Chimenea_02` de forma desmontable.
-- [ ] Agregar refuerzo perimetral (marco de planchuela) en la boca de carga `400×400 mm`.
-- [ ] Vincular parámetros finales a `proyectos/horno_cubilote/calculos/parametros_calculados.json` vía `sincronizar_calculos.py`.
+- [x] Corregir fórmula `d_ext_virola = d_int_virola + 2 * e_chapa` (100 % SSOT Marimo: `Ø454,4 / Ø448,0 mm`, `e = 3,20 mm`, `l_cubilote = 2250 mm`).
+- [x] Incorporar brida superior desmontable (`Brida_Virola_12`, **soldada perimetralmente** en `Z = l_cubilote`, filete continuo `z = 5 mm` IRAM 4536 + sello enrasado, `12× M10`) para vincular `Campana_Chimenea_02` (símbolo IRAM 4536 en `Plano_01_Cuerpo_Cubilote` + cordón 3D en ensamblaje; ver `FICHA_brida_virola_12.md`).
+- [ ] Agregar refuerzo perimetral (marco de planchuela) en la boca de carga `220×220 mm`.
+- [x] Vincular parámetros finales a `proyectos/horno_cubilote/calculos/parametros_calculados.json` (100 % SSOT Marimo → FreeCAD).
 
 ## 8. Propuestas de mejora
 | # | Problema | Propuesta | Impacto | Esfuerzo | Estado |

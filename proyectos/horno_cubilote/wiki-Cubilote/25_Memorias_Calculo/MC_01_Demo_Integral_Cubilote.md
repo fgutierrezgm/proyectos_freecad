@@ -3,7 +3,7 @@ id: MC_01_Demo_Integral_Cubilote
 tipo: memoria-calculo-espejo
 proyecto: horno_cubilote
 script_marimo: "calculos/01_demo_integral_cubilote.py"
-actualizado: "2026-12-13T12:21:00"
+actualizado: "2026-12-17T20:45:18"
 estado: calculado
 ---
 
@@ -11,7 +11,7 @@ estado: calculado
 
 > [!NOTE] Nota generada automáticamente desde Marimo
 > Fuente ejecutable: `proyectos/horno_cubilote/calculos/01_demo_integral_cubilote.py`.
-> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[fuente-tecnologia-fundicion-capello]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[presion-soplado-ventiladores]], [[relacion-area-toberas]], [[requisitos-prof-bayona]], [[velocidad-aire-toberas]]
+> Fundamentos vinculados: [[altura-puerta-carga-cubilote]], [[altura-y-distribucion-toberas]], [[chimenea-y-arrestallamas]], [[comparativa-cubilotes-didacticos-construidos]], [[dec-orificio-sangrado-20-40mm]], [[dec-tapa-carga-guillotina]], [[dudas-abiertas-diseno-mecanico-y-proceso]], [[esbeltez-altura-util-cubilote]], [[escoriadero-nivel-y-operacion]], [[fuente-catalogo-chicago-blower]], [[fuente-cubilote-ingenieria-mecanica]], [[fuente-cubilote-ingenieria-quimica]], [[fuente-tecnologia-fundicion-capello]], [[geometria-solera-cama-arena]], [[ladrillos-refractarios-cuna-silicosos]], [[lecciones-arranque-operacion-cubilotes-pequenos]], [[partes-funcionales-cubilote]], [[precalentamiento-aire-y-cuba-desmontable-didactico]], [[presion-soplado-ventiladores]], [[relacion-area-toberas]], [[requisitos-prof-bayona]], [[velocidad-aire-toberas]]
 
 ## Parámetros Exportados hacia FreeCAD
 
@@ -34,8 +34,8 @@ estado: calculado
 | `h_util_cuba` | Altura útil desde eje de toberas hasta borde inferior de boca de carga | — | **1450.00 mm** | Directo de cálculo | [[esbeltez-altura-util-cubilote]] |
 | `a_boca_carga` | Cota Z inferior de la boca de carga (h_crisol + h_util_cuba) | — | **1730.00 mm** | Directo de cálculo | [[altura-puerta-carga-cubilote]] |
 | `l_boca_carga` | Lado de la abertura cuadrada de carga y compuerta (~0.75*D_int) | — | **220.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
-| `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm; TP Cátedra: 2000–3000 mm) | — | **2200.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
-| `h_total_estructura` | Altura total ensamblada desde piso hasta tope de campana (h_patas + l_cubilote + l_campana) | — | **3050.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
+| `l_cubilote` | Altura total de la virola (a_boca_carga + l_boca_carga + 250 mm; TP Cátedra: 2000–3000 mm) | — | **2250.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
+| `h_total_estructura` | Altura total ensamblada desde piso hasta tope de campana (h_patas + l_cubilote + l_campana) | — | **3185.00 mm** | Directo de cálculo | [[requisitos-prof-bayona]] |
 | `n_toberas` | Cantidad de toberas radiales equiespaciadas (4–12 según diámetro, orientadas a 180°/n) | — | **4.00 ** | Directo de cálculo | [[relacion-area-toberas]] |
 | `d_int_tobera` | Diámetro interno efectivo de cada tobera | 64.85 mm | **62.70 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
 | `d_ext_tobera` | Diámetro exterior del caño de tobera (alojamiento en virola) | — | **73.00 mm** | Caño 2 1/2" Sch 40 (IRAM 2502) | [[relacion-area-toberas]] |
@@ -68,6 +68,39 @@ estado: calculado
 | `d_chimenea` | Diámetro interior de salida superior de la campana hacia chimenea (~0.55*D_int) | — | **160.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
 | `l_campana` | Altura axial de la campana cónica de transición | — | **350.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
 | `e_campana` | Espesor de chapa de la campana cónica | — | **3.20 mm** | Chapa LAC 1/8" (3.20 mm) | [[chimenea-y-arrestallamas]] |
+| `h_pollera_campana` | Pollera cilíndrica inferior de campana para soldadura perimetral de Brida_Virola_12 | — | **25.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `h_cuello_chimenea` | Cuello cilíndrico superior de campana para soldadura perimetral de Brida_Chimenea_13 | — | **60.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `h_total_campana` | Altura total de Campana_Chimenea_02 (pollera + cono + cuello superior) | — | **435.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `holgura_calce_brida` | Holgura radial de calce deslizante (slip-on) entre virola/conducto y brida para soldadura perimetral | — | **0.25 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `e_brida_virola` | Espesor de chapa mecanizada de Brida_Virola_12 (Chapa LAC 3/8" / 1/2" — soldada a virola y campana) | — | **9.53 mm** | Chapa LAC 3/8" (9.53 mm) | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `ancho_brida_virola` | Ancho radial de la corona de Brida_Virola_12 (desde Øext virola hasta Øext brida) | — | **50.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_int_brida_virola` | Diámetro interior de calce slip-on de Brida_Virola_12 (soldada perimetralmente a virola/campana) | — | **454.90 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_ext_brida_virola` | Diámetro exterior de Brida_Virola_12 (par desmontable virola ↔ campana) | — | **554.40 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `dbc_brida_virola` | Diámetro del círculo de centros de bulones (DBC) de Brida_Virola_12 | — | **504.40 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `n_bulones_brida_virola` | Cantidad de bulones pasantes en la unión desmontable Brida_Virola_12 | — | **12.00 ** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_bulon_brida_virola` | Diámetro nominal de bulonería paso grueso cl. 8.8 en Brida_Virola_12 (M10 / M12) | — | **10.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_agujero_brida_virola` | Diámetro de taladros pasantes ISO 273 serie media en Brida_Virola_12 | — | **11.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `ang_desfase_bulones_virola` | Desfase angular inicial de bulones en Brida_Virola_12 [deg] (despeja ejes y puerta de carga) | — | **15.00 ** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `cateto_soldadura_brida` | Cateto z de soldadura de filete perimetral continua en Brida_Virola_12 (IRAM 4536 / E7018) | — | **5.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `e_brida_chimenea` | Espesor de chapa de Brida_Chimenea_13 (Chapa LAC 1/4" — soldada al cuello superior) | — | **6.35 mm** | Chapa LAC 1/4" (6.35 mm) | [[chimenea-y-arrestallamas]] |
+| `ancho_brida_chimenea` | Ancho radial de la corona de Brida_Chimenea_13 | — | **40.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `d_int_brida_chimenea` | Diámetro interior de calce slip-on de Brida_Chimenea_13 (soldada al cuello de Campana_02) | — | **166.90 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `d_ext_brida_chimenea` | Diámetro exterior de Brida_Chimenea_13 (acople desmontable chimenea / arrestallamas) | — | **246.40 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `dbc_brida_chimenea` | Diámetro del círculo de centros de bulones (DBC) de Brida_Chimenea_13 | — | **206.40 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `n_bulones_brida_chimenea` | Cantidad de bulones pasantes en Brida_Chimenea_13 | — | **8.00 ** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `d_bulon_brida_chimenea` | Diámetro nominal de bulonería M8 cl. 8.8 en Brida_Chimenea_13 | — | **8.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `d_agujero_brida_chimenea` | Diámetro de taladros pasantes ISO 273 serie media en Brida_Chimenea_13 | — | **9.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `ang_desfase_bulones_chimenea` | Desfase angular inicial de bulones en Brida_Chimenea_13 [deg] | — | **22.50 ** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
+| `e_brida_aire` | Espesor de chapa de Brida_Entrada_Aire_14 (Chapa LAC 1/4" — soldada al conducto tangencial) | — | **6.35 mm** | Chapa LAC 1/4" (6.35 mm) | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `ancho_brida_aire` | Ancho radial de la corona de Brida_Entrada_Aire_14 | — | **40.00 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `d_int_brida_aire` | Diámetro interior de calce slip-on de Brida_Entrada_Aire_14 (soldada a Caja_Viento_09) | — | **141.38 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `d_ext_brida_aire` | Diámetro exterior de Brida_Entrada_Aire_14 (acople desmontable a soplador / precalentador) | — | **220.88 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `dbc_brida_aire` | Diámetro del círculo de centros de bulones (DBC) de Brida_Entrada_Aire_14 | — | **180.88 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `n_bulones_brida_aire` | Cantidad de bulones pasantes en Brida_Entrada_Aire_14 | — | **8.00 ** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `d_bulon_brida_aire` | Diámetro nominal de bulonería M8 cl. 8.8 en Brida_Entrada_Aire_14 | — | **8.00 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `d_agujero_brida_aire` | Diámetro de taladros pasantes ISO 273 serie media en Brida_Entrada_Aire_14 | — | **9.00 mm** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `ang_desfase_bulones_aire` | Desfase angular inicial de bulones en Brida_Entrada_Aire_14 [deg] | — | **22.50 ** | Directo de cálculo | [[precalentamiento-aire-y-cuba-desmontable-didactico]] |
+| `cateto_soldadura_brida_sec` | Cateto z de soldadura de filete perimetral en bridas secundarias 13 y 14 (IRAM 4536 / E7018) | — | **4.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
 | `e_tapa_carga` | Espesor de chapa de la compuerta de carga (Chapa LAC 1/4" anti-alabeo) | — | **6.35 mm** | Chapa LAC 1/4" (6.35 mm) | [[dec-tapa-carga-guillotina]] |
 | `dx_agarre_carga` | Desplazamiento lateral (-X) del pomo de agarre en la compuerta de carga | — | **65.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
 | `luz_guia_carga` | Luz interior del canal U de guía vertical (e_tapa_carga + holgura térmica) | — | **10.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
@@ -83,7 +116,7 @@ estado: calculado
 | `alto_traba` | Altura exterior (Z) de la horquilla de traba bajo la puerta | — | **14.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
 | `e_traba` | Espesor de pared de la horquilla de traba inferior reforzada | — | **4.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
 | `prof_traba` | Ancho axial (X) de la horquilla de traba inferior | — | **12.00 mm** | Directo de cálculo | [[geometria-solera-cama-arena]] |
-| `l_boca_aire` | Longitud del tramo tangencial de entrada de aire desde soplador | — | **220.00 mm** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
+| `l_boca_aire` | Longitud del tramo tangencial de entrada de aire desde soplador (despeja Brida_Entrada_Aire_14) | — | **460.00 mm** | Directo de cálculo | [[fuente-catalogo-chicago-blower]] |
 | `l_agarre` | Longitud radial total del pomo de agarre de compuerta de carga | — | **50.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
 | `d_agarre_ext` | Diámetro exterior de base y cabeza del pomo de agarre | — | **36.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |
 | `d_agarre_cint` | Diámetro de cintura del pomo de agarre | — | **22.00 mm** | Directo de cálculo | [[dec-tapa-carga-guillotina]] |

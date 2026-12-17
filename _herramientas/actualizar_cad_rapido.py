@@ -24,6 +24,19 @@ import sys
 import time
 import FreeCAD as App
 
+# Compatibilidad FreeCAD Snap 27.1+ (expone freecad.deprecation requerido por Draft al abrir piezas con arrays)
+try:
+    _snap_usr = os.path.dirname(os.path.dirname(App.getResourceDir()))
+    for _dp in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages")):
+        if _dp not in sys.path:
+            sys.path.insert(0, _dp)
+    import freecad as _fc_pkg
+    for _d in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages", "freecad")):
+        if _d not in getattr(_fc_pkg, "__path__", []):
+            _fc_pkg.__path__.append(_d)
+except Exception:
+    pass
+
 
 def _cerrar_todos_los_docs():
     for nm in list(App.listDocuments().keys()):

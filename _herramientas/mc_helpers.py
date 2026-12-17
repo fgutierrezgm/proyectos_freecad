@@ -915,6 +915,9 @@ def croquis_corte_cubilote_svg(
     tema: str = "oceano_oscuro",
     esp_arena_mm: float = 0.0,
     angulo_toberas_deg: float = 0.0,
+    ancho_brida_mm: float = 0.0,
+    e_brida_mm: float = 0.0,
+    cateto_sold_mm: float = 0.0,
 ) -> LienzoSVG:
     """Dibuja un corte longitudinal paramétrico acotado del cubilote adaptado a la paleta activa."""
     svg = LienzoSVG(ancho=540, alto=490, tema=tema)
@@ -961,6 +964,48 @@ def croquis_corte_cubilote_svg(
     svg.rect(x_chapa_izq, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
     svg.rect(x_int_der + w_refr + w_arena, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
 
+    # Par de bridas abulonadas soldadas en el tope superior (virola <-> campana)
+    if ancho_brida_mm > 0.0 and e_brida_mm > 0.0:
+        w_br = max(ancho_brida_mm * escala, 12.0)
+        h_br = max(e_brida_mm * escala, 4.5)
+        z_px = max(cateto_sold_mm * escala, 4.0) if cateto_sold_mm > 0 else 4.0
+        c_br = p["superficie2"] if p["es_oscuro"] else "#CBD5E1"
+        c_sold = p["naranja"]
+        tt_br = (
+            f"Par de bridas planas slip-on soldadas ({ancho_brida_mm:.0f}×{e_brida_mm:.2f} mm) — "
+            f"filete perimetral z={cateto_sold_mm:.0f} mm (IRAM 4536) + bulonería desmontable"
+        )
+        # Brida inferior (soldada a virola) y brida superior (soldada a pollera campana) a izq. y der.
+        for bx in (x_chapa_izq - w_br, x_chapa_der):
+            svg.rect(bx, y_tope, w_br, h_br, relleno=c_br, borde=p["texto"], grosor=1.2, tooltip=tt_br)
+            svg.rect(bx, y_tope - h_br, w_br, h_br, relleno=c_br, borde=p["texto"], grosor=1.2, tooltip=tt_br)
+            # Eje de bulón vertical atravesando ambas bridas
+            x_bul = bx + w_br * 0.5
+            svg.elementos.append(
+                f'<line x1="{x_bul:.1f}" y1="{y_tope - h_br - 4:.1f}" x2="{x_bul:.1f}" y2="{y_tope + h_br + 4:.1f}" '
+                f'stroke="{p["rojo"]}" stroke-width="1.0" stroke-dasharray="4,2" />'
+            )
+        # Cordones triangulares de soldadura de filete (en las 4 esquinas brida-virola / brida-pollera)
+        svg.elementos.append(
+            f'<polygon points="{x_chapa_izq:.1f},{y_tope + h_br:.1f} {x_chapa_izq - z_px:.1f},{y_tope + h_br:.1f} {x_chapa_izq:.1f},{y_tope + h_br + z_px:.1f}" '
+            f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
+            f'<polygon points="{x_chapa_der:.1f},{y_tope + h_br:.1f} {x_chapa_der + z_px:.1f},{y_tope + h_br:.1f} {x_chapa_der:.1f},{y_tope + h_br + z_px:.1f}" '
+            f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
+            f'<polygon points="{x_chapa_izq:.1f},{y_tope - h_br:.1f} {x_chapa_izq - z_px:.1f},{y_tope - h_br:.1f} {x_chapa_izq:.1f},{y_tope - h_br - z_px:.1f}" '
+            f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
+            f'<polygon points="{x_chapa_der:.1f},{y_tope - h_br:.1f} {x_chapa_der + z_px:.1f},{y_tope - h_br:.1f} {x_chapa_der:.1f},{y_tope - h_br - z_px:.1f}" '
+            f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
+        )
+        svg.texto(
+            x_chapa_der + w_br + 6,
+            y_tope + 3,
+            f"Bridas soldadas (z={cateto_sold_mm:.0f})",
+            size=9.2,
+            color=c_sold,
+            anchor="start",
+            bold=True,
+        )
+
     h_tob_px = max(d_tobera_mm * escala, 6.0)
     y_tob_sup = y_toberas - h_tob_px / 2
     l_tob_px = w_chapa + w_arena + w_refr + 14.0
@@ -985,13 +1030,13 @@ def croquis_corte_cubilote_svg(
         svg.rect(x_chapa_izq - 14, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
         svg.rect(x_int_der, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
 
-    svg.linea_eje(cx, y_tope - 18, cx, y_base + 28)
+    svg.linea_eje(cx, y_tope - 22, cx, y_base + 28)
 
     svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color=p["texto"])
     svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color=p["amarillo"], bold=True)
     svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color=p["rojo"], bold=True)
 
-    svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 18, f"Ø int = {d_int_mm:.0f} mm")
+    svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 22, f"Ø int = {d_int_mm:.0f} mm")
     svg.cota_horizontal(x_chapa_izq, x_chapa_der, y_base + 16, y_base + 48, f"Ø ext = {d_ext_mm:.1f} mm")
     svg.cota_vertical(x_chapa_der + 14, x_chapa_der + 52, y_tope, y_toberas, f"H útil = {h_util_mm:.0f} mm")
     svg.cota_vertical(x_chapa_izq - 14, x_chapa_izq - 46, y_toberas, y_base, f"h crisol = {h_crisol_mm:.0f} mm")

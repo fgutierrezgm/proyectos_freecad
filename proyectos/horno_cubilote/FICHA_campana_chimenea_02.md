@@ -36,9 +36,9 @@ En el prototipo original estaba fusionada al cuerpo principal (`Fusion`), pero s
 3. **Altura y diámetro de chimenea:** Confirmar si el conducto de chimenea superior llevará cuello cilíndrico de acople (`50–80 mm` de alto) y si se incluirá sombrerete apagachispas.
 
 ## 7. Detalles pendientes de modelar / tareas pendientes
-- [ ] Agregar brida inferior abulonada coincidente con la brida superior de `Cuerpo_Cubilote_01`.
-- [ ] Agregar cuello cilíndrico superior para enchufe/abulonado del caño de chimenea.
-- [ ] Revisar diámetro `d_chimenea` y espesor `e_campana` al cerrar el dimensionamiento definitivo en Marimo.
+- [x] Agregar pollera cilíndrica inferior (`h_pollera_campana = 25 mm`) y brida inferior abulonada coincidente (`Brida_Virola_12`, **soldada perimetralmente**, filete `z = 5 mm` IRAM 4536, `12× M10` coaxiales con `Cuerpo_Cubilote_01`; ver `FICHA_brida_virola_12.md`).
+- [x] Agregar cuello cilíndrico superior (`h_cuello_chimenea = 60 mm`) y brida superior de chimenea (`Brida_Chimenea_13`, **soldada perimetralmente**, filete `z = 4 mm` IRAM 4536, `8× M8`; ver `FICHA_brida_chimenea_13.md`), con ambos símbolos nativos IRAM 4536 en `Plano_02_Campana_Chimenea`.
+- [ ] Revisar ángulo/altura de cono (`l_campana = 350 mm`), diámetro comercial de chimenea (`Ø160 mm`) y cálculo de tiro con humedad ambiente al cerrar el dimensionamiento definitivo en Marimo.
 
 ## 8. Propuestas de mejora
 | # | Problema | Propuesta | Impacto | Esfuerzo | Estado |

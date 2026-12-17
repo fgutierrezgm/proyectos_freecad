@@ -10,10 +10,25 @@ y se leen directamente desde `calculos/parametros_calculados.json`.
 Ejecutar:
   /snap/bin/freecad.cmd proyectos/horno_cubilote/ensamblajes/generar_ensamblaje_cubilote.py
 """
+import glob
 import json
 import os
 import sys
 import FreeCAD as App
+import Part
+
+# Compatibilidad FreeCAD Snap 27.1+ (expone freecad.deprecation requerido por Draft al abrir 01 y 09)
+try:
+    _snap_usr = os.path.dirname(os.path.dirname(App.getResourceDir()))
+    for _dp in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages")):
+        if _dp not in sys.path:
+            sys.path.insert(0, _dp)
+    import freecad as _fc_pkg
+    for _d in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages", "freecad")):
+        if _d not in getattr(_fc_pkg, "__path__", []):
+            _fc_pkg.__path__.append(_d)
+except Exception:
+    pass
 
 AQUI = os.path.dirname(
     os.path.abspath(
@@ -61,12 +76,45 @@ def main():
     lnk_cuerpo = ens.asegurar_link(p("Cuerpo_Cubilote_01.FCStd"), "Cuerpo_Cubilote_01")
     ens.asegurar_grounded(lnk_cuerpo, "Grounded_Cuerpo_Cubilote")
 
-    # 2. CAMPANA SUPERIOR: Campana_Chimenea_02
+    # 2. CAMPANA SUPERIOR (CON POLLERA INFERIOR Y CUELLO SUPERIOR): Campana_Chimenea_02
     lnk_campana = ens.asegurar_link(p("Campana_Chimenea_02.FCStd"), "Campana_Chimenea_02")
     ens.asegurar_junta(
         "Joint_Campana_Superior", "Fixed",
         lnk_cuerpo, "LCS_Brida_Superior",
         lnk_campana, "LCS_Base_Inferior",
+    )
+
+    # 2B. BRIDAS PLANAS DESLIZANTES (SLIP-ON) SOLDADAS PERIMETRALMENTE (IRAM 4536 / ISO 2553)
+    rot_x_180 = App.Rotation(App.Vector(1, 0, 0), 180.0)
+    rot_x_p90 = App.Rotation(App.Vector(1, 0, 0), 90.0)
+
+    # 2B.1 Brida superior SOLDADA a Cuerpo_Cubilote_01 (cara junta enrasada en Z = l_cubilote)
+    lnk_brida_cuerpo = ens.asegurar_link(p("Brida_Virola_12.FCStd"), "Brida_Virola_12_Soldada_Cuerpo")
+    lnk_brida_cuerpo.Label = "Brida_Virola_12 (Soldada a Cuerpo_01)"
+    ens.asegurar_junta(
+        "Joint_Soldadura_Brida_Cuerpo", "Fixed",
+        lnk_cuerpo, "LCS_Brida_Superior",
+        lnk_brida_cuerpo, "LCS_Cara_Junta",
+        off1=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_x_180),
+    )
+
+    # 2B.2 Contra-brida inferior SOLDADA a pollera de Campana_Chimenea_02 (cara a cara con Brida_Cuerpo, 12× M10 coaxiales)
+    lnk_brida_campana = ens.asegurar_link(p("Brida_Virola_12.FCStd"), "Brida_Virola_12_Soldada_Campana")
+    lnk_brida_campana.Label = "Brida_Virola_12 (Soldada a Campana_02)"
+    ens.asegurar_junta(
+        "Joint_Soldadura_Brida_Campana", "Fixed",
+        lnk_campana, "LCS_Base_Inferior",
+        lnk_brida_campana, "LCS_Cara_Junta",
+    )
+
+    # 2B.3 Brida superior de chimenea SOLDADA al cuello superior de Campana_Chimenea_02 (8× M8)
+    lnk_brida_chim = ens.asegurar_link(p("Brida_Chimenea_13.FCStd"), "Brida_Chimenea_13_Soldada_Campana")
+    lnk_brida_chim.Label = "Brida_Chimenea_13 (Soldada a Cuello Campana_02)"
+    ens.asegurar_junta(
+        "Joint_Soldadura_Brida_Chimenea", "Fixed",
+        lnk_campana, "LCS_Salida_Chimenea",
+        lnk_brida_chim, "LCS_Cara_Junta",
+        off1=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_x_180),
     )
 
     # 3. ARO DE FONDO (BAJO LA VIROLA): Aro_Fondo_04
@@ -190,6 +238,16 @@ def main():
         lnk_caja, "LCS_Centro_Toberas",
     )
 
+    # 8B. BRIDA ENTRADA TANGENCIAL DE AIRE SOLDADA a Caja_Viento_Toberas_09 (8× M8, para soplador / precalentador)
+    lnk_brida_aire = ens.asegurar_link(p("Brida_Entrada_Aire_14.FCStd"), "Brida_Entrada_Aire_14_Soldada_CajaViento")
+    lnk_brida_aire.Label = "Brida_Entrada_Aire_14 (Soldada a Caja_Viento_09)"
+    ens.asegurar_junta(
+        "Joint_Soldadura_Brida_Aire", "Fixed",
+        lnk_caja, "LCS_Entrada_Aire",
+        lnk_brida_aire, "LCS_Cara_Junta",
+        off1=App.Placement(App.Vector(0.0, 0.0, 0.0), rot_x_p90),
+    )
+
     # 9. TAPA DE BOCA DE CARGA (+Y) Y GUÍAS VERTICALES (todas las coords precalculadas en Marimo)
     lnk_tapa = ens.asegurar_link(p("Tapa_Boca_Carga_10.FCStd"), "Tapa_Boca_Carga_10")
     lnk_guia_izq = ens.asegurar_link(p("Guia_Puerta_Carga_11.FCStd"), "Guia_Puerta_Carga_11_Izq")
@@ -231,6 +289,109 @@ def main():
         ),
     )
 
+    # 10. INDICACIÓN 3D EXPLÍCITA DE CORDONES DE SOLDADURA PERIMETRALES EN BRIDAS (IRAM 4536 / E7018)
+    def _crear_cordon_filete_3d(doc_e, grupo, nombre, etiqueta, r_tubo, z_base, cateto_z, dir_z=1.0, plc=None):
+        p0 = App.Vector(r_tubo, 0.0, z_base)
+        p1 = App.Vector(r_tubo + cateto_z, 0.0, z_base)
+        p2 = App.Vector(r_tubo, 0.0, z_base + dir_z * cateto_z)
+        wire = Part.makePolygon([p0, p1, p2, p0])
+        cara = Part.Face(wire)
+        sol_w = cara.revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
+        obj_w = doc_e.addObject("Part::Feature", nombre)
+        obj_w.Label = etiqueta
+        obj_w.Shape = sol_w
+        if plc is not None:
+            obj_w.Placement = plc
+        if getattr(obj_w, "ViewObject", None) is not None:
+            obj_w.ViewObject.ShapeColor = (0.88, 0.56, 0.16)
+            obj_w.ViewObject.Transparency = 0
+        grupo.addObject(obj_w)
+        return obj_w
+
+    grp_sold = ens.doc.addObject("App::DocumentObjectGroup", "Cordones_Soldadura_Bridas")
+    grp_sold.Label = "Cordones_Soldadura_Bridas (IRAM 4536)"
+    ens.asm.addObject(grp_sold)
+
+    r_vir = _m(pm, "d_ext_virola") / 2.0
+    l_cub = _m(pm, "l_cubilote")
+    e_br_vir = _m(pm, "e_brida_virola")
+    z_sold_p = _m(pm, "cateto_soldadura_brida")
+    z_sold_s = _m(pm, "cateto_soldadura_brida_sec")
+    h_tot_camp = _m(pm, "h_total_campana")
+    r_cuello = _m(pm, "d_chimenea") / 2.0 + _m(pm, "e_campana")
+    e_br_chim = _m(pm, "e_brida_chimenea")
+    r_cond = _m(pm, "d_conducto_aire") / 2.0 + _m(pm, "e_caja_viento")
+    e_br_aire = _m(pm, "e_brida_aire")
+    r1_cv = _m(pm, "r1_toro_caja_viento")
+    l_boca_aire = _m(pm, "l_boca_aire")
+    h_crisol = _m(pm, "h_crisol")
+
+    _crear_cordon_filete_3d(
+        ens.doc, grp_sold,
+        "Cordon_Soldadura_Brida_Cuerpo",
+        f"Soldadura Perimetral Brida_Cuerpo (Filete z={z_sold_p:.0f} mm IRAM 4536)",
+        r_vir, l_cub - e_br_vir, z_sold_p, dir_z=-1.0,
+    )
+    _crear_cordon_filete_3d(
+        ens.doc, grp_sold,
+        "Cordon_Soldadura_Brida_Campana",
+        f"Soldadura Perimetral Brida_Campana (Filete z={z_sold_p:.0f} mm IRAM 4536)",
+        r_vir, l_cub + e_br_vir, z_sold_p, dir_z=+1.0,
+    )
+    _crear_cordon_filete_3d(
+        ens.doc, grp_sold,
+        "Cordon_Soldadura_Brida_Chimenea",
+        f"Soldadura Perimetral Brida_Chimenea (Filete z={z_sold_s:.0f} mm IRAM 4536)",
+        r_cuello, l_cub + h_tot_camp - e_br_chim, z_sold_s, dir_z=-1.0,
+    )
+    _crear_cordon_filete_3d(
+        ens.doc, grp_sold,
+        "Cordon_Soldadura_Brida_Aire",
+        f"Soldadura Perimetral Brida_Aire (Filete z={z_sold_s:.0f} mm IRAM 4536)",
+        r_cond, e_br_aire, z_sold_s, dir_z=+1.0,
+        plc=App.Placement(App.Vector(-r1_cv, l_boca_aire, h_crisol), rot_x_p90),
+    )
+
+    # Metadatos estructurados de uniones soldadas en el ensamblaje (trazables para BOM / planos de conjunto)
+    uniones_soldadas = [
+        {
+            "brida": "Brida_Virola_12_Soldada_Cuerpo",
+            "pieza_base": "Cuerpo_Cubilote_01",
+            "tipo": "Filete perimetral continuo + sello frontal enrasado (slip-on)",
+            "cateto_z_mm": z_sold_p,
+            "norma": "IRAM 4536 / ISO 2553 — SMAW E7018 o GMAW ER70S-6",
+        },
+        {
+            "brida": "Brida_Virola_12_Soldada_Campana",
+            "pieza_base": "Campana_Chimenea_02",
+            "tipo": "Filete perimetral continuo + sello frontal enrasado (slip-on)",
+            "cateto_z_mm": z_sold_p,
+            "norma": "IRAM 4536 / ISO 2553 — SMAW E7018 o GMAW ER70S-6",
+        },
+        {
+            "brida": "Brida_Chimenea_13_Soldada_Campana",
+            "pieza_base": "Campana_Chimenea_02",
+            "tipo": "Filete perimetral continuo + sello frontal enrasado (slip-on)",
+            "cateto_z_mm": z_sold_s,
+            "norma": "IRAM 4536 / ISO 2553 — SMAW E7018 o GMAW ER70S-6",
+        },
+        {
+            "brida": "Brida_Entrada_Aire_14_Soldada_CajaViento",
+            "pieza_base": "Caja_Viento_Toberas_09",
+            "tipo": "Filete perimetral continuo + sello frontal enrasado (slip-on)",
+            "cateto_z_mm": z_sold_s,
+            "norma": "IRAM 4536 / ISO 2553 — SMAW E7018 o GMAW ER70S-6",
+        },
+    ]
+    if not hasattr(ens.asm, "Uniones_Soldadas_IRAM4536"):
+        ens.asm.addProperty(
+            "App::PropertyString",
+            "Uniones_Soldadas_IRAM4536",
+            "Fabricacion",
+            "Especificación JSON de bridas soldadas perimetralmente según IRAM 4536 / ISO 2553",
+        )
+    ens.asm.Uniones_Soldadas_IRAM4536 = json.dumps(uniones_soldadas, ensure_ascii=False)
+
     # INTERFACES CONOCIDAS DE ENCUENTRO SOLDADO (boca de pescado pendiente)
     interferencias_plano = [
         {
@@ -247,9 +408,19 @@ def main():
         },
     ]
 
+    coaxiales = [
+        {
+            "ref1": "Brida_Virola_12_Soldada_Cuerpo:Taladro_Bulon_*",
+            "ref2": "Brida_Virola_12_Soldada_Campana:Taladro_Bulon_*",
+            "descripcion": "Taladros pasantes M10 Brida_Virola_12 (Cuerpo_01 <-> Campana_02)",
+            "tol_mm": 0.05,
+        },
+    ]
+
     ens.declarar_interfaces(
         pares_rosca_ajuste=[],
         interferencias_plano=interferencias_plano,
+        extras={"coaxiales": coaxiales},
     )
     for o in ens.doc.Objects:
         if o.TypeId == "Assembly::JointGroup" or hasattr(o, "JointType") or o.Name.startswith(("Joint_", "Grounded_")):

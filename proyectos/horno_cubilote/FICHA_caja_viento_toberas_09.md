@@ -42,9 +42,9 @@ Colector anular de aire (caja de viento toroidal) vinculado mediante 20 caños r
 3. **Válvula reguladora (mariposa / registro):** Prever alojamiento en el conducto de entrada para regular el caudal de aire junto con el variador de `2 HP`.
 
 ## 7. Detalles pendientes de modelar / tareas pendientes
-- [ ] Agregar boca tangencial de entrada de aire con brida compatible con el ventilador seleccionado.
-- [ ] Incorporar mirillas de inspección/limpieza enfrentadas a las toberas y tapa de limpieza inferior de la caja de viento.
-- [ ] Rediseñar sección y cantidad de toberas en sintonía con la memoria Marimo y Capello Tabla XIX.
+- [x] Agregar boca tangencial de entrada de aire (`L = 460 mm`) con brida desmontable (`Brida_Entrada_Aire_14`, **soldada perimetralmente**, filete `z = 4 mm` IRAM 4536, `8× M8`, despeje `+33,3 mm` al toroide; símbolo IRAM 4536 en `Plano_09_Caja_Viento_Toberas` y `FICHA_brida_entrada_aire_14.md`).
+- [ ] Incorporar mirillas de inspección/limpieza (vidrio Pyrex) enfrentadas a las toberas y tapa de limpieza inferior de la caja de viento.
+- [ ] Evaluar migración del toroide a caja de viento anular rectangular (~`265 cm²`, avalada con Ravalle) e inclinación 3D de toberas (`angulo_toberas = 5°↓`).
 
 ## 8. Propuestas de mejora
 | # | Problema | Propuesta | Impacto | Esfuerzo | Estado |

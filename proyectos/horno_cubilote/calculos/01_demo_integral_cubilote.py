@@ -507,7 +507,7 @@ def _(
     )
     ref_capello = min(_TABLA_CAPELLO_XIX, key=lambda r: abs(r["d_i"] - float(D_int.magnitude)))
 
-    # 6. Dimensionamiento constructivo completo para las 14 piezas CAD (Fuente Única de Verdad)
+    # 6. Dimensionamiento constructivo completo para las 17 piezas CAD (Fuente Única de Verdad)
     _d_int_v = float(D_int.magnitude)
     _d_ext_v = float(D_ext_virola.magnitude)
     _h_cris_v = float(h_crisol.magnitude)
@@ -519,8 +519,40 @@ def _(
         _ov("l_boca_carga", max(160.0, min(round((0.75 * _d_int_v) / 10.0) * 10.0, round((0.50 * _d_ext_v) / 10.0) * 10.0))),
         "mm",
     )
-    # Altura total virola: boca de carga + altura puerta + margen superior 250 mm (aloja guías 2*l_boca_carga)
-    l_cubilote = Q_(_ov("l_cubilote", a_boca_carga.magnitude + l_boca_carga.magnitude + 250.0), "mm")
+
+    # Compuerta de boca de carga y guías verticales (se calculan antes de l_cubilote para asegurar despeje bajo brida)
+    e_tapa_carga = Q_(_ov("e_tapa_carga", 6.35 if _d_ext_v <= 550.0 else 10.0), "mm")
+    dx_agarre_carga = Q_(_ov("dx_agarre_carga", round((0.30 * l_boca_carga.magnitude) / 5.0) * 5.0), "mm")
+    luz_guia_carga = Q_(_ov("luz_guia_carga", round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0), "mm")
+    l_guia_carga = Q_(_ov("l_guia_carga", 2.0 * l_boca_carga.magnitude), "mm")
+
+    # Bridas planas deslizantes (slip-on) mecanizadas y SOLDADAS perimetralmente (IRAM 4536 / ISO 2553)
+    holgura_calce_brida = Q_(_ov("holgura_calce_brida", 0.25), "mm")
+    e_brida_virola = Q_(_ov("e_brida_virola", 9.53 if _d_ext_v <= 550.0 else 12.70), "mm")  # Chapa LAC 3/8" / 1/2"
+    ancho_brida_virola = Q_(_ov("ancho_brida_virola", 50.0 if _d_ext_v <= 550.0 else 65.0), "mm")
+    d_int_brida_virola = Q_(_ov("d_int_brida_virola", round(_d_ext_v + 2.0 * holgura_calce_brida.magnitude, 2)), "mm")
+    d_ext_brida_virola = Q_(_ov("d_ext_brida_virola", round(_d_ext_v + 2.0 * ancho_brida_virola.magnitude, 2)), "mm")
+    dbc_brida_virola = Q_(_ov("dbc_brida_virola", round(_d_ext_v + ancho_brida_virola.magnitude, 2)), "mm")
+    n_bulones_brida_virola = max(4, int(round(_ov("n_bulones_brida_virola", 12 if _d_ext_v <= 550.0 else 16))))
+    d_bulon_brida_virola = Q_(_ov("d_bulon_brida_virola", 10.0 if _d_ext_v <= 550.0 else 12.0), "mm")
+    d_agujero_brida_virola = Q_(
+        _ov("d_agujero_brida_virola", 11.0 if d_bulon_brida_virola.magnitude <= 10.5 else 13.5), "mm"
+    )
+    ang_desfase_bulones_virola = _ov("ang_desfase_bulones_virola", round(180.0 / max(1, n_bulones_brida_virola), 2))
+    cateto_soldadura_brida = Q_(_ov("cateto_soldadura_brida", 5.0 if _d_ext_v <= 550.0 else 6.0), "mm")
+    cateto_soldadura_brida_sec = Q_(_ov("cateto_soldadura_brida_sec", 4.0), "mm")
+
+    # Altura total virola: asegura margen >= 60 mm bajo cara inferior de Brida_Virola_12 sobre guías y compuerta abierta
+    l_cubilote = Q_(
+        _ov(
+            "l_cubilote",
+            max(
+                a_boca_carga.magnitude + l_boca_carga.magnitude + 300.0,
+                float(np.ceil((a_boca_carga.magnitude + l_guia_carga.magnitude + e_brida_virola.magnitude + 60.0) / 10.0) * 10.0),
+            ),
+        ),
+        "mm",
+    )
 
     # Abertura cuadrada inferior del aro (inscrita en D_int: lado <= D_int/sqrt(2), múltiplo de 10 mm -> 100% apoyo refractario)
     lado_abertura_fondo = Q_(
@@ -554,21 +586,54 @@ def _(
     l_canal_escoriadero = Q_(_ov("l_canal_escoriadero", 150.0), "mm")
     angulo_escoriadero = _ov("angulo_escoriadero", 10.0)
 
-    # Campana superior y salida de chimenea (~0.55*D_int redondeado a 10 mm)
+    # Campana superior (pollera cilíndrica inferior + cono transición + cuello cilíndrico superior para soldar bridas)
     d_chimenea = Q_(_ov("d_chimenea", max(120.0, round((0.55 * _d_int_v) / 10.0) * 10.0)), "mm")
     l_campana = Q_(_ov("l_campana", max(250.0, round((0.80 * _d_ext_v) / 50.0) * 50.0)), "mm")
     e_campana = Q_(_ov("e_campana", float(esp_chapa.magnitude)), "mm")
-    h_total_estructura = Q_(_ov("h_total_estructura", h_patas.magnitude + l_cubilote.magnitude + l_campana.magnitude), "mm")
+    h_pollera_campana = Q_(
+        _ov("h_pollera_campana", max(25.0, float(np.ceil((e_brida_virola.magnitude + 15.0) / 5.0) * 5.0))), "mm"
+    )
+    h_cuello_chimenea = Q_(_ov("h_cuello_chimenea", 60.0), "mm")
+    h_total_campana = Q_(
+        _ov("h_total_campana", h_pollera_campana.magnitude + l_campana.magnitude + h_cuello_chimenea.magnitude), "mm"
+    )
+    h_total_estructura = Q_(
+        _ov("h_total_estructura", h_patas.magnitude + l_cubilote.magnitude + h_total_campana.magnitude), "mm"
+    )
 
-    # Caja de viento y caños de tobera
+    # Brida superior salida de chimenea (Pieza 13 — soldada al cuello superior de Campana_Chimenea_02)
+    _d_ext_cuello = float(d_chimenea.magnitude) + 2.0 * float(e_campana.magnitude)
+    e_brida_chimenea = Q_(_ov("e_brida_chimenea", 6.35), "mm")  # Chapa LAC 1/4"
+    ancho_brida_chimenea = Q_(_ov("ancho_brida_chimenea", 40.0), "mm")
+    d_int_brida_chimenea = Q_(
+        _ov("d_int_brida_chimenea", round(_d_ext_cuello + 2.0 * holgura_calce_brida.magnitude, 2)), "mm"
+    )
+    d_ext_brida_chimenea = Q_(
+        _ov("d_ext_brida_chimenea", round(_d_ext_cuello + 2.0 * ancho_brida_chimenea.magnitude, 2)), "mm"
+    )
+    dbc_brida_chimenea = Q_(
+        _ov("dbc_brida_chimenea", round(_d_ext_cuello + ancho_brida_chimenea.magnitude, 2)), "mm"
+    )
+    n_bulones_brida_chimenea = max(4, int(round(_ov("n_bulones_brida_chimenea", 8))))
+    d_bulon_brida_chimenea = Q_(_ov("d_bulon_brida_chimenea", 8.0), "mm")
+    d_agujero_brida_chimenea = Q_(_ov("d_agujero_brida_chimenea", 9.0), "mm")
+    ang_desfase_bulones_chimenea = _ov(
+        "ang_desfase_bulones_chimenea", round(180.0 / max(1, n_bulones_brida_chimenea), 2)
+    )
+
+    # Caja de viento, caños de tobera y brida tangencial de entrada de aire (Pieza 14 — soldada a Caja_Viento_09)
     l_tobera = Q_(_ov("l_tobera", 120.0 if _d_ext_v <= 550.0 else 200.0), "mm")
     e_caja_viento = Q_(_ov("e_caja_viento", float(esp_chapa.magnitude)), "mm")
-
-    # Compuerta de boca de carga y guías verticales
-    e_tapa_carga = Q_(_ov("e_tapa_carga", 6.35 if _d_ext_v <= 550.0 else 10.0), "mm")
-    dx_agarre_carga = Q_(_ov("dx_agarre_carga", round((0.30 * l_boca_carga.magnitude) / 5.0) * 5.0), "mm")
-    luz_guia_carga = Q_(_ov("luz_guia_carga", round((e_tapa_carga.magnitude + 3.65) * 2.0) / 2.0), "mm")
-    l_guia_carga = Q_(_ov("l_guia_carga", 2.0 * l_boca_carga.magnitude), "mm")
+    _d_ext_cond = float(d_conducto.magnitude) + 2.0 * float(e_caja_viento.magnitude)
+    e_brida_aire = Q_(_ov("e_brida_aire", 6.35), "mm")  # Chapa LAC 1/4"
+    ancho_brida_aire = Q_(_ov("ancho_brida_aire", 40.0), "mm")
+    d_int_brida_aire = Q_(_ov("d_int_brida_aire", round(_d_ext_cond + 2.0 * holgura_calce_brida.magnitude, 2)), "mm")
+    d_ext_brida_aire = Q_(_ov("d_ext_brida_aire", round(_d_ext_cond + 2.0 * ancho_brida_aire.magnitude, 2)), "mm")
+    dbc_brida_aire = Q_(_ov("dbc_brida_aire", round(_d_ext_cond + ancho_brida_aire.magnitude, 2)), "mm")
+    n_bulones_brida_aire = max(4, int(round(_ov("n_bulones_brida_aire", 8))))
+    d_bulon_brida_aire = Q_(_ov("d_bulon_brida_aire", 8.0), "mm")
+    d_agujero_brida_aire = Q_(_ov("d_agujero_brida_aire", 9.0), "mm")
+    ang_desfase_bulones_aire = _ov("ang_desfase_bulones_aire", round(180.0 / max(1, n_bulones_brida_aire), 2))
 
     # 7. Parámetros secundarios de piezas + TODA la geometría/trigonometría de montaje de ensamblajes
     #    (CERO cálculos en los scripts de FreeCAD: todo nace, se verifica y se exporta desde aquí)
@@ -607,13 +672,39 @@ def _(
     _r_base_patas = _ov("r_base_patas", round(float(d_base_patas.magnitude) / 2.0, 2))
     _xy_pata_diag = _ov("xy_pata_diag", round(_r_base_patas * float(np.sin(np.radians(45.0))), 2))
 
-    # Verificaciones geométricas y de despeje en ensamblaje (100% en Marimo)
+    # Longitud tramo tangencial de entrada de aire: garantiza >= 30 mm libres tras Brida_Entrada_Aire_14 respecto al toroide
+    _r_br_aire = float(d_ext_brida_aire.magnitude) / 2.0
+    _y_min_br_aire = float(
+        np.sqrt(max(1.0, (_r1_cv + _r2_cv + 30.0) ** 2 - max(0.0, _r1_cv - _r_br_aire) ** 2))
+    ) + float(e_brida_aire.magnitude)
+    _l_boca_aire = _ov("l_boca_aire", max(220.0, float(np.ceil(_y_min_br_aire / 10.0) * 10.0)))
+
+    # Verificaciones geométricas, de soldadura de bridas y de despeje en ensamblaje (100% en Marimo)
     _margen_apoyo_refr = (_d_int_v - float(lado_abertura_fondo.magnitude) * float(np.sqrt(2.0))) / 2.0
     _luz_piso_puerta = float(h_patas.magnitude) - (_h_lado + float(r_vastago_bisagra.magnitude))
     _z_min_cv = _h_cris_v - _r2_cv
     _z_max_esc = float(a_escoriadero.magnitude) + float(d_escoriadero.magnitude) + float(e_canal.magnitude)
     _despeje_cv_esc = _z_min_cv - _z_max_esc
-    _margen_guia_virola = float(l_cubilote.magnitude) - (float(a_boca_carga.magnitude) + float(l_guia_carga.magnitude))
+    _margen_guia_virola = (
+        float(l_cubilote.magnitude)
+        - float(e_brida_virola.magnitude)
+        - (float(a_boca_carga.magnitude) + float(l_guia_carga.magnitude))
+    )
+    _y_tras_br_aire = _l_boca_aire - float(e_brida_aire.magnitude)
+    _despeje_brida_aire_cv = float(np.hypot(max(0.0, _r1_cv - _r_br_aire), _y_tras_br_aire)) - (_r1_cv + _r2_cv)
+    _dist_borde_brida = (float(d_ext_brida_virola.magnitude) - float(dbc_brida_virola.magnitude)) / 2.0
+    _despeje_llave_brida = (
+        (float(dbc_brida_virola.magnitude) - _d_ext_v) / 2.0
+        - float(cateto_soldadura_brida.magnitude)
+        - 0.95 * float(d_bulon_brida_virola.magnitude)
+    )
+    # Resistencia de diseño de soldadura de filete perimetral (CIRSOC 301 / AWS D1.1, E7018 F_EXX = 480 MPa, phi = 0.75)
+    garganta_sold_brida = Q_(0.7071 * float(cateto_soldadura_brida.magnitude), "mm")
+    long_sold_brida = Q_(float(np.pi * _d_ext_v), "mm")
+    R_d_sold_brida = Q_(
+        0.75 * 0.60 * 480.0 * float(garganta_sold_brida.magnitude) * float(long_sold_brida.magnitude) / 1000.0,
+        "kN",
+    )
 
     cad_extra = {
         # Parámetros secundarios de piezas (antes fijos en FreeCAD)
@@ -628,7 +719,7 @@ def _(
         "alto_traba": (Q_(_ov("alto_traba", 14.0), "mm"), "Altura exterior (Z) de la horquilla de traba bajo la puerta", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
         "e_traba": (Q_(_ov("e_traba", 4.0), "mm"), "Espesor de pared de la horquilla de traba inferior reforzada", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
         "prof_traba": (Q_(_ov("prof_traba", 12.0), "mm"), "Ancho axial (X) de la horquilla de traba inferior", "geometria-solera-cama-arena", ["Puerta_Fondo_05"]),
-        "l_boca_aire": (Q_(_ov("l_boca_aire", 220.0), "mm"), "Longitud del tramo tangencial de entrada de aire desde soplador", "fuente-catalogo-chicago-blower", ["Caja_Viento_Toberas_09"]),
+        "l_boca_aire": (Q_(_l_boca_aire, "mm"), "Longitud del tramo tangencial de entrada de aire desde soplador (despeja Brida_Entrada_Aire_14)", "fuente-catalogo-chicago-blower", ["Caja_Viento_Toberas_09"]),
         "l_agarre": (Q_(_ov("l_agarre", 50.0), "mm"), "Longitud radial total del pomo de agarre de compuerta de carga", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
         "d_agarre_ext": (Q_(_ov("d_agarre_ext", 36.0), "mm"), "Diámetro exterior de base y cabeza del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
         "d_agarre_cint": (Q_(_ov("d_agarre_cint", 22.0), "mm"), "Diámetro de cintura del pomo de agarre", "dec-tapa-carga-guillotina", ["Tapa_Boca_Carga_10"]),
@@ -660,6 +751,9 @@ def _(
         "luz_piso_puerta": round(_luz_piso_puerta, 1),
         "despeje_cv_esc": round(_despeje_cv_esc, 1),
         "margen_guia_virola": round(_margen_guia_virola, 1),
+        "despeje_brida_aire_cv": round(_despeje_brida_aire_cv, 1),
+        "dist_borde_brida": round(_dist_borde_brida, 1),
+        "despeje_llave_brida": round(_despeje_llave_brida, 1),
         "y_bis": round(_y_bis, 1),
         "dy_tapa": round(_dy_tapa, 1),
         "n_overrides": len(_ovr),
@@ -682,20 +776,41 @@ def _(
         P_variador_hp,
         Q_aire,
         Q_aire_m3h,
+        R_d_sold_brida,
         W_fusion_kgh,
         a_boca_carga,
         a_escoriadero,
         adop_cano,
+        ancho_brida_aire,
+        ancho_brida_chimenea,
+        ancho_brida_virola,
+        ang_desfase_bulones_aire,
+        ang_desfase_bulones_chimenea,
+        ang_desfase_bulones_virola,
         angulo_colada,
         angulo_escoriadero,
         angulo_toberas,
         cad_extra,
+        cateto_soldadura_brida,
+        cateto_soldadura_brida_sec,
         dP_soplado_mmca,
+        d_agujero_brida_aire,
+        d_agujero_brida_chimenea,
+        d_agujero_brida_virola,
         d_base_patas,
+        d_bulon_brida_aire,
+        d_bulon_brida_chimenea,
+        d_bulon_brida_virola,
         d_chimenea,
         d_colada,
         d_conducto,
         d_escoriadero,
+        d_ext_brida_aire,
+        d_ext_brida_chimenea,
+        d_ext_brida_virola,
+        d_int_brida_aire,
+        d_int_brida_chimenea,
+        d_int_brida_virola,
         d_oreja_fondo,
         d_patas,
         d_perno_bisagra,
@@ -705,8 +820,14 @@ def _(
         d_tob_adop,
         d_tob_ext_adop,
         d_tob_teo,
+        dbc_brida_aire,
+        dbc_brida_chimenea,
+        dbc_brida_virola,
         dx_agarre_carga,
         e_arandela_bisagra,
+        e_brida_aire,
+        e_brida_chimenea,
+        e_brida_virola,
         e_caja_viento,
         e_campana,
         e_canal,
@@ -718,9 +839,14 @@ def _(
         esp_arena,
         esp_chapa,
         esp_refr,
+        garganta_sold_brida,
         h_crisol,
+        h_cuello_chimenea,
         h_patas,
+        h_pollera_campana,
+        h_total_campana,
         h_total_estructura,
+        holgura_calce_brida,
         l_bisagra_fondo,
         l_boca_carga,
         l_campana,
@@ -731,7 +857,11 @@ def _(
         l_planchuela_bisagra,
         l_tobera,
         lado_abertura_fondo,
+        long_sold_brida,
         luz_guia_carga,
+        n_bulones_brida_aire,
+        n_bulones_brida_chimenea,
+        n_bulones_brida_virola,
         n_tob,
         nombre_tema,
         paleta,
@@ -753,23 +883,31 @@ def _(
     A_salida_vent,
     A_tob_real,
     A_tob_teo,
+    D_ext_virola,
     D_int,
     H_util,
     P_soplador_hp,
     P_variador_hp,
     Q_aire,
+    R_d_sold_brida,
     angulo_toberas,
+    cateto_soldadura_brida,
     dP_soplado_mmca,
+    d_agujero_brida_virola,
+    d_bulon_brida_virola,
     d_salida_vent,
     d_salida_vent_max,
     d_tob_teo,
     esbeltez_real,
     esp_chapa,
     esp_refr,
+    garganta_sold_brida,
     h_total_estructura,
     l_cubilote,
+    long_sold_brida,
     mch,
     mo,
+    n_bulones_brida_virola,
     n_tob,
     q_esp,
     r_tob,
@@ -777,6 +915,7 @@ def _(
     rel_h_crisol,
     rel_tob_salida_vent,
     v_tob_real,
+    verif_montaje,
 ):
     # Slide 2 — Módulo 1: Ecuaciones estilo Mathcad + Semáforos con citas a Obsidian
     eq1 = mch.ecuacion_mathcad(
@@ -837,6 +976,21 @@ def _(
         nota=(
             f"Boca expelente adoptada: Ø {d_salida_vent.magnitude:.1f} mm ({A_salida_vent.magnitude:.1f} cm²). "
             f"Capello p. 206 exige k_Capello ≥ 2,00 → Ø máx. admisible de boca expelente: {d_salida_vent_max.magnitude:.1f} mm."
+        ),
+    )
+    eq6 = mch.ecuacion_mathcad(
+        mo,
+        titulo="6. Resistencia de diseño de la soldadura perimetral de Brida_Virola_12 (IRAM 4536 / CIRSOC 301 — E7018)",
+        simbolo_lhs="R_{d,sold}",
+        expr_simbolica=r"\phi \cdot 0{,}60 \cdot F_{EXX} \cdot (0{,}707 \cdot z) \cdot (\pi \cdot D_{ext,vir})",
+        expr_sustitucion=rf"0{{,}}75 \cdot 0{{,}}60 \cdot 480\text{{ MPa}} \cdot ({garganta_sold_brida.magnitude:.2f}\text{{ mm}}) \cdot ({long_sold_brida.magnitude:.1f}\text{{ mm}})",
+        resultado=R_d_sold_brida,
+        unidad_salida="kN",
+        decimales=1,
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        nota=(
+            f"Cordón continuo perimetral de filete z = {cateto_soldadura_brida.magnitude:.0f} mm (garganta a = {garganta_sold_brida.magnitude:.2f} mm) "
+            f"sobre Ø{D_ext_virola.magnitude:.1f} mm + sello frontal enrasado; unión desmontable con {n_bulones_brida_virola}× M{d_bulon_brida_virola.magnitude:.0f} cl. 8.8."
         ),
     )
 
@@ -1001,12 +1155,47 @@ def _(
         criterio_ok="Chapa de acero estructural comercial apta (3,2 mm en escala compacta; considerar 6,35–12 mm si se pasa a carcasa Ø800 mm de chacarita).",
         criterio_alerta="Espesor de chapa atípico (< 3,0 mm poco rígido ante temperatura y soldadura; > 12,7 mm sobredimensionado).",
     )
+    sem_brida_llave = mch.semaforo_verificacion(
+        mo,
+        parametro="Brida_Virola_12 (soldada): despeje de llave y distancia al borde (CIRSOC 301 ≥ 1,5·d₀)",
+        valor=verif_montaje["despeje_llave_brida"],
+        minimo=6.0,
+        unidad="mm",
+        decimales=1,
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        criterio_ok=(
+            f"Llave libre frente al cordón z={cateto_soldadura_brida.magnitude:.0f} mm; distancia al borde = {verif_montaje['dist_borde_brida']:.1f} mm ≥ {1.5*d_agujero_brida_virola.magnitude:.1f} mm."
+        ),
+        criterio_alerta="Aumentá ancho_brida_virola o reducí el diámetro del bulón para dejar espacio libre a la llave y al cordón de soldadura.",
+    )
+    sem_brida_guia = mch.semaforo_verificacion(
+        mo,
+        parametro="Despeje vertical Brida_Virola_12 ↔ guías y compuerta de carga abierta",
+        valor=verif_montaje["margen_guia_virola"],
+        minimo=45.0,
+        unidad="mm",
+        decimales=1,
+        ref_wiki="dec-tapa-carga-guillotina",
+        criterio_ok="Espacio libre amplio bajo la brida soldada superior para inserción y apriete de bulones sin interferir con guías ni compuerta abierta.",
+        criterio_alerta="Despeje ajustado (< 45 mm) bajo Brida_Virola_12: aumentá l_cubilote para facilitar el montaje de bulones.",
+    )
+    sem_brida_aire = mch.semaforo_verificacion(
+        mo,
+        parametro="Despeje Brida_Entrada_Aire_14 (soldada) ↔ colector toroidal de caja de viento",
+        valor=verif_montaje["despeje_brida_aire_cv"],
+        minimo=20.0,
+        unidad="mm",
+        decimales=1,
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        criterio_ok="Conducto tangencial con proyección suficiente para soldar y abulonar Brida_Entrada_Aire_14 sin colisionar con la caja de viento.",
+        criterio_alerta="Brida_Entrada_Aire_14 muy cerca del toroide (< 20 mm): aumentá l_boca_aire.",
+    )
     resumen_criterios_tp = mo.callout(
         mo.md(
             "**Checklist cualitativo de consigna TP Experimental (`[[fuente-tp-integrador-horno-cubilote]]` / `[[requisitos-prof-bayona]]`):**  \n"
-            "- **Componentes principales (§4.3):** Toberas ✅ · Puerta de carga superior ✅ · Salida metal fundido (piquera) ✅ · Salida escoria (escoriadero) ✅  \n"
+            "- **Componentes principales (§4.3):** Toberas ✅ · Puerta de carga superior ✅ · Salida metal fundido (piquera) ✅ · Salida escoria (escoriadero) ✅ · **Bridas desmontables soldadas (`12`, `13`, `14`)** ✅  \n"
             "- **Materiales y combustible (§4.1):** Ladrillos refractarios + estructura de acero + coque metalúrgico ✅  \n"
-            "- **Pendientes de diseño didáctico, seguridad y entregables (§2, §4.4–4.7):** secciones desmontables 🟡 · ventanas de observación Pyrex 🟡 · ventilación laboratorio + EPP 🟡 · costos (materiales, mano de obra, indirectos y mantenimiento en ARS/USD/diésel) + manual operación/mantenimiento 🟡 *(registrados como tareas en `[[requisitos-prof-bayona]]`)*."
+            "- **Pendientes de diseño didáctico, seguridad y entregables (§2, §4.4–4.7):** división intermedia de la cuba (opcional en consulta) 🟡 · ventanas de observación Pyrex 🟡 · ventilación laboratorio + EPP 🟡 · costos (materiales, mano de obra, indirectos y mantenimiento en ARS/USD/diésel) + manual operación/mantenimiento 🟡 *(registrados como tareas en `[[requisitos-prof-bayona]]`)*."
         ),
         kind="info",
     )
@@ -1019,7 +1208,8 @@ def _(
             eq3,
             eq4,
             eq5,
-            mo.md("### Semáforos de verificación automática (Capello p. 206 + Tesis EPN 2009 / UNAM 1992)"),
+            eq6,
+            mo.md("### Semáforos de verificación automática (Capello p. 206 + Tesis EPN 2009 / UNAM 1992 + Bridas Soldadas)"),
             sem_vel,
             sem_rel,
             sem_capello_vent,
@@ -1028,6 +1218,9 @@ def _(
             sem_crisol,
             sem_pot,
             sem_ntob,
+            sem_brida_llave,
+            sem_brida_guia,
+            sem_brida_aire,
             mo.md("### Cumplimiento de Lineamientos de Cátedra (TP Ravalle & Bayona — 16/04/2025)"),
             sem_bayona_dint,
             sem_bayona_alt,
@@ -1046,22 +1239,42 @@ def _(
     a_escoriadero,
     adop_cano,
     angulo_toberas,
+    cateto_soldadura_brida,
+    cateto_soldadura_brida_sec,
+    d_agujero_brida_aire,
+    d_agujero_brida_chimenea,
+    d_agujero_brida_virola,
     d_base_patas,
+    d_bulon_brida_aire,
+    d_bulon_brida_chimenea,
+    d_bulon_brida_virola,
     d_chimenea,
     d_colada,
     d_escoriadero,
+    d_ext_brida_aire,
+    d_ext_brida_chimenea,
+    d_ext_brida_virola,
     d_patas,
     d_piso_patas,
     d_tob_ext_adop,
+    dbc_brida_aire,
+    dbc_brida_chimenea,
+    dbc_brida_virola,
     dd_chapa,
     dd_refractario,
+    e_brida_aire,
+    e_brida_chimenea,
+    e_brida_virola,
     e_campana,
     e_tapa_carga,
     e_tapa_fondo,
     esp_arena,
     esp_chapa,
     esp_refr,
+    h_cuello_chimenea,
     h_patas,
+    h_pollera_campana,
+    h_total_campana,
     l_bisagra_fondo,
     l_boca_carga,
     l_campana,
@@ -1072,9 +1285,12 @@ def _(
     luz_guia_carga,
     mch,
     mo,
+    n_bulones_brida_aire,
+    n_bulones_brida_chimenea,
+    n_bulones_brida_virola,
     verif_montaje,
 ):
-    # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (14 Piezas CAD)
+    # Slide 3 — Módulo 3: Adopción Comercial Trazable + Derivación Constructiva Completa (17 Piezas CAD)
     tarj_cano = mch.tarjeta_adopcion_comercial(
         mo,
         titulo="Toberas de inyección de aire (IRAM 2502 / ASTM A53 Sch 40)",
@@ -1096,14 +1312,15 @@ def _(
 
     tabla_cad_derivado = mo.callout(
         mo.md(
-            f"**Parámetros constructivos derivados para las 14 piezas FreeCAD (`parametros_calculados.json`):**\n\n"
+            f"**Parámetros constructivos derivados para las 17 piezas FreeCAD (`parametros_calculados.json`):**\n\n"
             f"| Subconjunto | Parámetros adoptados (SSOT Marimo → FreeCAD) |\n"
             f"|---|---|\n"
             f"| **Virola (`01`)** | Altura total `l_cubilote = {l_cubilote.magnitude:.0f} mm` · Boca carga `l_boca_carga = {l_boca_carga.magnitude:.0f}×{l_boca_carga.magnitude:.0f} mm` en `Z = {a_boca_carga.magnitude:.0f} mm` |\n"
+            f"| **Campana (`02`)** | Pollera inf. `{h_pollera_campana.magnitude:.0f} mm` + cono `h = {l_campana.magnitude:.0f} mm` + cuello chimenea `{h_cuello_chimenea.magnitude:.0f} mm` (`H_tot = {h_total_campana.magnitude:.0f} mm`), salida `Ø{d_chimenea.magnitude:.0f} mm`, `e = {e_campana.magnitude:.1f} mm` |\n"
+            f"| **Bridas abulonadas SOLDADAS (`12`/`13`/`14`)** | **`12` Virola↔Campana (×2 soldadas):** `Øext {d_ext_brida_virola.magnitude:.1f}` · `DBC {dbc_brida_virola.magnitude:.1f}` · `e={e_brida_virola.magnitude:.2f} mm` · `{n_bulones_brida_virola}×Ø{d_agujero_brida_virola.magnitude:.1f}` (`M{d_bulon_brida_virola.magnitude:.0f}`) · **filete continuo `z={cateto_soldadura_brida.magnitude:.0f} mm` IRAM 4536** <br/> **`13` Chimenea (×1 soldada):** `Øext {d_ext_brida_chimenea.magnitude:.1f}` · `DBC {dbc_brida_chimenea.magnitude:.1f}` · `e={e_brida_chimenea.magnitude:.2f} mm` · `{n_bulones_brida_chimenea}×Ø{d_agujero_brida_chimenea.magnitude:.1f}` (`M{d_bulon_brida_chimenea.magnitude:.0f}`) · **filete `z={cateto_soldadura_brida_sec.magnitude:.0f} mm`** <br/> **`14` Entrada Aire (×1 soldada):** `Øext {d_ext_brida_aire.magnitude:.1f}` · `DBC {dbc_brida_aire.magnitude:.1f}` · `e={e_brida_aire.magnitude:.2f} mm` · `{n_bulones_brida_aire}×Ø{d_agujero_brida_aire.magnitude:.1f}` (`M{d_bulon_brida_aire.magnitude:.0f}`) · **filete `z={cateto_soldadura_brida_sec.magnitude:.0f} mm`** |\n"
             f"| **Fondo y puertas (`04`/`05`/`06A..D`)** | Abertura cuadrada `lado_abertura_fondo = {lado_abertura_fondo.magnitude:.0f}×{lado_abertura_fondo.magnitude:.0f} mm` (2 puertas `{lado_abertura_fondo.magnitude/2:.0f}×{lado_abertura_fondo.magnitude:.0f}×{e_tapa_fondo.magnitude:.0f} mm` del mismo chapón) · 4 bisagras `L = {l_bisagra_fondo.magnitude:.0f} mm` |\n"
             f"| **Patas (`03`)** | 4 patas a `45°/135°/225°/315°` (frente y escoriadero libres), `h_patas = {h_patas.magnitude:.0f} mm`, `Ø{d_patas.magnitude:.1f} mm`, `Øbase = {d_base_patas.magnitude:.1f} mm` / `Øpiso = {d_piso_patas.magnitude:.1f} mm` |\n"
-            f"| **Colada y escoriadero (`07`/`08`)** | Piquera `Ø{d_colada.magnitude:.0f} mm` (`-Y`, 10°) · Escoriadero `Ø{d_escoriadero.magnitude:.0f} mm` (`+X`, `Z = {a_escoriadero.magnitude:.0f} mm`, 10°) |\n"
-            f"| **Campana (`02`), toberas (`09`) y carga (`10`/`11`)** | Campana `h = {l_campana.magnitude:.0f} mm`, salida `Ø{d_chimenea.magnitude:.0f} mm`, `e = {e_campana.magnitude:.1f} mm` · Tapa carga `e = {e_tapa_carga.magnitude:.2f} mm` · Guías `L = {l_guia_carga.magnitude:.0f} mm`, luz `{luz_guia_carga.magnitude:.1f} mm` · Caños tobera `L = {l_tobera.magnitude:.0f} mm` (`{angulo_toberas:.1f}°↓`) |"
+            f"| **Colada, escoriadero (`07`/`08`), toberas (`09`) y carga (`10`/`11`)** | Piquera `Ø{d_colada.magnitude:.0f} mm` (`-Y`, 10°) · Escoriadero `Ø{d_escoriadero.magnitude:.0f} mm` (`+X`, `Z = {a_escoriadero.magnitude:.0f} mm`, 10°) · Tapa carga `e = {e_tapa_carga.magnitude:.2f} mm` · Guías `L = {l_guia_carga.magnitude:.0f} mm`, luz `{luz_guia_carga.magnitude:.1f} mm` · Caños tobera `L = {l_tobera.magnitude:.0f} mm` (`{angulo_toberas:.1f}°↓`) |"
         ),
         kind="info",
     )
@@ -1115,13 +1332,23 @@ def _(
     )
     verif_cad = mo.callout(
         mo.md(
-            f"**Verificaciones Mecánicas y de Montaje (100 % calculadas en Marimo):**  \n"
+            f"**Verificaciones Mecánicas, de Soldadura y Montaje (100 % calculadas en Marimo):**  \n"
             f"- **Apoyo del refractario en las 4 esquinas del aro cuadrado:** margen **`{verif_montaje['margen_apoyo_refr']:+.1f} mm`** *(100 % apoyado si > 0)*  \n"
             f"- **Luz libre al piso con puertas abatidas a -90°:** **`{verif_montaje['luz_piso_puerta']:.0f} mm`**  \n"
             f"- **Despeje vertical Caja de Viento ↔ Escoriadero:** **`{verif_montaje['despeje_cv_esc']:+.1f} mm`**  \n"
-            f"- **Margen superior guías de carga ↔ brida campana:** **`{verif_montaje['margen_guia_virola']:+.0f} mm`** · despeje radial compuerta: **`{verif_montaje['dy_tapa']:.0f} mm`** · montaje bisagras: **`Y = ±{verif_montaje['y_bis']:.1f} mm`**{_nota_ovr}"
+            f"- **Margen libre bajo `Brida_Virola_12` soldada ↔ guías de carga:** **`{verif_montaje['margen_guia_virola']:+.1f} mm`** · despeje llave en brida: **`{verif_montaje['despeje_llave_brida']:+.1f} mm`**  \n"
+            f"- **Despeje `Brida_Entrada_Aire_14` soldada ↔ colector caja de viento:** **`{verif_montaje['despeje_brida_aire_cv']:+.1f} mm`** · despeje radial compuerta: **`{verif_montaje['dy_tapa']:.0f} mm`** · bisagras: **`Y = ±{verif_montaje['y_bis']:.1f} mm`**{_nota_ovr}"
         ),
-        kind="success" if min(verif_montaje["margen_apoyo_refr"], verif_montaje["despeje_cv_esc"], verif_montaje["margen_guia_virola"]) > 0 else "warn",
+        kind="success"
+        if min(
+            verif_montaje["margen_apoyo_refr"],
+            verif_montaje["despeje_cv_esc"],
+            verif_montaje["margen_guia_virola"],
+            verif_montaje["despeje_brida_aire_cv"],
+            verif_montaje["despeje_llave_brida"],
+        )
+        > 0
+        else "warn",
     )
 
     mo.vstack(
@@ -1139,8 +1366,11 @@ def _(
 def _(
     D_int,
     H_util,
+    ancho_brida_virola,
     angulo_toberas,
+    cateto_soldadura_brida,
     d_tob_adop,
+    e_brida_virola,
     esp_arena,
     esp_chapa,
     esp_refr,
@@ -1173,6 +1403,9 @@ def _(
         tema=nombre_tema,
         esp_arena_mm=esp_arena.magnitude,
         angulo_toberas_deg=angulo_toberas,
+        ancho_brida_mm=ancho_brida_virola.magnitude,
+        e_brida_mm=e_brida_virola.magnitude,
+        cateto_sold_mm=cateto_soldadura_brida.magnitude,
     )
 
     panel_derecho_svg = mo.vstack(
@@ -1426,16 +1659,36 @@ def _(
     a_boca_carga,
     a_escoriadero,
     adop_cano,
+    ancho_brida_aire,
+    ancho_brida_chimenea,
+    ancho_brida_virola,
+    ang_desfase_bulones_aire,
+    ang_desfase_bulones_chimenea,
+    ang_desfase_bulones_virola,
     angulo_colada,
     angulo_escoriadero,
     angulo_toberas,
     cad_extra,
+    cateto_soldadura_brida,
+    cateto_soldadura_brida_sec,
     dP_soplado_mmca,
+    d_agujero_brida_aire,
+    d_agujero_brida_chimenea,
+    d_agujero_brida_virola,
     d_base_patas,
+    d_bulon_brida_aire,
+    d_bulon_brida_chimenea,
+    d_bulon_brida_virola,
     d_chimenea,
     d_colada,
     d_conducto,
     d_escoriadero,
+    d_ext_brida_aire,
+    d_ext_brida_chimenea,
+    d_ext_brida_virola,
+    d_int_brida_aire,
+    d_int_brida_chimenea,
+    d_int_brida_virola,
     d_oreja_fondo,
     d_patas,
     d_perno_bisagra,
@@ -1444,11 +1697,17 @@ def _(
     d_tob_adop,
     d_tob_ext_adop,
     d_tob_teo,
+    dbc_brida_aire,
+    dbc_brida_chimenea,
+    dbc_brida_virola,
     dd_chapa,
     dd_refractario,
     dd_variador,
     dx_agarre_carga,
     e_arandela_bisagra,
+    e_brida_aire,
+    e_brida_chimenea,
+    e_brida_virola,
     e_caja_viento,
     e_campana,
     e_canal,
@@ -1460,8 +1719,12 @@ def _(
     esp_chapa,
     esp_refr,
     h_crisol,
+    h_cuello_chimenea,
     h_patas,
+    h_pollera_campana,
+    h_total_campana,
     h_total_estructura,
+    holgura_calce_brida,
     l_bisagra_fondo,
     l_boca_carga,
     l_campana,
@@ -1474,12 +1737,15 @@ def _(
     lado_abertura_fondo,
     luz_guia_carga,
     mch,
+    n_bulones_brida_aire,
+    n_bulones_brida_chimenea,
+    n_bulones_brida_virola,
     n_tob,
     q_esp,
     r_tob,
     r_vastago_bisagra,
 ):
-    # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 14 piezas)
+    # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 17 piezas)
     reg = mch.RegistroMemoria(
         nombre_memoria="MC_01_Demo_Integral_Cubilote",
         titulo="MC-01: Predimensionamiento Geométrico, Toberas, Soplador y Constructivo del Cubilote Didáctico",
@@ -1916,6 +2182,273 @@ def _(
         piezas_destino=["Campana_Chimenea_02"],
     )
     reg.registrar(
+        alias="h_pollera_campana",
+        valor_adoptado=h_pollera_campana,
+        unidad="mm",
+        descripcion="Pollera cilíndrica inferior de campana para soldadura perimetral de Brida_Virola_12",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="h_cuello_chimenea",
+        valor_adoptado=h_cuello_chimenea,
+        unidad="mm",
+        descripcion="Cuello cilíndrico superior de campana para soldadura perimetral de Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Campana_Chimenea_02"],
+    )
+    reg.registrar(
+        alias="h_total_campana",
+        valor_adoptado=h_total_campana,
+        unidad="mm",
+        descripcion="Altura total de Campana_Chimenea_02 (pollera + cono + cuello superior)",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Campana_Chimenea_02", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
+        alias="holgura_calce_brida",
+        valor_adoptado=holgura_calce_brida,
+        unidad="mm",
+        descripcion="Holgura radial de calce deslizante (slip-on) entre virola/conducto y brida para soldadura perimetral",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12", "Brida_Chimenea_13", "Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="e_brida_virola",
+        valor_adoptado=e_brida_virola,
+        unidad="mm",
+        descripcion="Espesor de chapa mecanizada de Brida_Virola_12 (Chapa LAC 3/8\" / 1/2\" — soldada a virola y campana)",
+        designacion_comercial='Chapa LAC 3/8" (9.53 mm)' if e_brida_virola.magnitude < 11.0 else 'Chapa LAC 1/2" (12.70 mm)',
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
+        alias="ancho_brida_virola",
+        valor_adoptado=ancho_brida_virola,
+        unidad="mm",
+        descripcion="Ancho radial de la corona de Brida_Virola_12 (desde Øext virola hasta Øext brida)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_int_brida_virola",
+        valor_adoptado=d_int_brida_virola,
+        unidad="mm",
+        descripcion="Diámetro interior de calce slip-on de Brida_Virola_12 (soldada perimetralmente a virola/campana)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_ext_brida_virola",
+        valor_adoptado=d_ext_brida_virola,
+        unidad="mm",
+        descripcion="Diámetro exterior de Brida_Virola_12 (par desmontable virola ↔ campana)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="dbc_brida_virola",
+        valor_adoptado=dbc_brida_virola,
+        unidad="mm",
+        descripcion="Diámetro del círculo de centros de bulones (DBC) de Brida_Virola_12",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="n_bulones_brida_virola",
+        valor_adoptado=n_bulones_brida_virola,
+        unidad="",
+        descripcion="Cantidad de bulones pasantes en la unión desmontable Brida_Virola_12",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_bulon_brida_virola",
+        valor_adoptado=d_bulon_brida_virola,
+        unidad="mm",
+        descripcion="Diámetro nominal de bulonería paso grueso cl. 8.8 en Brida_Virola_12 (M10 / M12)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_agujero_brida_virola",
+        valor_adoptado=d_agujero_brida_virola,
+        unidad="mm",
+        descripcion="Diámetro de taladros pasantes ISO 273 serie media en Brida_Virola_12",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="ang_desfase_bulones_virola",
+        valor_adoptado=ang_desfase_bulones_virola,
+        unidad="",
+        descripcion="Desfase angular inicial de bulones en Brida_Virola_12 [deg] (despeja ejes y puerta de carga)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="cateto_soldadura_brida",
+        valor_adoptado=cateto_soldadura_brida,
+        unidad="mm",
+        descripcion="Cateto z de soldadura de filete perimetral continua en Brida_Virola_12 (IRAM 4536 / E7018)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02", "Brida_Virola_12", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
+        alias="e_brida_chimenea",
+        valor_adoptado=e_brida_chimenea,
+        unidad="mm",
+        descripcion="Espesor de chapa de Brida_Chimenea_13 (Chapa LAC 1/4\" — soldada al cuello superior)",
+        designacion_comercial='Chapa LAC 1/4" (6.35 mm)',
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
+        alias="ancho_brida_chimenea",
+        valor_adoptado=ancho_brida_chimenea,
+        unidad="mm",
+        descripcion="Ancho radial de la corona de Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="d_int_brida_chimenea",
+        valor_adoptado=d_int_brida_chimenea,
+        unidad="mm",
+        descripcion="Diámetro interior de calce slip-on de Brida_Chimenea_13 (soldada al cuello de Campana_02)",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="d_ext_brida_chimenea",
+        valor_adoptado=d_ext_brida_chimenea,
+        unidad="mm",
+        descripcion="Diámetro exterior de Brida_Chimenea_13 (acople desmontable chimenea / arrestallamas)",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="dbc_brida_chimenea",
+        valor_adoptado=dbc_brida_chimenea,
+        unidad="mm",
+        descripcion="Diámetro del círculo de centros de bulones (DBC) de Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="n_bulones_brida_chimenea",
+        valor_adoptado=n_bulones_brida_chimenea,
+        unidad="",
+        descripcion="Cantidad de bulones pasantes en Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="d_bulon_brida_chimenea",
+        valor_adoptado=d_bulon_brida_chimenea,
+        unidad="mm",
+        descripcion="Diámetro nominal de bulonería M8 cl. 8.8 en Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="d_agujero_brida_chimenea",
+        valor_adoptado=d_agujero_brida_chimenea,
+        unidad="mm",
+        descripcion="Diámetro de taladros pasantes ISO 273 serie media en Brida_Chimenea_13",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="ang_desfase_bulones_chimenea",
+        valor_adoptado=ang_desfase_bulones_chimenea,
+        unidad="",
+        descripcion="Desfase angular inicial de bulones en Brida_Chimenea_13 [deg]",
+        ref_wiki="chimenea-y-arrestallamas",
+        piezas_destino=["Brida_Chimenea_13"],
+    )
+    reg.registrar(
+        alias="e_brida_aire",
+        valor_adoptado=e_brida_aire,
+        unidad="mm",
+        descripcion="Espesor de chapa de Brida_Entrada_Aire_14 (Chapa LAC 1/4\" — soldada al conducto tangencial)",
+        designacion_comercial='Chapa LAC 1/4" (6.35 mm)',
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
+        alias="ancho_brida_aire",
+        valor_adoptado=ancho_brida_aire,
+        unidad="mm",
+        descripcion="Ancho radial de la corona de Brida_Entrada_Aire_14",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="d_int_brida_aire",
+        valor_adoptado=d_int_brida_aire,
+        unidad="mm",
+        descripcion="Diámetro interior de calce slip-on de Brida_Entrada_Aire_14 (soldada a Caja_Viento_09)",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="d_ext_brida_aire",
+        valor_adoptado=d_ext_brida_aire,
+        unidad="mm",
+        descripcion="Diámetro exterior de Brida_Entrada_Aire_14 (acople desmontable a soplador / precalentador)",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="dbc_brida_aire",
+        valor_adoptado=dbc_brida_aire,
+        unidad="mm",
+        descripcion="Diámetro del círculo de centros de bulones (DBC) de Brida_Entrada_Aire_14",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="n_bulones_brida_aire",
+        valor_adoptado=n_bulones_brida_aire,
+        unidad="",
+        descripcion="Cantidad de bulones pasantes en Brida_Entrada_Aire_14",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="d_bulon_brida_aire",
+        valor_adoptado=d_bulon_brida_aire,
+        unidad="mm",
+        descripcion="Diámetro nominal de bulonería M8 cl. 8.8 en Brida_Entrada_Aire_14",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="d_agujero_brida_aire",
+        valor_adoptado=d_agujero_brida_aire,
+        unidad="mm",
+        descripcion="Diámetro de taladros pasantes ISO 273 serie media en Brida_Entrada_Aire_14",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="ang_desfase_bulones_aire",
+        valor_adoptado=ang_desfase_bulones_aire,
+        unidad="",
+        descripcion="Desfase angular inicial de bulones en Brida_Entrada_Aire_14 [deg]",
+        ref_wiki="precalentamiento-aire-y-cuba-desmontable-didactico",
+        piezas_destino=["Brida_Entrada_Aire_14"],
+    )
+    reg.registrar(
+        alias="cateto_soldadura_brida_sec",
+        valor_adoptado=cateto_soldadura_brida_sec,
+        unidad="mm",
+        descripcion="Cateto z de soldadura de filete perimetral en bridas secundarias 13 y 14 (IRAM 4536 / E7018)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Campana_Chimenea_02", "Caja_Viento_Toberas_09", "Brida_Chimenea_13", "Brida_Entrada_Aire_14", "Ensamblaje_Horno_Cubilote"],
+    )
+    reg.registrar(
         alias="e_tapa_carga",
         valor_adoptado=e_tapa_carga,
         unidad="mm",
@@ -2022,14 +2555,52 @@ def _(
                 "h_util_cuba",
                 "a_boca_carga",
                 "l_cubilote",
+                "h_pollera_campana",
+                "l_campana",
+                "h_cuello_chimenea",
+                "h_total_campana",
                 "h_total_estructura",
                 "d_chimenea",
-                "l_campana",
                 "e_campana",
             ],
         ),
         (
-            "3. Toberas, caja de viento y canales de colada / escoria",
+            "3. Bridas abulonadas soldadas (virola↔campana, chimenea y entrada de aire)",
+            [
+                "holgura_calce_brida",
+                "cateto_soldadura_brida",
+                "cateto_soldadura_brida_sec",
+                "e_brida_virola",
+                "ancho_brida_virola",
+                "d_int_brida_virola",
+                "d_ext_brida_virola",
+                "dbc_brida_virola",
+                "n_bulones_brida_virola",
+                "d_bulon_brida_virola",
+                "d_agujero_brida_virola",
+                "ang_desfase_bulones_virola",
+                "e_brida_chimenea",
+                "ancho_brida_chimenea",
+                "d_int_brida_chimenea",
+                "d_ext_brida_chimenea",
+                "dbc_brida_chimenea",
+                "n_bulones_brida_chimenea",
+                "d_bulon_brida_chimenea",
+                "d_agujero_brida_chimenea",
+                "ang_desfase_bulones_chimenea",
+                "e_brida_aire",
+                "ancho_brida_aire",
+                "d_int_brida_aire",
+                "d_ext_brida_aire",
+                "dbc_brida_aire",
+                "n_bulones_brida_aire",
+                "d_bulon_brida_aire",
+                "d_agujero_brida_aire",
+                "ang_desfase_bulones_aire",
+            ],
+        ),
+        (
+            "4. Toberas, caja de viento y canales de colada / escoria",
             [
                 "d_int_tobera",
                 "d_ext_tobera",
@@ -2049,7 +2620,7 @@ def _(
             ],
         ),
         (
-            "4. Aro de fondo, puertas, bisagras comerciales y patas",
+            "5. Aro de fondo, puertas, bisagras comerciales y patas",
             [
                 "lado_abertura_fondo",
                 "e_tapa_fondo",
@@ -2067,7 +2638,7 @@ def _(
             ],
         ),
         (
-            "5. Boca de carga, compuerta curva y guías verticales",
+            "6. Boca de carga, compuerta curva y guías verticales",
             [
                 "l_boca_carga",
                 "e_tapa_carga",
@@ -2083,7 +2654,7 @@ def _(
             ],
         ),
         (
-            "6. Parámetros secundarios y cotas precalculadas de montaje CAD",
+            "7. Parámetros secundarios y cotas precalculadas de montaje CAD",
             [
                 "holgura_axial",
                 "holgura_perno",

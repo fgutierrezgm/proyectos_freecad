@@ -1,10 +1,21 @@
 # Caja de Viento Toroidal, Entrada Tangencial y Corona de Toberas — Pieza 09 — 100% Paramétrico (SSOT Marimo + Plano IRAM)
 # Ejecución: /snap/bin/freecad.cmd proyectos/horno_cubilote/piezas/generar_caja_viento_toberas_09.py
+import glob
 import math
 import os
 import sys
 import time
 import FreeCAD as App
+
+# Compatibilidad FreeCAD Snap 27.1+ (expone freecad.deprecation requerido por Draft)
+try:
+    _snap_usr = os.path.dirname(os.path.dirname(App.getResourceDir()))
+    import freecad as _fc_pkg
+    for _d in glob.glob(os.path.join(_snap_usr, "local", "lib", "python*", "dist-packages", "freecad")):
+        if _d not in getattr(_fc_pkg, "__path__", []):
+            _fc_pkg.__path__.append(_d)
+except Exception:
+    pass
 import Draft
 
 AQUI = os.path.dirname(os.path.abspath(globals().get("__file__", "pieza.py")))
@@ -19,6 +30,7 @@ from planos_iram import (
     estilizar_vista_iram,
     acotar_distancia_coords_iram,
     agregar_ejes_simetria_iram,
+    agregar_simbolo_soldadura_iram,
     crear_cuadro_cotas_editable_iram,
     vincular_alias_cota_iram,
     resetear_colisiones_pagina,
@@ -46,9 +58,10 @@ DIMS = [
     ("a_caja_viento",   "Sección transversal caja de viento [cm^2] (2.15*A_tob)",   "265.536",   "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-quimica]]"),
     ("d_conducto_aire", "Diámetro interior conducto tangencial entrada de aire",    "134.48 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-mecanica]]"),
     ("e_caja_viento",   "Espesor de pared del colector y conducto de entrada",      "3.20 mm",   "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-cubilote-ingenieria-quimica]]"),
-    ("p_soplador_hp",   "Potencia estimada soplador [HP] (referencia Chicago Bl.)", "1.41",      "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
-    ("l_boca_aire",     "Longitud del tramo tangencial de entrada de aire (+Y)",    "220.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
-    ("ver_alias_cota",  "0=valor cota | 1=nombre parámetro en plano",               "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
+    ("p_soplador_hp",            "Potencia estimada soplador [HP] (referencia Chicago Bl.)",      "1.41",      "N", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
+    ("l_boca_aire",              "Longitud del tramo tangencial de entrada de aire (+Y)",         "460.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[fuente-catalogo-chicago-blower]]"),
+    ("cateto_soldadura_brida_sec","Cateto z soldadura perimetral Brida_Entrada_Aire_14 (IRAM 4536)","4.00 mm", "L", None, "calculado", "MC_01_Demo_Integral_Cubilote [[dudas-abiertas-diseno-mecanico-y-proceso]]"),
+    ("ver_alias_cota",           "0=valor cota | 1=nombre parámetro en plano",                    "0",         "N", None, "usuario",   "Conmutador plano IRAM"),
 ]
 
 pz = Pieza("Caja_Viento_Toberas_09", ruta_salida=SALIDA, ruta_script=os.path.abspath(__file__))
@@ -166,6 +179,8 @@ a_cv = float(ss.get("a_caja_viento"))
 d_cond = float(ss.get("d_conducto_aire").Value)
 e_cv = float(ss.get("e_caja_viento").Value)
 p_hp = float(ss.get("p_soplador_hp"))
+l_boca = float(ss.get("l_boca_aire").Value)
+z_sold_aire = float(ss.get("cateto_soldadura_brida_sec").Value)
 r2_t = math.sqrt(a_cv * 100.0 / math.pi)
 r1_t = d_vir / 2.0 + l_tob + r2_t - 10.0
 r_ext_tot = r1_t + r2_t
@@ -246,10 +261,12 @@ crear_cuadro_cotas_editable_iram(
         ("Cantidad", f"1 conjunto soldado (colector + {n_tob} toberas + boca aire)"),
         ("Colector", f"A={a_cv:.1f} cm² (R1={r1_t:.1f}, Øsec={2*r2_t:.1f} mm, e={e_cv:.2f} mm)"),
         ("Toberas", f"{n_tob}× Caño Ø{d_te:.1f}/Ø{d_ti:.1f} mm (2 1/2\" Sch 40) a 45°, asiento Ø{d_vir:.1f}"),
-        ("Entrada aire", f"Tangencial Ø{d_cond:.1f} mm (+Y en -X) | Soplador ~{p_hp:.2f} HP ≤ 2 HP"),
+        ("Entrada aire", f"Tangencial Ø{d_cond:.1f} × L={l_boca:.0f} mm (+Y en -X) | Soplador ~{p_hp:.2f} HP ≤ 2 HP"),
+        ("BRIDA ENTRADA", f"SOLDAR Brida_Entrada_Aire_14 en extremo conducto (+Y): filete z={z_sold_aire:.0f} mm (IRAM 4536)"),
     ],
     notas_taller=[
-        "Sincronizado con Marimo (MC_01). Prever mirillas de inspección frente a cada tobera.",
+        "Sincronizado con Marimo (MC_01). Soldar Brida_Entrada_Aire_14 enrasada en extremo +Y para acople desmontable.",
+        "Prever mirillas de inspección Pyrex frente a cada tobera.",
     ],
     y_base_min=64.5,
 )
@@ -265,6 +282,22 @@ agregar_ejes_simetria_iram(v_frente, es_revolucion=False, dx_ext=5.0, dy_ext=4.0
 bb = sol_doc.Shape.BoundBox
 xc_p = 0.5 * (bb.XMin + bb.XMax)
 yc_p = 0.5 * (bb.YMin + bb.YMax)
+
+# Símbolo normativo IRAM 4536 indicando soldadura de Brida_Entrada_Aire_14 en el extremo +Y del conducto
+agregar_simbolo_soldadura_iram(
+    doc_p,
+    page,
+    v_planta,
+    "09_Brida_Aire",
+    pt_ancla_2d=(-r1_t - xc_p, l_boca - yc_p),
+    dx_codo_mm=-14.0,
+    dy_codo_mm=14.0,
+    largo_ref_mm=22.0,
+    lado_flecha={"tipo": "fillet", "izq": f"z{z_sold_aire:.0f}"},
+    lado_opuesto={"tipo": "bead", "izq": "sello"},
+    perimetral=True,
+    cola_txt="SOLDAR Brida_Entrada_Aire_14",
+)
 cotas_pl = [
     ("Cota_09_DextTot", (-r_ext_tot - xc_p, -yc_p), (r_ext_tot - xc_p, -yc_p), "DistanceX", 0.0,  62.0, "⌀", "2*(r1+r2)"),
     ("Cota_09_DintAs",  (-d_vir / 2.0 - xc_p, -yc_p), (d_vir / 2.0 - xc_p, -yc_p), "DistanceX", 0.0, -60.0, "⌀", "d_ext_virola"),
