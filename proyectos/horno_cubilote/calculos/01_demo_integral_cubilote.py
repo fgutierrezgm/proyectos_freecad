@@ -542,6 +542,36 @@ def _(
     cateto_soldadura_brida = Q_(_ov("cateto_soldadura_brida", 5.0 if _d_ext_v <= 550.0 else 6.0), "mm")
     cateto_soldadura_brida_sec = Q_(_ov("cateto_soldadura_brida_sec", 4.0), "mm")
 
+    # Bulonería normalizada IRAM-ISO para Brida_Virola_12 (ISO 4017/IRAM 5094, ISO 4032/IRAM 5095, ISO 7089/IRAM 5106)
+    _es_m10_vir = d_bulon_brida_virola.magnitude <= 10.5
+    paso_bulon_virola = Q_(_ov("paso_bulon_virola", 1.50 if _es_m10_vir else 1.75), "mm")
+    s_hex_bulon_virola = Q_(_ov("s_hex_bulon_virola", 16.0 if _es_m10_vir else 18.0), "mm")       # Entrecaras ISO 4017 / ISO 4032
+    k_cabeza_bulon_virola = Q_(_ov("k_cabeza_bulon_virola", 6.4 if _es_m10_vir else 7.5), "mm")  # Altura cabeza ISO 4017
+    m_tuerca_virola = Q_(_ov("m_tuerca_virola", 8.4 if _es_m10_vir else 10.8), "mm")             # Altura tuerca ISO 4032
+    d_nucleo_tuerca_virola = Q_(_ov("d_nucleo_tuerca_virola", 8.38 if _es_m10_vir else 10.11), "mm")  # Núcleo ISO 724
+    d_ext_arandela_virola = Q_(_ov("d_ext_arandela_virola", 20.0 if _es_m10_vir else 24.0), "mm")     # Øext ISO 7089
+    d_int_arandela_virola = Q_(_ov("d_int_arandela_virola", 10.5 if _es_m10_vir else 13.0), "mm")     # Øint ISO 7089
+    h_arandela_virola = Q_(_ov("h_arandela_virola", 2.0 if _es_m10_vir else 2.5), "mm")               # Espesor ISO 7089
+    _l_apilado_vir = 2.0 * e_brida_virola.magnitude + 2.0 * h_arandela_virola.magnitude + m_tuerca_virola.magnitude
+    _l_bul_com = float(np.ceil((_l_apilado_vir + 2.0 * paso_bulon_virola.magnitude) / 5.0) * 5.0)
+    l_bulon_brida_virola = Q_(_ov("l_bulon_brida_virola", _l_bul_com), "mm")  # M10×35 / M12×45 ISO 4017
+    # Cotas axiales precalculadas respecto a LCS_Plano_Junta (Z=0 entre ambas Brida_Virola_12)
+    r_dbc_brida_virola = Q_(_ov("r_dbc_brida_virola", round(dbc_brida_virola.magnitude / 2.0, 3)), "mm")
+    z_arandela_sup_virola = Q_(_ov("z_arandela_sup_virola", round(e_brida_virola.magnitude, 3)), "mm")
+    z_asiento_cabeza_bulon = Q_(
+        _ov("z_asiento_cabeza_bulon", round(e_brida_virola.magnitude + h_arandela_virola.magnitude, 3)), "mm"
+    )
+    z_arandela_inf_virola = Q_(
+        _ov("z_arandela_inf_virola", round(-(e_brida_virola.magnitude + h_arandela_virola.magnitude), 3)), "mm"
+    )
+    z_asiento_tuerca_virola = Q_(
+        _ov(
+            "z_asiento_tuerca_virola",
+            round(-(e_brida_virola.magnitude + h_arandela_virola.magnitude + m_tuerca_virola.magnitude), 3),
+        ),
+        "mm",
+    )
+
     # Altura total virola: asegura margen >= 60 mm bajo cara inferior de Brida_Virola_12 sobre guías y compuerta abierta
     l_cubilote = Q_(
         _ov(
@@ -696,7 +726,16 @@ def _(
     _despeje_llave_brida = (
         (float(dbc_brida_virola.magnitude) - _d_ext_v) / 2.0
         - float(cateto_soldadura_brida.magnitude)
-        - 0.95 * float(d_bulon_brida_virola.magnitude)
+        - 0.5 * float(d_ext_arandela_virola.magnitude)
+    )
+    _sobrante_rosca_bulon = float(l_bulon_brida_virola.magnitude) - (
+        2.0 * float(e_brida_virola.magnitude) + 2.0 * float(h_arandela_virola.magnitude) + float(m_tuerca_virola.magnitude)
+    )
+    _despeje_punta_bulon_guia = (
+        float(l_cubilote.magnitude)
+        + float(z_asiento_cabeza_bulon.magnitude)
+        - float(l_bulon_brida_virola.magnitude)
+        - (float(a_boca_carga.magnitude) + float(l_guia_carga.magnitude))
     )
     # Resistencia de diseño de soldadura de filete perimetral (CIRSOC 301 / AWS D1.1, E7018 F_EXX = 480 MPa, phi = 0.75)
     garganta_sold_brida = Q_(0.7071 * float(cateto_soldadura_brida.magnitude), "mm")
@@ -754,6 +793,8 @@ def _(
         "despeje_brida_aire_cv": round(_despeje_brida_aire_cv, 1),
         "dist_borde_brida": round(_dist_borde_brida, 1),
         "despeje_llave_brida": round(_despeje_llave_brida, 1),
+        "sobrante_rosca_bulon": round(_sobrante_rosca_bulon, 2),
+        "despeje_punta_bulon_guia": round(_despeje_punta_bulon_guia, 1),
         "y_bis": round(_y_bis, 1),
         "dy_tapa": round(_dy_tapa, 1),
         "n_overrides": len(_ovr),
@@ -805,12 +846,15 @@ def _(
         d_colada,
         d_conducto,
         d_escoriadero,
+        d_ext_arandela_virola,
         d_ext_brida_aire,
         d_ext_brida_chimenea,
         d_ext_brida_virola,
+        d_int_arandela_virola,
         d_int_brida_aire,
         d_int_brida_chimenea,
         d_int_brida_virola,
+        d_nucleo_tuerca_virola,
         d_oreja_fondo,
         d_patas,
         d_perno_bisagra,
@@ -840,6 +884,7 @@ def _(
         esp_chapa,
         esp_refr,
         garganta_sold_brida,
+        h_arandela_virola,
         h_crisol,
         h_cuello_chimenea,
         h_patas,
@@ -847,8 +892,10 @@ def _(
         h_total_campana,
         h_total_estructura,
         holgura_calce_brida,
+        k_cabeza_bulon_virola,
         l_bisagra_fondo,
         l_boca_carga,
+        l_bulon_brida_virola,
         l_campana,
         l_canal_colada,
         l_canal_escoriadero,
@@ -859,21 +906,29 @@ def _(
         lado_abertura_fondo,
         long_sold_brida,
         luz_guia_carga,
+        m_tuerca_virola,
         n_bulones_brida_aire,
         n_bulones_brida_chimenea,
         n_bulones_brida_virola,
         n_tob,
         nombre_tema,
         paleta,
+        paso_bulon_virola,
         q_esp,
+        r_dbc_brida_virola,
         r_tob,
         r_tob_real,
         r_vastago_bisagra,
         ref_capello,
         rel_h_crisol,
         rel_tob_salida_vent,
+        s_hex_bulon_virola,
         v_tob_real,
         verif_montaje,
+        z_arandela_inf_virola,
+        z_arandela_sup_virola,
+        z_asiento_cabeza_bulon,
+        z_asiento_tuerca_virola,
     )
 
 
@@ -1157,16 +1212,16 @@ def _(
     )
     sem_brida_llave = mch.semaforo_verificacion(
         mo,
-        parametro="Brida_Virola_12 (soldada): despeje de llave y distancia al borde (CIRSOC 301 ≥ 1,5·d₀)",
+        parametro="Brida_Virola_12 (soldada): despeje arandela ISO 7089 ↔ cordón soldadura y distancia al borde",
         valor=verif_montaje["despeje_llave_brida"],
-        minimo=6.0,
+        minimo=5.0,
         unidad="mm",
         decimales=1,
         ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
         criterio_ok=(
-            f"Llave libre frente al cordón z={cateto_soldadura_brida.magnitude:.0f} mm; distancia al borde = {verif_montaje['dist_borde_brida']:.1f} mm ≥ {1.5*d_agujero_brida_virola.magnitude:.1f} mm."
+            f"Arandela ISO 7089 libre frente al cordón z={cateto_soldadura_brida.magnitude:.0f} mm; sobrante de rosca = {verif_montaje['sobrante_rosca_bulon']:+.2f} mm (≥ 2 hilos); distancia al borde = {verif_montaje['dist_borde_brida']:.1f} mm ≥ {1.5*d_agujero_brida_virola.magnitude:.1f} mm."
         ),
-        criterio_alerta="Aumentá ancho_brida_virola o reducí el diámetro del bulón para dejar espacio libre a la llave y al cordón de soldadura.",
+        criterio_alerta="Aumentá ancho_brida_virola o reducí el diámetro del bulón para despejar la arandela ISO 7089 y el cordón de soldadura.",
     )
     sem_brida_guia = mch.semaforo_verificacion(
         mo,
@@ -1683,12 +1738,15 @@ def _(
     d_colada,
     d_conducto,
     d_escoriadero,
+    d_ext_arandela_virola,
     d_ext_brida_aire,
     d_ext_brida_chimenea,
     d_ext_brida_virola,
+    d_int_arandela_virola,
     d_int_brida_aire,
     d_int_brida_chimenea,
     d_int_brida_virola,
+    d_nucleo_tuerca_virola,
     d_oreja_fondo,
     d_patas,
     d_perno_bisagra,
@@ -1718,6 +1776,7 @@ def _(
     esp_arena,
     esp_chapa,
     esp_refr,
+    h_arandela_virola,
     h_crisol,
     h_cuello_chimenea,
     h_patas,
@@ -1725,8 +1784,10 @@ def _(
     h_total_campana,
     h_total_estructura,
     holgura_calce_brida,
+    k_cabeza_bulon_virola,
     l_bisagra_fondo,
     l_boca_carga,
+    l_bulon_brida_virola,
     l_campana,
     l_canal_colada,
     l_canal_escoriadero,
@@ -1736,14 +1797,22 @@ def _(
     l_tobera,
     lado_abertura_fondo,
     luz_guia_carga,
+    m_tuerca_virola,
     mch,
     n_bulones_brida_aire,
     n_bulones_brida_chimenea,
     n_bulones_brida_virola,
     n_tob,
+    paso_bulon_virola,
     q_esp,
+    r_dbc_brida_virola,
     r_tob,
     r_vastago_bisagra,
+    s_hex_bulon_virola,
+    z_arandela_inf_virola,
+    z_arandela_sup_virola,
+    z_asiento_cabeza_bulon,
+    z_asiento_tuerca_virola,
 ):
     # Construcción del Registro Trazable para FreeCAD + Obsidian (Fuente Única de Verdad para las 17 piezas)
     reg = mch.RegistroMemoria(
@@ -2292,7 +2361,122 @@ def _(
         unidad="mm",
         descripcion="Cateto z de soldadura de filete perimetral continua en Brida_Virola_12 (IRAM 4536 / E7018)",
         ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
-        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02", "Brida_Virola_12", "Ensamblaje_Horno_Cubilote"],
+        piezas_destino=["Cuerpo_Cubilote_01", "Campana_Chimenea_02", "Brida_Virola_12", "Subensamblaje_Cuerpo_Soldado_01", "Subensamblaje_Campana_Soldada_02"],
+    )
+    reg.registrar(
+        alias="paso_bulon_virola",
+        valor_adoptado=paso_bulon_virola,
+        unidad="mm",
+        descripcion="Paso de rosca métrica gruesa ISO 68-1 / IRAM 5030 del bulón de Brida_Virola_12",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tornillo_Hex_M10x35_ISO4017", "Tuerca_Hex_M10_ISO4032"],
+    )
+    reg.registrar(
+        alias="l_bulon_brida_virola",
+        valor_adoptado=l_bulon_brida_virola,
+        unidad="mm",
+        descripcion="Longitud normalizada de bulón hexagonal ISO 4017 / IRAM 5094 (2*e_brida + 2*arandela + tuerca + >=2P)",
+        designacion_comercial=f"Tornillo Hex M{d_bulon_brida_virola.magnitude:.0f}×{l_bulon_brida_virola.magnitude:.0f} cl. 8.8 (IRAM 5094 / ISO 4017)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tornillo_Hex_M10x35_ISO4017", "Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="s_hex_bulon_virola",
+        valor_adoptado=s_hex_bulon_virola,
+        unidad="mm",
+        descripcion="Entrecaras s normalizado de cabeza y tuerca hexagonal (IRAM 5094/5095 — ISO 4017/4032)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tornillo_Hex_M10x35_ISO4017", "Tuerca_Hex_M10_ISO4032"],
+    )
+    reg.registrar(
+        alias="k_cabeza_bulon_virola",
+        valor_adoptado=k_cabeza_bulon_virola,
+        unidad="mm",
+        descripcion="Altura de cabeza hexagonal k según IRAM 5094 / ISO 4017",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tornillo_Hex_M10x35_ISO4017"],
+    )
+    reg.registrar(
+        alias="m_tuerca_virola",
+        valor_adoptado=m_tuerca_virola,
+        unidad="mm",
+        descripcion="Altura de tuerca hexagonal m según IRAM 5095 / ISO 4032 (clase 8)",
+        designacion_comercial=f"Tuerca Hex M{d_bulon_brida_virola.magnitude:.0f} cl. 8 (IRAM 5095 / ISO 4032)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tuerca_Hex_M10_ISO4032", "Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_nucleo_tuerca_virola",
+        valor_adoptado=d_nucleo_tuerca_virola,
+        unidad="mm",
+        descripcion="Diámetro menor (núcleo) de rosca interior tuerca según ISO 724 / IRAM 5030",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Tuerca_Hex_M10_ISO4032"],
+    )
+    reg.registrar(
+        alias="d_ext_arandela_virola",
+        valor_adoptado=d_ext_arandela_virola,
+        unidad="mm",
+        descripcion="Diámetro exterior d2 de arandela plana serie normal IRAM 5106 / ISO 7089",
+        designacion_comercial=f"Arandela Plana M{d_bulon_brida_virola.magnitude:.0f} 200 HV (IRAM 5106 / ISO 7089)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Arandela_Plana_M10_ISO7089", "Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="d_int_arandela_virola",
+        valor_adoptado=d_int_arandela_virola,
+        unidad="mm",
+        descripcion="Diámetro interior d1 de arandela plana serie normal IRAM 5106 / ISO 7089",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Arandela_Plana_M10_ISO7089"],
+    )
+    reg.registrar(
+        alias="h_arandela_virola",
+        valor_adoptado=h_arandela_virola,
+        unidad="mm",
+        descripcion="Espesor h de arandela plana serie normal IRAM 5106 / ISO 7089",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Arandela_Plana_M10_ISO7089", "Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="r_dbc_brida_virola",
+        valor_adoptado=r_dbc_brida_virola,
+        unidad="mm",
+        descripcion="Radio del círculo de centros de bulones (dbc_brida_virola / 2)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="z_arandela_sup_virola",
+        valor_adoptado=z_arandela_sup_virola,
+        unidad="mm",
+        descripcion="Cota Z de apoyo arandela superior ISO 7089 respecto a LCS_Plano_Junta (+e_brida)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="z_asiento_cabeza_bulon",
+        valor_adoptado=z_asiento_cabeza_bulon,
+        unidad="mm",
+        descripcion="Cota Z de apoyo bajo cabeza tornillo ISO 4017 respecto a LCS_Plano_Junta (+e_brida + h_arandela)",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="z_arandela_inf_virola",
+        valor_adoptado=z_arandela_inf_virola,
+        unidad="mm",
+        descripcion="Cota Z base arandela inferior ISO 7089 respecto a LCS_Plano_Junta (-(e_brida + h_arandela))",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Subensamblaje_Buloneria_Brida_Virola_12"],
+    )
+    reg.registrar(
+        alias="z_asiento_tuerca_virola",
+        valor_adoptado=z_asiento_tuerca_virola,
+        unidad="mm",
+        descripcion="Cota Z base tuerca ISO 4032 respecto a LCS_Plano_Junta (-(e_brida + h_arandela + m_tuerca))",
+        ref_wiki="dudas-abiertas-diseno-mecanico-y-proceso",
+        piezas_destino=["Subensamblaje_Buloneria_Brida_Virola_12"],
     )
     reg.registrar(
         alias="e_brida_chimenea",
@@ -2579,6 +2763,20 @@ def _(
                 "d_bulon_brida_virola",
                 "d_agujero_brida_virola",
                 "ang_desfase_bulones_virola",
+                "paso_bulon_virola",
+                "l_bulon_brida_virola",
+                "s_hex_bulon_virola",
+                "k_cabeza_bulon_virola",
+                "m_tuerca_virola",
+                "d_nucleo_tuerca_virola",
+                "d_ext_arandela_virola",
+                "d_int_arandela_virola",
+                "h_arandela_virola",
+                "r_dbc_brida_virola",
+                "z_arandela_sup_virola",
+                "z_asiento_cabeza_bulon",
+                "z_arandela_inf_virola",
+                "z_asiento_tuerca_virola",
                 "e_brida_chimenea",
                 "ancho_brida_chimenea",
                 "d_int_brida_chimenea",

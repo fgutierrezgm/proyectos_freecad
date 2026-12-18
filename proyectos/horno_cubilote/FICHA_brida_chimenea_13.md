@@ -25,3 +25,6 @@ Brida plana deslizante (*slip-on*) **soldada perimetralmente** al extremo del cu
 | `n_bulones_brida_chimenea` | Cantidad de bulones | `8` | `calculado` | Paso `45°`, desfase `22,5°` |
 | `d_bulon_brida_chimenea` / `d_agujero_brida_chimenea` | Bulonería y taladro | `M8` / `Ø9,00 mm` | `calculado` | `8× M8×25` cl. 8.8 + arandela + tuerca |
 | `cateto_soldadura_brida_sec` | Cateto de soldadura `z` | `4,00 mm` | `calculado` | Símbolo IRAM 4536 en `Plano_13_Brida_Chimenea` |
+
+## 5. Subensamblaje Modular
+- Integrada y soldada en `ensamblajes/Subensamblaje_Campana_Soldada_02.FCStd` junto a `Campana_Chimenea_02` y `Brida_Virola_12`, con vista explotada viva (`Parametros_Generales.explosion = 0..1`) y plano TechDraw IRAM A3 `Plano_Sub02_Campana_Soldada` (`HC-SUB-02`) con simbología IRAM 4536.

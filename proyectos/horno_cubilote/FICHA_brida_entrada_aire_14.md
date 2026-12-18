@@ -26,3 +26,6 @@ Brida plana deslizante (*slip-on*) **soldada perimetralmente** al extremo `+Y` d
 | `n_bulones_brida_aire` | Cantidad de bulones | `8` | `calculado` | Paso `45°`, desfase `22,5°` |
 | `d_bulon_brida_aire` / `d_agujero_brida_aire` | Bulonería y taladro | `M8` / `Ø9,00 mm` | `calculado` | `8× M8×25` cl. 8.8 + arandela + tuerca |
 | `cateto_soldadura_brida_sec` | Cateto de soldadura `z` | `4,00 mm` | `calculado` | Símbolo IRAM 4536 en `Plano_14_Brida_Entrada_Aire` |
+
+## 5. Subensamblaje Modular
+- Integrada y soldada en `ensamblajes/Subensamblaje_Caja_Viento_Soldada_09.FCStd` junto a `Caja_Viento_Toberas_09`, con cordón 3D perimetral `z = 4 mm`, vista explotada viva (`Parametros_Generales.explosion = 0..1`) y plano TechDraw IRAM A3 `Plano_Sub09_Caja_Viento_Soldada` (`HC-SUB-09`) con simbología IRAM 4536.

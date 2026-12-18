@@ -161,17 +161,23 @@ def actualizar_proyecto_cad(
     else:
         # Modo rápido: actualiza hoja Parametros en sitio si el .FCStd ya existe; si falta, ejecuta su script
         mapa_scripts = {}
+        scripts_sin_salida = []
         for sc in scripts_piezas:
             txt = open(sc, encoding="utf-8").read()
             import re
             m = re.search(r'SALIDA\s*=\s*os\.path\.join\([^,]+,\s*"([^"]+\.FCStd)"\)', txt)
             if m:
                 mapa_scripts[os.path.join(dir_piezas, m.group(1))] = sc
+            else:
+                scripts_sin_salida.append(sc)
         for ruta_fcstd, sc in mapa_scripts.items():
             if os.path.isfile(ruta_fcstd):
                 n_params_sync += _actualizar_parametros_en_fcstd(ruta_fcstd, params_marimo)
             else:
                 runpy.run_path(sc, run_name="__main__")
+            n_piezas_ok += 1
+        for sc in scripts_sin_salida:
+            runpy.run_path(sc, run_name="__main__")
             n_piezas_ok += 1
 
     # Activar AssemblyWorkbench si hay GUI para conservar ViewProviderJoint interactivo
@@ -204,21 +210,33 @@ def actualizar_proyecto_cad(
     n_instancias = 0
     png_generado = ""
 
+    def _sumar_masa_recursiva(doc_cur):
+        m_tot = 0.0
+        n_hojas = 0
+        for o in doc_cur.Objects:
+            if o.TypeId == "App::Link" and getattr(o, "LinkedObject", None):
+                lo = o.LinkedObject
+                if lo.isDerivedFrom("Assembly::AssemblyObject"):
+                    m_sub, n_sub = _sumar_masa_recursiva(lo.Document)
+                    m_tot += m_sub
+                    n_hojas += n_sub
+                elif hasattr(o, "Shape") and o.Shape and not o.Shape.isNull():
+                    n_hojas += 1
+                    dens = 0.00000680 if "Arandela_Bronce" in o.Name or "06D" in o.Name else 0.00000785
+                    m_tot += abs(o.Shape.Volume) * dens
+        return m_tot, n_hojas
+
     if ens_principal and os.path.isfile(ens_principal):
         doc_ens = App.openDocument(ens_principal)
         doc_ens.recompute()
-        for o in doc_ens.Objects:
-            if o.TypeId == "App::Link" and hasattr(o, "Shape") and o.Shape and not o.Shape.isNull():
-                n_instancias += 1
-                dens = 0.00000680 if "Arandela_Bronce" in o.Name or "06D" in o.Name else 0.00000785
-                masa_total_kg += o.Shape.Volume * dens
+        masa_total_kg, n_instancias = _sumar_masa_recursiva(doc_ens)
 
         if App.GuiUp:
             import FreeCADGui as Gui
             from PySide import QtWidgets
 
             _ocultar_juntas_y_ejes(doc_ens)
-            lnk_c = doc_ens.getObject("Cuerpo_Cubilote_01")
+            lnk_c = doc_ens.getObject("Cuerpo_Cubilote_01") or doc_ens.getObject("Sub_01_Cuerpo_Soldado")
             if lnk_c and lnk_c.ViewObject:
                 lnk_c.ViewObject.Transparency = 55
 

@@ -2088,10 +2088,32 @@ class EnsamblajeNativo:
         )
         if doc_h is None:
             doc_h = App.openDocument(ruta_abs, True)
-        part_h = next((o for o in doc_h.Objects if o.TypeId == "App::Part"), None)
+        # Aceptar tanto piezas individuales (App::Part) como subensamblajes (Assembly::AssemblyObject)
+        part_h = next((o for o in doc_h.Objects if o.TypeId == "Assembly::AssemblyObject"), None)
         if part_h is None:
-            raise RuntimeError(f"{ruta_abs} no tiene contenedor App::Part")
+            part_h = next((o for o in doc_h.Objects if o.TypeId == "App::Part"), None)
+        if part_h is None:
+            part_h = next((o for o in doc_h.Objects if o.isDerivedFrom("App::Part")), None)
+        if part_h is None:
+            raise RuntimeError(f"{ruta_abs} no tiene contenedor App::Part ni Assembly::AssemblyObject")
         return doc_h, part_h
+
+    def agregar_lcs(self, nombre, x=0.0, y=0.0, z=0.0, rot=None):
+        """Agrega un conector LCS_* público directamente dentro del AssemblyObject (para vincularlo como subensamblaje)."""
+        ex = self.doc.getObject(nombre)
+        if ex is not None:
+            lcs = ex
+        else:
+            lcs = self.asm.newObject("PartDesign::CoordinateSystem", nombre)
+            lcs.Label = nombre
+        lcs.Placement = App.Placement(App.Vector(float(x), float(y), float(z)), rot if rot is not None else App.Rotation())
+        try:
+            lcs.Visibility = False
+            if getattr(lcs, "ViewObject", None) is not None:
+                lcs.ViewObject.Visibility = False
+        except Exception:
+            pass
+        return lcs
 
     @staticmethod
     def lcs_placement(part_h, nombre_lcs, estricto=False):
@@ -2435,15 +2457,25 @@ class EnsamblajeNativo:
 
         for idx, lnk in enumerate(links, start=2):
             dh = lnk.LinkedObject.Document
-            sol = self.solido_principal_part(lnk.LinkedObject)
+            es_subasm = lnk.LinkedObject.isDerivedFrom("Assembly::AssemblyObject")
             rf.set(f"A{idx}", lnk.Name)
-            rf.set(f"B{idx}", f"=<<Materiales_Generales>>.B{idx}")
-            if sol is not None:
-                rf.set(f"C{idx}", f"={dh.Name}#{sol.Name}.Shape.Volume")
-            else:
+            if es_subasm:
+                rf.set(f"B{idx}", "Subensamblaje modular")
                 rf.set(f"C{idx}", "0")
-            rf.set(f"D{idx}", f"=<<Materiales_Generales>>.C{idx}")
-            rf.set(f"E{idx}", f"=C{idx} * D{idx} * 1 kg")
+                rf.set(f"D{idx}", "0")
+                if dh.getObject("Reporte_Fisico") is not None:
+                    rf.set(f"E{idx}", f"={dh.Name}#Reporte_Fisico.masa_total_ensamblaje")
+                else:
+                    rf.set(f"E{idx}", "0 kg")
+            else:
+                sol = self.solido_principal_part(lnk.LinkedObject)
+                rf.set(f"B{idx}", f"=<<Materiales_Generales>>.B{idx}")
+                if sol is not None:
+                    rf.set(f"C{idx}", f"={dh.Name}#{sol.Name}.Shape.Volume")
+                else:
+                    rf.set(f"C{idx}", "0")
+                rf.set(f"D{idx}", f"=<<Materiales_Generales>>.C{idx}")
+                rf.set(f"E{idx}", f"=C{idx} * D{idx} * 1 kg")
 
         fila_tot = len(links) + 2
         rf.set(f"A{fila_tot}", "MASA TOTAL ENSAMBLAJE")

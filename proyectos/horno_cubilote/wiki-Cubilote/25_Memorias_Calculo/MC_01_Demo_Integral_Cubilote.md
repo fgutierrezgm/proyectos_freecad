@@ -3,7 +3,7 @@ id: MC_01_Demo_Integral_Cubilote
 tipo: memoria-calculo-espejo
 proyecto: horno_cubilote
 script_marimo: "calculos/01_demo_integral_cubilote.py"
-actualizado: "2026-12-17T20:45:18"
+actualizado: "2026-12-17T22:24:38"
 estado: calculado
 ---
 
@@ -82,6 +82,20 @@ estado: calculado
 | `d_agujero_brida_virola` | Diámetro de taladros pasantes ISO 273 serie media en Brida_Virola_12 | — | **11.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
 | `ang_desfase_bulones_virola` | Desfase angular inicial de bulones en Brida_Virola_12 [deg] (despeja ejes y puerta de carga) | — | **15.00 ** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
 | `cateto_soldadura_brida` | Cateto z de soldadura de filete perimetral continua en Brida_Virola_12 (IRAM 4536 / E7018) | — | **5.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `paso_bulon_virola` | Paso de rosca métrica gruesa ISO 68-1 / IRAM 5030 del bulón de Brida_Virola_12 | — | **1.50 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `l_bulon_brida_virola` | Longitud normalizada de bulón hexagonal ISO 4017 / IRAM 5094 (2*e_brida + 2*arandela + tuerca + >=2P) | — | **35.00 mm** | Tornillo Hex M10×35 cl. 8.8 (IRAM 5094 / ISO 4017) | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `s_hex_bulon_virola` | Entrecaras s normalizado de cabeza y tuerca hexagonal (IRAM 5094/5095 — ISO 4017/4032) | — | **16.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `k_cabeza_bulon_virola` | Altura de cabeza hexagonal k según IRAM 5094 / ISO 4017 | — | **6.40 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `m_tuerca_virola` | Altura de tuerca hexagonal m según IRAM 5095 / ISO 4032 (clase 8) | — | **8.40 mm** | Tuerca Hex M10 cl. 8 (IRAM 5095 / ISO 4032) | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_nucleo_tuerca_virola` | Diámetro menor (núcleo) de rosca interior tuerca según ISO 724 / IRAM 5030 | — | **8.38 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_ext_arandela_virola` | Diámetro exterior d2 de arandela plana serie normal IRAM 5106 / ISO 7089 | — | **20.00 mm** | Arandela Plana M10 200 HV (IRAM 5106 / ISO 7089) | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `d_int_arandela_virola` | Diámetro interior d1 de arandela plana serie normal IRAM 5106 / ISO 7089 | — | **10.50 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `h_arandela_virola` | Espesor h de arandela plana serie normal IRAM 5106 / ISO 7089 | — | **2.00 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `r_dbc_brida_virola` | Radio del círculo de centros de bulones (dbc_brida_virola / 2) | — | **252.20 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `z_arandela_sup_virola` | Cota Z de apoyo arandela superior ISO 7089 respecto a LCS_Plano_Junta (+e_brida) | — | **9.53 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `z_asiento_cabeza_bulon` | Cota Z de apoyo bajo cabeza tornillo ISO 4017 respecto a LCS_Plano_Junta (+e_brida + h_arandela) | — | **11.53 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `z_arandela_inf_virola` | Cota Z base arandela inferior ISO 7089 respecto a LCS_Plano_Junta (-(e_brida + h_arandela)) | — | **-11.53 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
+| `z_asiento_tuerca_virola` | Cota Z base tuerca ISO 4032 respecto a LCS_Plano_Junta (-(e_brida + h_arandela + m_tuerca)) | — | **-19.93 mm** | Directo de cálculo | [[dudas-abiertas-diseno-mecanico-y-proceso]] |
 | `e_brida_chimenea` | Espesor de chapa de Brida_Chimenea_13 (Chapa LAC 1/4" — soldada al cuello superior) | — | **6.35 mm** | Chapa LAC 1/4" (6.35 mm) | [[chimenea-y-arrestallamas]] |
 | `ancho_brida_chimenea` | Ancho radial de la corona de Brida_Chimenea_13 | — | **40.00 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
 | `d_int_brida_chimenea` | Diámetro interior de calce slip-on de Brida_Chimenea_13 (soldada al cuello de Campana_02) | — | **166.90 mm** | Directo de cálculo | [[chimenea-y-arrestallamas]] |
