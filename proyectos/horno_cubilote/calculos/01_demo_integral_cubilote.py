@@ -68,10 +68,29 @@ def _(mch, mo):
     }
     # FIN_VALORES_VIVOS
 
+    # Snapshot de valores actualmente guardados en el ensamblaje de FreeCAD (parametros_calculados.json)
+    _fc_json = mch.cargar_valores_freecad(__file__)
+    VALORES_FREECAD = {
+        "d_int_crisol": float(_fc_json.get("d_int_crisol", VALORES_INICIALES["d_int"])),
+        "r_tob_objetivo": float(_fc_json.get("r_tob_objetivo", VALORES_INICIALES["r_tob"])),
+        "q_esp_aire": float(_fc_json.get("q_esp_aire", VALORES_INICIALES["q_esp"])),
+        "esbeltez_cuba": float(_fc_json.get("esbeltez_cuba", VALORES_INICIALES["esbeltez"])),
+        "n_toberas": float(_fc_json.get("n_toberas", VALORES_INICIALES["n_toberas"])),
+        "h_crisol": float(_fc_json.get("h_crisol", VALORES_INICIALES["h_crisol"])),
+        "esp_arena_dilatacion": float(_fc_json.get("esp_arena_dilatacion", VALORES_INICIALES["e_arena"])),
+        "p_variador_hp": float(_fc_json.get("p_variador_hp", VALORES_INICIALES["p_variador_hp"])),
+        "dp_soplado_mmca": float(_fc_json.get("dp_soplado_mmca", VALORES_INICIALES["dp_soplado_mmca"])),
+        "d_salida_ventilador": float(_fc_json.get("d_salida_ventilador", VALORES_INICIALES["d_salida_ventilador"])),
+        "angulo_toberas": float(_fc_json.get("angulo_toberas", VALORES_INICIALES["angulo_toberas"])),
+        "esp_refractario": float(_fc_json.get("esp_refractario", 64.0)),
+        "esp_chapa_virola": float(_fc_json.get("esp_chapa_virola", 3.2)),
+    }
+
     sw_tema = mch.selector_tema(mo, tema_por_defecto=str(VALORES_INICIALES.get("tema", "oceano_oscuro")))
 
-    # Diccionario central de ediciones manuales desde el resumen final de parámetros (Slide 6)
+    # Diccionario central de ediciones manuales desde el resumen final de parámetros (Módulo 5)
     get_overrides, set_overrides = mo.state(dict(VALORES_INICIALES.get("overrides", {})))
+    get_exp_subgrupos, set_exp_subgrupos = mo.state(False)
 
     def _limpiar_override(*claves):
         cur = dict(get_overrides() or {})
@@ -169,7 +188,26 @@ def _(mch, mo):
             set_cano_key(k)
         _limpiar_override("d_int_tobera", "d_ext_tobera")
 
+    def restaurar_todos_a_freecad(_ev=None):
+        """Devuelve todos los controles maestros y overrides al valor guardado actualmente en FreeCAD."""
+        set_overrides({})
+        set_d_int(VALORES_FREECAD["d_int_crisol"])
+        set_r_tob(VALORES_FREECAD["r_tob_objetivo"])
+        set_q_esp(VALORES_FREECAD["q_esp_aire"])
+        set_esbeltez(VALORES_FREECAD["esbeltez_cuba"])
+        set_n_tob(VALORES_FREECAD["n_toberas"])
+        set_h_crisol(VALORES_FREECAD["h_crisol"])
+        set_e_arena(VALORES_FREECAD["esp_arena_dilatacion"])
+        set_p_var(VALORES_FREECAD["p_variador_hp"])
+        set_dp_sop(VALORES_FREECAD["dp_soplado_mmca"])
+        set_d_sal_vent(VALORES_FREECAD["d_salida_ventilador"])
+        set_ang_tob(VALORES_FREECAD["angulo_toberas"])
+        on_change_refr(VALORES_FREECAD["esp_refractario"])
+        on_change_chapa(VALORES_FREECAD["esp_chapa_virola"])
+        set_cano_key("Automático (caño Sch 40 más cercano)")
+
     return (
+        VALORES_FREECAD,
         VALORES_INICIALES,
         get_ang_tob,
         get_cano_key,
@@ -179,6 +217,7 @@ def _(mch, mo):
         get_dp_sop,
         get_e_arena,
         get_esbeltez,
+        get_exp_subgrupos,
         get_h_crisol,
         get_n_tob,
         get_overrides,
@@ -189,12 +228,14 @@ def _(mch, mo):
         on_change_cano,
         on_change_chapa,
         on_change_refr,
+        restaurar_todos_a_freecad,
         set_ang_tob,
         set_d_int,
         set_d_sal_vent,
         set_dp_sop,
         set_e_arena,
         set_esbeltez,
+        set_exp_subgrupos,
         set_h_crisol,
         set_n_tob,
         set_overrides,
@@ -207,6 +248,7 @@ def _(mch, mo):
 
 @app.cell
 def _(
+    VALORES_FREECAD,
     get_ang_tob,
     get_cano_key,
     get_chapa_key,
@@ -226,6 +268,7 @@ def _(
     on_change_cano,
     on_change_chapa,
     on_change_refr,
+    restaurar_todos_a_freecad,
     set_ang_tob,
     set_d_int,
     set_d_sal_vent,
@@ -241,16 +284,59 @@ def _(
 ):
     # Slide 1: Portada y Controles Maestros (rango completo Capello Tabla XIX hasta D_int = 1600 mm)
     ctrl_d_s1 = mch.controles_sincronizados(
-        mo, get_d_int, set_d_int, "Diámetro interno crisol D_int (Capello T. XIX)", 160, 1600, paso_grueso=10, paso_fino=1, unidad="mm"
+        mo,
+        get_d_int,
+        set_d_int,
+        "Diámetro interno crisol D_int (Capello T. XIX)",
+        160,
+        1600,
+        paso_grueso=10,
+        paso_fino=1,
+        unidad="mm",
+        valor_freecad=VALORES_FREECAD["d_int_crisol"],
+        decimales_fc=0,
     )
     ctrl_r_s1 = mch.controles_sincronizados(
-        mo, get_r_tob, set_r_tob, "Relación área toberas (A_tob / A_horno)", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
+        mo,
+        get_r_tob,
+        set_r_tob,
+        "Relación área toberas (A_tob / A_horno)",
+        0.10,
+        0.32,
+        paso_grueso=0.02,
+        paso_fino=0.005,
+        valor_freecad=VALORES_FREECAD["r_tob_objetivo"],
+        decimales_fc=3,
     )
     ctrl_q_s1 = mch.controles_sincronizados(
-        mo, get_q_esp, set_q_esp, "Caudal específico aire q_esp", 50, 180, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+        mo,
+        get_q_esp,
+        set_q_esp,
+        "Caudal específico aire q_esp",
+        50,
+        180,
+        paso_grueso=5,
+        paso_fino=1,
+        unidad="m³/(min·m²)",
+        valor_freecad=VALORES_FREECAD["q_esp_aire"],
+        decimales_fc=0,
     )
     ctrl_esb_s1 = mch.controles_sincronizados(
-        mo, get_esbeltez, set_esbeltez, "Esbeltez altura útil (H_util / D_int)", 3.0, 7.5, paso_grueso=0.2, paso_fino=0.05
+        mo,
+        get_esbeltez,
+        set_esbeltez,
+        "Esbeltez altura útil (H_util / D_int)",
+        3.0,
+        7.5,
+        paso_grueso=0.2,
+        paso_fino=0.05,
+        valor_freecad=VALORES_FREECAD["esbeltez_cuba"],
+        decimales_fc=2,
+    )
+    btn_reset_fc_s1 = mo.ui.button(
+        label="↺ Volver todo al ensamblaje FreeCAD",
+        kind="neutral",
+        on_click=restaurar_todos_a_freecad,
     )
 
     _n_cur = int(round(get_n_tob()))
@@ -346,7 +432,7 @@ def _(
             mo.hstack(
                 [
                     mo.md("# Demo Integral: Horno de Cubilote Didáctico"),
-                    sw_tema,
+                    mo.hstack([btn_reset_fc_s1, sw_tema], align="center", gap=0.8),
                 ],
                 justify="space-between",
                 align="center",
@@ -1421,6 +1507,7 @@ def _(
 def _(
     D_int,
     H_util,
+    VALORES_FREECAD,
     ancho_brida_virola,
     angulo_toberas,
     cateto_soldadura_brida,
@@ -1441,10 +1528,29 @@ def _(
 ):
     # Slide 4 — Módulo 2 + Módulo 4: Croquis Técnico SVG en vivo + Ajuste fino sincronizado al costado
     ctrl_d_fino = mch.controles_sincronizados(
-        mo, get_d_int, set_d_int, "D_int", 160, 1600, paso_grueso=10, paso_fino=1, unidad="mm"
+        mo,
+        get_d_int,
+        set_d_int,
+        "D_int",
+        160,
+        1600,
+        paso_grueso=10,
+        paso_fino=1,
+        unidad="mm",
+        valor_freecad=VALORES_FREECAD["d_int_crisol"],
+        decimales_fc=0,
     )
     ctrl_esb_fino = mch.controles_sincronizados(
-        mo, get_esbeltez, set_esbeltez, "Esbeltez H_util/D_int", 3.0, 7.5, paso_grueso=0.2, paso_fino=0.05
+        mo,
+        get_esbeltez,
+        set_esbeltez,
+        "Esbeltez H_util/D_int",
+        3.0,
+        7.5,
+        paso_grueso=0.2,
+        paso_fino=0.05,
+        valor_freecad=VALORES_FREECAD["esbeltez_cuba"],
+        decimales_fc=2,
     )
 
     croquis_svg = mch.croquis_corte_cubilote_svg(
@@ -1467,19 +1573,18 @@ def _(
         [
             mo.md("### Ajuste fino geométrico\n*(Sincronizado con toda la memoria)*"),
             ctrl_d_fino.panel_lateral,
-            mo.md("---"),
             ctrl_esb_fino.panel_lateral,
             mo.md(
-                "*Pasá el mouse sobre las zonas del corte técnico (virola, refractario, crisol, toberas inclinadas) para inspeccionar cada elemento.*"
+                "*Pasá el mouse sobre las zonas del corte técnico (virola, refractario, crisol, bridas soldadas y toberas inclinadas) para inspeccionar cada elemento.*"
             ),
         ],
-        gap=0.8,
+        gap=0.75,
     )
 
     mo.vstack(
         [
             mo.md("## Módulo 2 + 4: Croquis Técnico SVG Paramétrico en Vivo + Controles Sincronizados"),
-            mo.hstack([croquis_svg.to_html(mo), panel_derecho_svg], align="center", widths=[0.62, 0.38], gap=2),
+            mo.hstack([croquis_svg.to_html(mo), panel_derecho_svg], align="center", widths=[0.65, 0.35], gap=2),
         ]
     )
     return (croquis_svg,)
@@ -1491,6 +1596,7 @@ def _(
     P_soplador_hp,
     P_variador_hp,
     Q_aire,
+    VALORES_FREECAD,
     adop_cano,
     angulo_toberas,
     d_tob_adop,
@@ -1512,10 +1618,29 @@ def _(
 ):
     # Slide 5 — Curvas paramétricas (adaptables hasta Ø1600 mm) + Diagrama Mermaid reactivo + Ajuste fino
     ctrl_r_fino = mch.controles_sincronizados(
-        mo, get_r_tob, set_r_tob, "Relación A_tob / A_horno", 0.10, 0.32, paso_grueso=0.02, paso_fino=0.005
+        mo,
+        get_r_tob,
+        set_r_tob,
+        "Relación A_tob / A_horno",
+        0.10,
+        0.32,
+        paso_grueso=0.02,
+        paso_fino=0.005,
+        valor_freecad=VALORES_FREECAD["r_tob_objetivo"],
+        decimales_fc=3,
     )
     ctrl_q_fino = mch.controles_sincronizados(
-        mo, get_q_esp, set_q_esp, "Caudal esp. q_esp", 50, 180, paso_grueso=5, paso_fino=1, unidad="m³/(min·m²)"
+        mo,
+        get_q_esp,
+        set_q_esp,
+        "Caudal esp. q_esp",
+        50,
+        180,
+        paso_grueso=5,
+        paso_fino=1,
+        unidad="m³/(min·m²)",
+        valor_freecad=VALORES_FREECAD["q_esp_aire"],
+        decimales_fc=0,
     )
 
     _d_cur = float(D_int.magnitude)
@@ -1530,7 +1655,7 @@ def _(
     a_rango = np.pi * (d_rango / 2) ** 2
     d_tob_curva = 2 * np.sqrt((r_tob * a_rango / n_tob) / np.pi)
 
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    fig, ax = plt.subplots(figsize=(6.8, 4.1))
     st0 = mch.estilo_serie(nombre_tema, 0)
     st1 = mch.estilo_serie(nombre_tema, 1)
     st2 = mch.estilo_serie(nombre_tema, 2)
@@ -1540,26 +1665,50 @@ def _(
         color=st0["color"],
         linestyle=st0["linestyle"],
         linewidth=st0["linewidth"],
-        label=f"Ø teórico ({n_tob} toberas, r={r_tob:.3f})",
+        label=f"Ø teórico ({n_tob} tob., r={r_tob:.3f})",
+        zorder=3,
     )
 
-    _y_top = max(float(d_tob_curva.max()), float(d_tob_adop.magnitude) * 1.15)
-    _y_bot = max(15.0, float(d_tob_curva.min()) * 0.75)
-    _min_sep = (_y_top - _y_bot) * 0.055
-    _ultimo_y = -1e9
+    _y_top = max(float(d_tob_curva.max()), float(d_tob_adop.magnitude) * 1.12)
+    _y_bot = max(15.0, float(d_tob_curva.min()) * 0.85)
+    _y_mid = 0.5 * (_y_top + _y_bot)
+    _min_sep = (_y_top - _y_bot) * 0.06
+    _ultimo_y_izq = -1e9
+    _ultimo_y_der = -1e9
     for it in mch.CATALOGOS_COMERCIALES_AR["canos_acero_sch40"]:
         _di = float(it["d_int_mm"])
-        if _y_bot <= _di <= _y_top * 1.05:
-            ax.axhline(_di, color=paleta["gris"], linestyle=":", linewidth=0.85)
-            if (_di - _ultimo_y) >= _min_sep:
-                ax.text(
-                    _x_min + (_x_max - _x_min) * 0.012,
-                    _di + (_y_top - _y_bot) * 0.012,
-                    it["designacion"].split(" Sch")[0],
-                    fontsize=7.6,
-                    color=paleta["gris"],
-                )
-                _ultimo_y = _di
+        if _y_bot <= _di <= _y_top * 1.04:
+            ax.axhline(_di, color=paleta["gris"], linestyle=":", linewidth=0.85, zorder=1)
+            _etq_cano = it["designacion"].split(" Sch")[0]
+            # Colocar etiquetas en la zona vacía respecto a la curva ascendente (arriba->izq, abajo->der)
+            if _di >= _y_mid:
+                if (_di - _ultimo_y_izq) >= _min_sep:
+                    ax.text(
+                        _x_min + (_x_max - _x_min) * 0.015,
+                        _di + (_y_top - _y_bot) * 0.010,
+                        _etq_cano,
+                        fontsize=7.8,
+                        color=paleta["gris"],
+                        ha="left",
+                        va="bottom",
+                        bbox=dict(boxstyle="round,pad=0.14", facecolor=paleta["fondo"], edgecolor="none", alpha=0.88),
+                        zorder=4,
+                    )
+                    _ultimo_y_izq = _di
+            else:
+                if (_di - _ultimo_y_der) >= _min_sep:
+                    ax.text(
+                        _x_max - (_x_max - _x_min) * 0.015,
+                        _di + (_y_top - _y_bot) * 0.010,
+                        _etq_cano,
+                        fontsize=7.8,
+                        color=paleta["gris"],
+                        ha="right",
+                        va="bottom",
+                        bbox=dict(boxstyle="round,pad=0.14", facecolor=paleta["fondo"], edgecolor="none", alpha=0.88),
+                        zorder=4,
+                    )
+                    _ultimo_y_der = _di
 
     ax.scatter(
         [D_int.magnitude],
@@ -1579,12 +1728,25 @@ def _(
         zorder=6,
         label=f"Adoptado Sch 40 ({d_tob_adop.magnitude:.1f} mm)",
     )
+    ax.set_xlim(_x_min - (_x_max - _x_min) * 0.03, _x_max + (_x_max - _x_min) * 0.03)
+    ax.set_ylim(_y_bot * 0.94, _y_top * 1.09)
     ax.set_xlabel("Diámetro interno del crisol D_int [mm]")
     ax.set_ylabel("Diámetro interno de tobera [mm]")
-    ax.set_title("Escalones comerciales Sch 40 (3/4\"–16\") vs Curva teórica", color=paleta["titulo"])
+    ax.set_title('Escalones comerciales Sch 40 (3/4"–16") vs Curva teórica', color=paleta["titulo"], pad=30)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.3, frameon=False)
-    plt.tight_layout()
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.015),
+        ncol=3,
+        fontsize=8.0,
+        frameon=True,
+        facecolor=paleta["superficie"],
+        edgecolor=paleta["borde"],
+        columnspacing=1.0,
+        handletextpad=0.45,
+        borderpad=0.45,
+    )
+    fig.tight_layout()
 
     est_s = "ok" if P_soplador_hp <= P_variador_hp else "alerta"
     est_c = "cian" if rel_tob_salida_vent >= 2.0 else "alerta"
@@ -1607,9 +1769,9 @@ def _(
                         [
                             mo.md("### Ajuste fino aerodinámico"),
                             ctrl_r_fino.panel_lateral,
-                            mo.md("---"),
                             ctrl_q_fino.panel_lateral,
-                        ]
+                        ],
+                        gap=0.75,
                     ),
                 ],
                 align="center",
@@ -2680,16 +2842,19 @@ def _(
 
 @app.cell
 def _(
+    get_exp_subgrupos,
     get_overrides,
     mo,
     nombre_tema,
     reg,
+    restaurar_todos_a_freecad,
     set_ang_tob,
     set_d_int,
     set_d_sal_vent,
     set_dp_sop,
     set_e_arena,
     set_esbeltez,
+    set_exp_subgrupos,
     set_h_crisol,
     set_n_tob,
     set_overrides,
@@ -2697,7 +2862,7 @@ def _(
     set_q_esp,
     set_r_tob,
 ):
-    # Slide 6 — Resumen Final Editable (cada parámetro con cuadro de texto) + Puente FreeCAD / Obsidian / HTML
+    # Slide 6 — Módulo 5: Resumen Final Editable de Parámetros organizado como tablas por subgrupos
     _setters_maestros = {
         "d_int_crisol": set_d_int,
         "esbeltez_cuba": set_esbeltez,
@@ -2713,7 +2878,7 @@ def _(
     }
     _grupos_resumen = [
         (
-            "1. Parámetros maestros, soplado y comprobación Capello p. 206",
+            "1. Maestros del proceso, soplado y verificación Capello p. 206",
             [
                 "d_int_crisol",
                 "esbeltez_cuba",
@@ -2729,7 +2894,7 @@ def _(
             ],
         ),
         (
-            "2. Cuba, revestimiento refractario, junta de arena y campana",
+            "2. Sub. 01 — Cuerpo / Virola y Revestimiento Refractario",
             [
                 "esp_refractario",
                 "esp_arena_dilatacion",
@@ -2739,21 +2904,123 @@ def _(
                 "h_util_cuba",
                 "a_boca_carga",
                 "l_cubilote",
+                "h_total_estructura",
+            ],
+        ),
+        (
+            "3. Sub. 02 — Campana Superior y Cuello de Chimenea",
+            [
                 "h_pollera_campana",
                 "l_campana",
                 "h_cuello_chimenea",
                 "h_total_campana",
-                "h_total_estructura",
                 "d_chimenea",
                 "e_campana",
             ],
         ),
         (
-            "3. Bridas abulonadas soldadas (virola↔campana, chimenea y entrada de aire)",
+            "4. Sub. 03 — Base: Aro de Fondo y Patas de Soporte",
+            [
+                "lado_abertura_fondo",
+                "e_tapa_fondo",
+                "h_patas",
+                "d_patas",
+                "d_base_patas",
+                "d_piso_patas",
+                "r_base_patas",
+                "xy_pata_diag",
+            ],
+        ),
+        (
+            "5. Sub. 05 — Puertas de Fondo y Horquilla de Traba",
+            [
+                "d_oreja_fondo",
+                "ancho_traba",
+                "alto_traba",
+                "e_traba",
+                "prof_traba",
+            ],
+        ),
+        (
+            "6. Sub. 06 — Bisagras Comerciales de Puertas de Fondo",
+            [
+                "l_bisagra_fondo",
+                "l_planchuela_bisagra",
+                "e_planchuela_bisagra",
+                "r_vastago_bisagra",
+                "d_perno_bisagra",
+                "e_arandela_bisagra",
+                "d_taladro_ala",
+                "d_cabeza_perno",
+                "h_cabeza_perno",
+                "holgura_axial",
+                "holgura_perno",
+                "holgura_cabeza",
+                "holgura_arandela",
+                "gap_arandela_bisagra",
+                "l_nudillo_bisagra",
+                "dy_arandela_1",
+                "dy_arandela_2",
+                "dy_arandela_3",
+                "dy_arandela_4",
+                "x_eje_bisagra_fondo",
+                "y_montaje_bisagra_fondo",
+            ],
+        ),
+        (
+            "7. Canales de Colada (Piquera 07) y Escoriadero (08)",
+            [
+                "d_colada",
+                "l_canal_colada",
+                "angulo_colada",
+                "e_canal",
+                "a_escoriadero",
+                "d_escoriadero",
+                "l_canal_escoriadero",
+                "angulo_escoriadero",
+            ],
+        ),
+        (
+            "8. Sub. 09 — Toberas y Caja de Viento Toroidal",
+            [
+                "d_int_tobera",
+                "d_ext_tobera",
+                "l_tobera",
+                "ang_desfase_toberas",
+                "a_caja_viento",
+                "d_conducto_aire",
+                "e_caja_viento",
+                "l_boca_aire",
+                "r1_toro_caja_viento",
+                "r2_toro_caja_viento",
+            ],
+        ),
+        (
+            "9. Boca de Carga, Compuerta Guillotina (10) y Guías Verticales (11)",
+            [
+                "l_boca_carga",
+                "e_tapa_carga",
+                "dx_agarre_carga",
+                "l_agarre",
+                "d_agarre_ext",
+                "d_agarre_cint",
+                "luz_guia_carga",
+                "l_guia_carga",
+                "ala_guia",
+                "e_guia",
+                "e_tope",
+                "ang_borde_boca_carga",
+                "dy_tapa_carga",
+                "pen_canal_guia",
+                "gx_guia_carga",
+                "gy_guia_carga",
+            ],
+        ),
+        (
+            "10. Brida Principal Virola ↔ Campana Soldada — IRAM 4536 (Pieza 12)",
             [
                 "holgura_calce_brida",
                 "cateto_soldadura_brida",
-                "cateto_soldadura_brida_sec",
                 "e_brida_virola",
                 "ancho_brida_virola",
                 "d_int_brida_virola",
@@ -2763,20 +3030,12 @@ def _(
                 "d_bulon_brida_virola",
                 "d_agujero_brida_virola",
                 "ang_desfase_bulones_virola",
-                "paso_bulon_virola",
-                "l_bulon_brida_virola",
-                "s_hex_bulon_virola",
-                "k_cabeza_bulon_virola",
-                "m_tuerca_virola",
-                "d_nucleo_tuerca_virola",
-                "d_ext_arandela_virola",
-                "d_int_arandela_virola",
-                "h_arandela_virola",
-                "r_dbc_brida_virola",
-                "z_arandela_sup_virola",
-                "z_asiento_cabeza_bulon",
-                "z_arandela_inf_virola",
-                "z_asiento_tuerca_virola",
+            ],
+        ),
+        (
+            "11. Bridas Secundarias Soldadas — Chimenea (13) y Entrada de Aire (14)",
+            [
+                "cateto_soldadura_brida_sec",
                 "e_brida_chimenea",
                 "ancho_brida_chimenea",
                 "d_int_brida_chimenea",
@@ -2798,94 +3057,31 @@ def _(
             ],
         ),
         (
-            "4. Toberas, caja de viento y canales de colada / escoria",
+            "12. Sub. 12 — Bulonería Normalizada IRAM-ISO en Brida Virola (ISO 4017 / 4032 / 7089)",
             [
-                "d_int_tobera",
-                "d_ext_tobera",
-                "l_tobera",
-                "a_caja_viento",
-                "d_conducto_aire",
-                "e_caja_viento",
-                "l_boca_aire",
-                "d_colada",
-                "l_canal_colada",
-                "angulo_colada",
-                "e_canal",
-                "a_escoriadero",
-                "d_escoriadero",
-                "l_canal_escoriadero",
-                "angulo_escoriadero",
-            ],
-        ),
-        (
-            "5. Aro de fondo, puertas, bisagras comerciales y patas",
-            [
-                "lado_abertura_fondo",
-                "e_tapa_fondo",
-                "d_oreja_fondo",
-                "l_bisagra_fondo",
-                "l_planchuela_bisagra",
-                "e_planchuela_bisagra",
-                "r_vastago_bisagra",
-                "d_perno_bisagra",
-                "e_arandela_bisagra",
-                "h_patas",
-                "d_patas",
-                "d_base_patas",
-                "d_piso_patas",
-            ],
-        ),
-        (
-            "6. Boca de carga, compuerta curva y guías verticales",
-            [
-                "l_boca_carga",
-                "e_tapa_carga",
-                "dx_agarre_carga",
-                "luz_guia_carga",
-                "l_guia_carga",
-                "l_agarre",
-                "d_agarre_ext",
-                "d_agarre_cint",
-                "ala_guia",
-                "e_guia",
-                "e_tope",
-            ],
-        ),
-        (
-            "7. Parámetros secundarios y cotas precalculadas de montaje CAD",
-            [
-                "holgura_axial",
-                "holgura_perno",
-                "d_taladro_ala",
-                "d_cabeza_perno",
-                "h_cabeza_perno",
-                "holgura_cabeza",
-                "holgura_arandela",
-                "ancho_traba",
-                "alto_traba",
-                "e_traba",
-                "prof_traba",
-                "r2_toro_caja_viento",
-                "r1_toro_caja_viento",
-                "ang_desfase_toberas",
-                "r_base_patas",
-                "xy_pata_diag",
-                "gap_arandela_bisagra",
-                "l_nudillo_bisagra",
-                "dy_arandela_1",
-                "dy_arandela_2",
-                "dy_arandela_3",
-                "dy_arandela_4",
-                "x_eje_bisagra_fondo",
-                "y_montaje_bisagra_fondo",
-                "ang_borde_boca_carga",
-                "dy_tapa_carga",
-                "pen_canal_guia",
-                "gx_guia_carga",
-                "gy_guia_carga",
+                "paso_bulon_virola",
+                "l_bulon_brida_virola",
+                "s_hex_bulon_virola",
+                "k_cabeza_bulon_virola",
+                "m_tuerca_virola",
+                "d_nucleo_tuerca_virola",
+                "d_ext_arandela_virola",
+                "d_int_arandela_virola",
+                "h_arandela_virola",
+                "r_dbc_brida_virola",
+                "z_arandela_sup_virola",
+                "z_asiento_cabeza_bulon",
+                "z_arandela_inf_virola",
+                "z_asiento_tuerca_virola",
             ],
         ),
     ]
+    _exp_todos = bool(get_exp_subgrupos())
+    btn_toggle_grupos = mo.ui.button(
+        label="▴ Contraer subgrupos" if _exp_todos else "▾ Expandir todos los subgrupos",
+        kind="neutral",
+        on_click=lambda _: set_exp_subgrupos(not _exp_todos),
+    )
     tabla_editable_resumen = reg.tabla_editable_parametros(
         mo,
         setters_maestros=_setters_maestros,
@@ -2893,8 +3089,29 @@ def _(
         set_overrides=set_overrides,
         tema=nombre_tema,
         grupos=_grupos_resumen,
+        expandir_todos=_exp_todos,
+        on_reset_freecad=restaurar_todos_a_freecad,
     )
 
+    mo.vstack(
+        [
+            mo.hstack(
+                [
+                    mo.md("## Módulo 5: Resumen Final Editable de Parámetros (por Subgrupos)"),
+                    btn_toggle_grupos,
+                ],
+                justify="space-between",
+                align="center",
+            ),
+            tabla_editable_resumen,
+        ],
+        gap=0.7,
+    )
+
+
+@app.cell
+def _(D_ext_virola, h_total_estructura, l_cubilote, mo):
+    # Slide 7 — Diapositiva dedicada: Vista rápida del ensamblaje 3D actualizado en FreeCAD (Puente 1 clic)
     btn_sync_archivos = mo.ui.run_button(
         label="1) Guardar JSON (Paso 1 CAD) + Actualizar Nota Espejo y SVG en Obsidian",
         kind="success",
@@ -2928,20 +3145,51 @@ def _(
         label="Subir el HTML a GitHub automáticamente (git push) para que el QR funcione al instante",
     )
 
+    resumen_modulos_cad = mo.callout(
+        mo.md(
+            f"**Arquitectura modular del ensamblaje FreeCAD (`Ensamblaje_Horno_Cubilote.FCStd` — 8 ítems de primer nivel):**\n\n"
+            f"| Subensamblaje / Pieza | Contenido principal | Explotada + Plano IRAM |\n"
+            f"|---|---|---|\n"
+            f"| `Sub_01_Cuerpo_Soldado` | Virola `Ø{D_ext_virola.magnitude:.1f} × H={l_cubilote.magnitude:.0f}` + Brida 12 + Canales + 2× Guías | `explosion=0..1` · `HC-SUB-01` (4× IRAM 4536) |\n"
+            f"| `Sub_02_Campana_Soldada` | Campana + Brida Virola 12 + Brida Chimenea 13 + cordones 3D | `explosion=0..1` · `HC-SUB-02` (2× IRAM 4536) |\n"
+            f"| `Sub_03_Base_Soporte_Soldada` | Aro Fondo 04 + 4× Patas + 4× Hojas Fijas Bisagra/Pernos/Arandelas | `explosion=0..1` · `HC-SUB-03` (2× IRAM 4536) |\n"
+            f"| `Sub_05_Puerta_Fondo` (`×2`) | Puerta Fondo 05 + 2× Hoja Móvil 06B (`Revolute -90°..0°`) | `explosion=0..1` · `HC-SUB-05` (IRAM 4536) |\n"
+            f"| `Sub_09_Caja_Viento_Soldada` | Caja de viento toroidal + toberas + Brida Aire 14 + cordón 3D | `explosion=0..1` · `HC-SUB-09` (IRAM 4536) |\n"
+            f"| `Sub_12_Buloneria_Brida_Virola` | 12× M10×35 ISO 4017 + 24× ISO 7089 + 12× ISO 4032 (48 pzas) | `explosion=0..1` · `HC-SUB-12` (IRAM-ISO) |\n"
+            f"| `Tapa_Boca_Carga_10` | Compuerta guillotina desmontable (`Slider 0..220 mm`) | Plano propio `Plano_10` *(H tot. = {h_total_estructura.magnitude:.0f} mm)* |"
+        ),
+        kind="info",
+    )
+
     mo.vstack(
         [
-            mo.md("## Módulo 5: Resumen Final Editable de Parámetros, Puente Directo a FreeCAD (1 clic) y HTML"),
-            tabla_editable_resumen,
-            mo.md("---"),
-            mo.md("### Vista rápida del ensamblaje 3D actualizado en FreeCAD"),
-            btn_actualizar_cad,
-            chk_reg_planos,
-            chk_abrir_sub_bisagra,
-            mo.md("---"),
-            btn_sync_archivos,
-            mo.hstack([dd_tipo_html, btn_export_html], align="end", gap=1.5),
-            chk_push_gh,
-        ]
+            mo.md("## Vista rápida del ensamblaje 3D actualizado en FreeCAD"),
+            mo.callout(
+                mo.vstack(
+                    [
+                        mo.md("### Puente Directo Marimo → FreeCAD y Obsidian (1 clic)"),
+                        mo.hstack([btn_sync_archivos, btn_actualizar_cad], gap=1.2, wrap=True),
+                        chk_reg_planos,
+                        chk_abrir_sub_bisagra,
+                    ],
+                    gap=0.55,
+                ),
+                kind="neutral",
+            ),
+            resumen_modulos_cad,
+            mo.callout(
+                mo.vstack(
+                    [
+                        mo.md("### Exportación HTML compartible y publicación QR (ver diapositiva final)"),
+                        mo.hstack([dd_tipo_html, btn_export_html], align="end", gap=1.5, wrap=True),
+                        chk_push_gh,
+                    ],
+                    gap=0.5,
+                ),
+                kind="neutral",
+            ),
+        ],
+        gap=0.8,
     )
     return (
         btn_actualizar_cad,
@@ -2956,19 +3204,100 @@ def _(
 
 @app.cell
 def _(
-    Path,
+    D_ext_virola,
+    D_int,
     btn_actualizar_cad,
-    btn_export_html,
     btn_sync_archivos,
     chk_abrir_sub_bisagra,
-    chk_push_gh,
     chk_reg_planos,
     croquis_svg,
+    diagrama_mermaid_str,
+    h_total_estructura,
+    l_cubilote,
+    mch,
+    mo,
+    nombre_tema,
+    reg,
+    sys,
+):
+    # Slide 8 — Diapositiva dedicada: Vista 3D del Ensamblaje
+    es_wasm_vista3d = sys.platform == "emscripten"
+    bloques_vista3d = [
+        mo.md("## Vista 3D del Ensamblaje"),
+        mo.md(
+            f"*Modelo modular `Ensamblaje_Horno_Cubilote.FCStd`: `D_int = {D_int.magnitude:.0f} mm` · "
+            f"`D_ext = {D_ext_virola.magnitude:.1f} mm` · `l_cubilote = {l_cubilote.magnitude:.0f} mm` · "
+            f"`H_total = {h_total_estructura.magnitude:.0f} mm` · `8` ítems de primer nivel (`95` sólidos hoja, `0` colisiones).*"
+        ),
+    ]
+
+    if btn_actualizar_cad.value and not es_wasm_vista3d:
+        res_cad = mch.actualizar_y_mostrar_ensamblaje(
+            reg,
+            regenerar_planos=bool(chk_reg_planos.value),
+            abrir_subensamblaje=bool(chk_abrir_sub_bisagra.value),
+            diagrama_mermaid=diagrama_mermaid_str,
+            croquis_svg=croquis_svg,
+        )
+        if res_cad.get("ok"):
+            bloques_vista3d.append(
+                mo.callout(
+                    mo.md(
+                        f"**Ensamblaje actualizado y abierto en FreeCAD** *(vía {res_cad.get('canal', 'FreeCAD')})*:  \n"
+                        f"- **Tiempo total:** `{res_cad.get('tiempo_s', '?')} s` (`{res_cad.get('modo', '')}`)  \n"
+                        f"- **Piezas actualizadas:** `{res_cad.get('piezas_actualizadas', '?')}` · **Instancias sólidas:** `{res_cad.get('instancias_ensamblaje', '?')}`  \n"
+                        f"- **Masa metálica total resultante:** **`{res_cad.get('masa_total_kg', '?')} kg`**"
+                    ),
+                    kind="success",
+                )
+            )
+        else:
+            bloques_vista3d.append(
+                mo.callout(
+                    mo.md(f"**Error al actualizar FreeCAD:** `{res_cad.get('error', 'Error desconocido')}`"),
+                    kind="danger",
+                )
+            )
+
+    if btn_sync_archivos.value and not es_wasm_vista3d:
+        salidas = reg.guardar_json_y_obsidian(
+            diagrama_mermaid=diagrama_mermaid_str,
+            croquis_svg=croquis_svg,
+        )
+        bloques_vista3d.append(
+            mo.callout(
+                mo.md(
+                    "**Archivos de proyecto actualizados con éxito:**  \n"
+                    f"- **JSON Puente (Paso 1 FreeCAD):** `{salidas['json'].relative_to(reg.rutas['proyecto'])}`  \n"
+                    f"- **Nota Espejo Obsidian:** `{salidas['obsidian_md'].relative_to(reg.rutas['proyecto'])}`  \n"
+                    f"- **Croquis SVG embebido en Wiki:** `{salidas['svg'].relative_to(reg.rutas['proyecto'])}`"
+                ),
+                kind="success",
+            )
+        )
+
+    if not es_wasm_vista3d:
+        bloques_vista3d.append(mch.tarjeta_preview_ensamblaje(mo, reg, tema=nombre_tema, max_height_px=560))
+    else:
+        bloques_vista3d.append(
+            mo.callout(
+                mo.md("En modo navegador WebAssembly, abrí `Ensamblaje_Horno_Cubilote.FCStd` en FreeCAD local para explorar los 7 subensamblajes modulares en 3D."),
+                kind="info",
+            )
+        )
+
+    mo.vstack(bloques_vista3d, gap=0.7)
+
+
+@app.cell
+def _(
+    Path,
+    btn_export_html,
+    chk_push_gh,
     dd_chapa,
     dd_modo_cano,
     dd_refractario,
     dd_tipo_html,
-    diagrama_mermaid_str,
     get_ang_tob,
     get_d_int,
     get_d_sal_vent,
@@ -2987,6 +3316,7 @@ def _(
     reg,
     sys,
 ):
+    # Slide 9 — Compartir Memoria (HTML + QR + Enlace GitHub)
     es_wasm_browser = sys.platform == "emscripten"
     modo_wasm_sel = bool(dd_tipo_html.value)
 
@@ -3020,55 +3350,7 @@ def _(
         else reg.rutas["export_html"] / nombre_html_obj
     )
 
-    bloques_pie = [mo.md("## Vista 3D del Ensamblaje y Compartir Memoria (QR + Enlace)")]
-
-    if btn_actualizar_cad.value and not es_wasm_browser:
-        res_cad = mch.actualizar_y_mostrar_ensamblaje(
-            reg,
-            regenerar_planos=bool(chk_reg_planos.value),
-            abrir_subensamblaje=bool(chk_abrir_sub_bisagra.value),
-            diagrama_mermaid=diagrama_mermaid_str,
-            croquis_svg=croquis_svg,
-        )
-        if res_cad.get("ok"):
-            bloques_pie.append(
-                mo.callout(
-                    mo.md(
-                        f"**Ensamblaje actualizado y abierto en FreeCAD** *(vía {res_cad.get('canal', 'FreeCAD')})*:  \n"
-                        f"- **Tiempo total:** `{res_cad.get('tiempo_s', '?')} s` (`{res_cad.get('modo', '')}`)  \n"
-                        f"- **Piezas actualizadas:** `{res_cad.get('piezas_actualizadas', '?')}` · **Instancias ensamblaje:** `{res_cad.get('instancias_ensamblaje', '?')}`  \n"
-                        f"- **Masa metálica total resultante:** **`{res_cad.get('masa_total_kg', '?')} kg`**"
-                    ),
-                    kind="success",
-                )
-            )
-        else:
-            bloques_pie.append(
-                mo.callout(
-                    mo.md(f"**Error al actualizar FreeCAD:** `{res_cad.get('error', 'Error desconocido')}`"),
-                    kind="danger",
-                )
-            )
-
-    if not es_wasm_browser:
-        bloques_pie.append(mch.tarjeta_preview_ensamblaje(mo, reg, tema=nombre_tema))
-
-    if btn_sync_archivos.value and not es_wasm_browser:
-        salidas = reg.guardar_json_y_obsidian(
-            diagrama_mermaid=diagrama_mermaid_str,
-            croquis_svg=croquis_svg,
-        )
-        bloques_pie.append(
-            mo.callout(
-                mo.md(
-                    "**Archivos de proyecto actualizados con éxito:**  \n"
-                    f"- **JSON Puente (Paso 1 FreeCAD):** `{salidas['json'].relative_to(reg.rutas['proyecto'])}`  \n"
-                    f"- **Nota Espejo Obsidian:** `{salidas['obsidian_md'].relative_to(reg.rutas['proyecto'])}`  \n"
-                    f"- **Croquis SVG embebido en Wiki:** `{salidas['svg'].relative_to(reg.rutas['proyecto'])}`"
-                ),
-                kind="success",
-            )
-        )
+    bloques_qr = [mo.md("## Compartir Memoria (HTML + QR + Enlace GitHub)")]
 
     if btn_export_html.value and not es_wasm_browser:
         try:
@@ -3085,7 +3367,7 @@ def _(
                     msg_push = f"  \n- **GitHub actualizado:** `{res_push['detalle']}` (¡QR listo para escanear!)"
                 else:
                     msg_push = f"  \n- **Aviso Git push:** `{res_push.get('detalle')}`"
-            bloques_pie.append(
+            bloques_qr.append(
                 mo.callout(
                     mo.md(
                         f"**HTML generado con tus parámetros actuales** (`D_int = {valores_vivos_actuales['d_int']:.0f} mm`, "
@@ -3095,9 +3377,9 @@ def _(
                 )
             )
         except Exception as exc:
-            bloques_pie.append(mo.callout(mo.md(f"Error al exportar HTML: `{exc}`"), kind="danger"))
+            bloques_qr.append(mo.callout(mo.md(f"Error al exportar HTML: `{exc}`"), kind="danger"))
 
-    bloques_pie.append(
+    bloques_qr.append(
         mch.tarjeta_qr_y_enlaces(
             mo,
             ruta_archivo=ruta_html_objetivo,
@@ -3107,7 +3389,7 @@ def _(
         )
     )
 
-    mo.vstack(bloques_pie)
+    mo.vstack(bloques_qr)
 
 
 if __name__ == "__main__":

@@ -346,26 +346,62 @@ marimo-callout-output[data-kind*="danger"] {{ background-color: {p['callout_dang
 .markdown table tbody tr:nth-child(2n), .prose table tbody tr:nth-child(2n) {{ background-color: {zebra} !important; }}
 .katex, .katex-display {{ color: {p['texto_fuerte']} !important; }}
 
-/* Tabla editable de resumen final de parámetros (Slide 6) */
-.mc-param-wrap {{
-  max-height: 520px;
-  overflow-y: auto;
+/* Tabla editable de resumen final de parámetros por subgrupos (Módulo 5) */
+.mc-subgrupos-wrap {{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}}
+details.mc-subgrupo {{
   border: 1.5px solid {p['borde']};
   border-radius: 10px;
   background: {p['fondo']};
+  overflow: hidden;
+}}
+details.mc-subgrupo[open] {{
+  border-color: {p['azul']};
+}}
+details.mc-subgrupo > summary {{
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 13px;
+  background: {p['superficie']} !important;
+  color: {p['titulo_h3']} !important;
+  font-weight: 700;
+  font-size: 0.93em;
+  user-select: none;
+}}
+details.mc-subgrupo > summary::-webkit-details-marker {{
+  display: none;
+}}
+details.mc-subgrupo > summary::before {{
+  content: "▸ ";
+  display: inline-block;
+  margin-right: 6px;
+  color: {p['azul']};
+  transition: transform 0.15s ease;
+}}
+details.mc-subgrupo[open] > summary::before {{
+  content: "▾ ";
+}}
+.mc-subgrupo-body {{
+  overflow-x: auto;
+  border-top: 1px solid {p['borde']};
 }}
 .mc-param-table {{
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.87em;
+  font-size: 0.86em;
 }}
 .mc-param-table thead th {{
-  position: sticky;
-  top: 0;
-  z-index: 3;
   background: {p['superficie2']} !important;
   color: {p['texto_fuerte']} !important;
-  padding: 7px 8px;
+  padding: 6px 8px;
   text-align: left;
   border-bottom: 2px solid {p['azul']} !important;
 }}
@@ -374,14 +410,6 @@ marimo-callout-output[data-kind*="danger"] {{ background-color: {p['callout_dang
   border-bottom: 1px solid {p['borde']};
   vertical-align: middle;
   color: {p['texto']};
-}}
-.mc-param-table tr.mc-group-row td {{
-  background: {p['superficie']} !important;
-  color: {p['titulo_h3']} !important;
-  font-weight: 700;
-  padding: 7px 10px;
-  border-top: 1.5px solid {p['borde']};
-  border-bottom: 1.5px solid {p['borde']};
 }}
 .mc-param-table tr.mc-row-manual td {{
   background: {p['callout_warn']} !important;
@@ -414,6 +442,20 @@ marimo-callout-output[data-kind*="danger"] {{ background-color: {p['callout_dang
   color: {p['gris']};
   line-height: 1.25;
   margin-top: 2px;
+}}
+.mc-ctrl-card {{
+  border: 1.2px solid {p['borde']};
+  border-radius: 10px;
+  background: {p['superficie']};
+  padding: 10px 12px;
+}}
+.mc-fc-badge {{
+  font-size: 0.81em;
+  color: {p['gris']};
+  line-height: 1.3;
+}}
+.mc-fc-badge strong {{
+  color: {p['texto_fuerte']};
 }}
 
 /* Reglas automáticas de impresión (oceano_impresion — Guía Océano §9) */
@@ -589,6 +631,27 @@ class GrupoControlesSincronizados:
     fino: Any
     exacto: Any
     panel_lateral: Any
+    btn_volver_fc: Any = None
+
+
+def cargar_valores_freecad(archivo_py: str | Path) -> dict[str, float]:
+    """Lee el snapshot actual de `parametros_calculados.json` sincronizado con el ensamblaje FreeCAD."""
+    try:
+        rutas = resolver_rutas_proyecto(archivo_py)
+        ruta_json = rutas["json_calculados"]
+        if ruta_json.is_file():
+            datos = json.loads(ruta_json.read_text(encoding="utf-8"))
+            salida: dict[str, float] = {}
+            for alias, meta in (datos.get("parametros") or {}).items():
+                if isinstance(meta, dict) and meta.get("valor_adoptado") is not None:
+                    try:
+                        salida[alias] = float(meta["valor_adoptado"])
+                    except (TypeError, ValueError):
+                        pass
+            return salida
+    except Exception:
+        pass
+    return {}
 
 
 def crear_estado_param(mo: Any, valor_inicial: float) -> tuple[Callable[[], float], Callable[[float], None]]:
@@ -615,12 +678,17 @@ def controles_sincronizados(
     paso_grueso: float,
     paso_fino: float,
     unidad: str = "",
+    valor_freecad: float | None = None,
+    decimales_fc: int | None = None,
 ) -> GrupoControlesSincronizados:
-    """Genera slider grueso, slider fino e input numérico sincronizados al mismo estado."""
+    """Genera slider grueso, slider fino, input numérico y botón de retorno al valor actual de FreeCAD."""
     sufijo = f" [{unidad}]" if unidad else ""
     val_actual = float(get_v())
     min_eff = min(float(minimo), val_actual)
     max_eff = max(float(maximo), val_actual)
+    if valor_freecad is not None:
+        min_eff = min(min_eff, float(valor_freecad))
+        max_eff = max(max_eff, float(valor_freecad))
 
     sl_grueso = mo.ui.slider(
         start=min_eff,
@@ -646,19 +714,57 @@ def controles_sincronizados(
         on_change=set_v,
         label=f"Valor exacto{sufijo}",
     )
-    panel = mo.vstack(
-        [
-            mo.md(f"**Ajuste en vivo: {nombre}**"),
-            sl_fino,
-            num_exacto,
-        ],
-        gap=0.5,
+
+    items_panel: list[Any] = [
+        mo.md(f"**Ajuste en vivo: {nombre}**"),
+        sl_fino,
+        num_exacto,
+    ]
+    btn_volver = None
+    if valor_freecad is not None:
+        val_fc = float(valor_freecad)
+        if decimales_fc is not None:
+            fmt_fc = f"{val_fc:.{decimales_fc}f}"
+            fmt_delta = f"{val_actual - val_fc:+.{decimales_fc}f}"
+        elif abs(val_fc - round(val_fc)) < 1e-6:
+            fmt_fc = f"{int(round(val_fc))}"
+            fmt_delta = f"{val_actual - val_fc:+.2f}".rstrip("0").rstrip(".")
+        else:
+            fmt_fc = f"{val_fc:.3f}".rstrip("0").rstrip(".")
+            fmt_delta = f"{val_actual - val_fc:+.3f}".rstrip("0").rstrip(".")
+        u_sp = f" {unidad}" if unidad else ""
+        difiere = abs(val_actual - val_fc) > max(1e-6, paso_fino * 0.05)
+        estado_fc = (
+            f"*(modificado: Δ = {fmt_delta}{u_sp})*"
+            if difiere
+            else "*(coincide con el ensamblaje)*"
+        )
+        btn_volver = mo.ui.button(
+            label=f"↺ Volver a FreeCAD ({fmt_fc}{u_sp})",
+            kind="warn" if difiere else "neutral",
+            disabled=(not difiere),
+            on_click=lambda _ev, _vf=val_fc: set_v(_vf),
+        )
+        items_panel.append(
+            mo.vstack(
+                [
+                    mo.md(f"📦 **Valor actual en FreeCAD:** `{fmt_fc}{u_sp}` {estado_fc}"),
+                    btn_volver,
+                ],
+                gap=0.35,
+            )
+        )
+
+    panel = mo.callout(
+        mo.vstack(items_panel, gap=0.45),
+        kind="neutral",
     )
     return GrupoControlesSincronizados(
         grueso=sl_grueso,
         fino=sl_fino,
         exacto=num_exacto,
         panel_lateral=panel,
+        btn_volver_fc=btn_volver,
     )
 
 
@@ -847,16 +953,67 @@ class LienzoSVG:
             f'stroke="{self.paleta["rojo"]}" stroke-width="1.2" stroke-dasharray="14,4,3,4" />'
         )
 
-    def cota_horizontal(self, x1: float, x2: float, y_obj: float, y_cota: float, texto: str) -> None:
+    def cota_horizontal(
+        self,
+        x1: float,
+        x2: float,
+        y_obj: float,
+        y_cota: float,
+        texto: str,
+        posicion_texto: str = "arriba",
+    ) -> None:
         c_aux = self.paleta["gris"]
         c_ln = self.paleta["azul"]
+        xm = (x1 + x2) / 2
+        y_txt = (y_cota - 6.0) if posicion_texto == "arriba" else (y_cota + 15.0)
+        w_pill = max(len(texto) * 6.8 + 10.0, 44.0)
+        y_pill = y_txt - 11.5
         self.elementos.append(
             f'<line x1="{x1:.1f}" y1="{y_obj:.1f}" x2="{x1:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x2:.1f}" y1="{y_obj:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" stroke="{c_aux}" stroke-width="0.9" />'
             f'<line x1="{x1:.1f}" y1="{y_cota:.1f}" x2="{x2:.1f}" y2="{y_cota:.1f}" '
             f'stroke="{c_ln}" stroke-width="1.3" marker-start="url(#flecha_ini)" marker-end="url(#flecha_fin)" />'
-            f'<text x="{(x1 + x2) / 2:.1f}" y="{y_cota - 5:.1f}" text-anchor="middle" '
+            f'<rect x="{xm - w_pill / 2:.1f}" y="{y_pill:.1f}" width="{w_pill:.1f}" height="15.0" rx="3" '
+            f'fill="{self.fondo}" fill-opacity="0.92" stroke="none" />'
+            f'<text x="{xm:.1f}" y="{y_txt:.1f}" text-anchor="middle" '
             f'font-family="sans-serif" font-size="11.5" font-weight="bold" fill="{c_ln}">{_html.escape(texto)}</text>'
+        )
+
+    def etiqueta_con_lider(
+        self,
+        x_ancla: float,
+        y_ancla: float,
+        x_codo: float,
+        y_codo: float,
+        x_txt: float,
+        txt: str,
+        color: str,
+        anchor: str = "end",
+        size: float = 9.8,
+        bold: bool = True,
+    ) -> None:
+        """Dibuja una llamada limpia con punto de anclaje, línea guía al borde y rótulo centrado en píldora."""
+        factor_w = 0.56 if bold else 0.53
+        w_est = max(len(txt) * (size * factor_w) + 16.0, 52.0)
+        h_box = size + 9.0
+        if anchor == "end":
+            x_box = x_txt - w_est
+            x_edge = x_txt
+        else:
+            x_box = x_txt
+            x_edge = x_txt
+        x_mid = x_box + w_est / 2.0
+        y_box = y_codo - h_box / 2.0
+        fw = "bold" if bold else "normal"
+        bg_pill = self.fondo if self.paleta["es_impresion"] else self.paleta["superficie"]
+        self.elementos.append(
+            f'<polyline points="{x_ancla:.1f},{y_ancla:.1f} {x_codo:.1f},{y_codo:.1f} {x_edge:.1f},{y_codo:.1f}" '
+            f'fill="none" stroke="{color}" stroke-width="1.05" stroke-dasharray="3,2" />'
+            f'<circle cx="{x_ancla:.1f}" cy="{y_ancla:.1f}" r="2.6" fill="{color}" />'
+            f'<rect x="{x_box:.1f}" y="{y_box:.1f}" width="{w_est:.1f}" height="{h_box:.1f}" rx="4" '
+            f'fill="{bg_pill}" fill-opacity="0.95" stroke="{color}" stroke-width="0.9" />'
+            f'<text x="{x_mid:.1f}" y="{y_codo + size * 0.35:.1f}" text-anchor="middle" '
+            f'font-family="sans-serif" font-size="{size}" font-weight="{fw}" fill="{color}">{_html.escape(txt)}</text>'
         )
 
     def cota_vertical(self, x_obj: float, x_cota: float, y1: float, y2: float, texto: str) -> None:
@@ -919,15 +1076,15 @@ def croquis_corte_cubilote_svg(
     e_brida_mm: float = 0.0,
     cateto_sold_mm: float = 0.0,
 ) -> LienzoSVG:
-    """Dibuja un corte longitudinal paramétrico acotado del cubilote adaptado a la paleta activa."""
-    svg = LienzoSVG(ancho=540, alto=490, tema=tema)
+    """Dibuja un corte longitudinal paramétrico acotado del cubilote con rótulos externos sin solapamiento."""
+    svg = LienzoSVG(ancho=660, alto=520, tema=tema)
     p = svg.paleta
     d_ext_mm = d_int_mm + 2.0 * (esp_refr_mm + esp_arena_mm + esp_chapa_mm)
     h_total_mm = h_crisol_mm + h_util_mm
 
-    escala = min(230.0 / max(d_ext_mm, 1.0), 330.0 / max(h_total_mm, 1.0))
-    cx = 250.0
-    y_base = 415.0
+    escala = min(210.0 / max(d_ext_mm, 1.0), 295.0 / max(h_total_mm, 1.0))
+    cx = 345.0
+    y_base = 420.0
     y_tope = y_base - h_total_mm * escala
 
     w_int = d_int_mm * escala
@@ -942,7 +1099,7 @@ def croquis_corte_cubilote_svg(
     x_chapa_izq = x_arena_izq - w_chapa
     x_chapa_der = x_int_der + w_refr + w_arena + w_chapa
 
-    svg.texto(270, 24, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13, color=p["titulo"], bold=True)
+    svg.texto(330, 26, "Corte Esquemático Paramétrico — Horno de Cubilote", size=13.5, color=p["titulo"], bold=True)
 
     y_toberas = y_base - h_crisol_mm * escala
     h_comb = min(0.28 * h_util_mm * escala, y_toberas - y_tope)
@@ -965,6 +1122,7 @@ def croquis_corte_cubilote_svg(
     svg.rect(x_int_der + w_refr + w_arena, y_tope, w_chapa, h_total_mm * escala + 16, relleno="url(#rayado_acero)", tooltip=f"Virola chapa e={esp_chapa_mm:.2f} mm")
 
     # Par de bridas abulonadas soldadas en el tope superior (virola <-> campana)
+    w_br = 0.0
     if ancho_brida_mm > 0.0 and e_brida_mm > 0.0:
         w_br = max(ancho_brida_mm * escala, 12.0)
         h_br = max(e_brida_mm * escala, 4.5)
@@ -973,19 +1131,16 @@ def croquis_corte_cubilote_svg(
         c_sold = p["naranja"]
         tt_br = (
             f"Par de bridas planas slip-on soldadas ({ancho_brida_mm:.0f}×{e_brida_mm:.2f} mm) — "
-            f"filete perimetral z={cateto_sold_mm:.0f} mm (IRAM 4536) + bulonería desmontable"
+            f"filete perimetral z={cateto_sold_mm:.0f} mm (IRAM 4536) + bulonería IRAM-ISO"
         )
-        # Brida inferior (soldada a virola) y brida superior (soldada a pollera campana) a izq. y der.
         for bx in (x_chapa_izq - w_br, x_chapa_der):
             svg.rect(bx, y_tope, w_br, h_br, relleno=c_br, borde=p["texto"], grosor=1.2, tooltip=tt_br)
             svg.rect(bx, y_tope - h_br, w_br, h_br, relleno=c_br, borde=p["texto"], grosor=1.2, tooltip=tt_br)
-            # Eje de bulón vertical atravesando ambas bridas
             x_bul = bx + w_br * 0.5
             svg.elementos.append(
                 f'<line x1="{x_bul:.1f}" y1="{y_tope - h_br - 4:.1f}" x2="{x_bul:.1f}" y2="{y_tope + h_br + 4:.1f}" '
                 f'stroke="{p["rojo"]}" stroke-width="1.0" stroke-dasharray="4,2" />'
             )
-        # Cordones triangulares de soldadura de filete (en las 4 esquinas brida-virola / brida-pollera)
         svg.elementos.append(
             f'<polygon points="{x_chapa_izq:.1f},{y_tope + h_br:.1f} {x_chapa_izq - z_px:.1f},{y_tope + h_br:.1f} {x_chapa_izq:.1f},{y_tope + h_br + z_px:.1f}" '
             f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
@@ -996,13 +1151,18 @@ def croquis_corte_cubilote_svg(
             f'<polygon points="{x_chapa_der:.1f},{y_tope - h_br:.1f} {x_chapa_der + z_px:.1f},{y_tope - h_br:.1f} {x_chapa_der:.1f},{y_tope - h_br - z_px:.1f}" '
             f'fill="{c_sold}" stroke="{c_sold}" stroke-width="0.6"><title>{_html.escape(tt_br)}</title></polygon>'
         )
-        svg.texto(
-            x_chapa_der + w_br + 6,
-            y_tope + 3,
-            f"Bridas soldadas (z={cateto_sold_mm:.0f})",
-            size=9.2,
+        # Llamada de bridas soldadas en el cuadrante superior izquierdo (despeja completamente H útil a la derecha)
+        x_br_txt = min(x_chapa_izq - w_br - 34.0, 215.0)
+        svg.etiqueta_con_lider(
+            x_ancla=x_chapa_izq - w_br - 1.0,
+            y_ancla=y_tope,
+            x_codo=x_br_txt + 12.0,
+            y_codo=y_tope - 14.0,
+            x_txt=x_br_txt,
+            txt=f"Bridas soldadas (z={cateto_sold_mm:.0f})",
             color=c_sold,
-            anchor="start",
+            anchor="end",
+            size=9.5,
             bold=True,
         )
 
@@ -1015,7 +1175,6 @@ def croquis_corte_cubilote_svg(
         + (f" (inclinadas {ang_t:.1f}° hacia abajo)" if abs(ang_t) > 1e-3 else " (horizontales)")
     )
     if abs(ang_t) > 1e-3:
-        # Rotar alrededor de la boca interna (descendiendo hacia el eje central)
         svg.elementos.append(
             f'<g transform="rotate({ang_t:.1f} {x_int_izq:.1f} {y_toberas:.1f})">'
             f'<rect x="{x_chapa_izq - 14:.1f}" y="{y_tob_sup:.1f}" width="{l_tob_px:.1f}" height="{h_tob_px:.1f}" '
@@ -1030,22 +1189,71 @@ def croquis_corte_cubilote_svg(
         svg.rect(x_chapa_izq - 14, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
         svg.rect(x_int_der, y_tob_sup, l_tob_px, h_tob_px, relleno=p["callout_info"], borde=p["cian"], grosor=1.4, tooltip=tt_tob)
 
-    svg.linea_eje(cx, y_tope - 22, cx, y_base + 28)
+    # Línea de eje contenida entre las cotas de Ø int y Ø ext (nunca atraviesa textos)
+    svg.linea_eje(cx, y_tope - 8, cx, y_base + 22)
 
-    svg.texto(cx, (y_tope + y_toberas - h_comb) / 2 + 4, "Carga / Precalentamiento", size=10, color=p["texto"])
-    svg.texto(cx, y_toberas - h_comb / 2 + 4, "Zona Fusión", size=10, color=p["amarillo"], bold=True)
-    svg.texto(cx, (y_toberas + y_base) / 2 + 4, "Crisol", size=10, color=p["rojo"], bold=True)
+    # Llamadas de zonas internas en columnas laterales limpias (cero solapamiento con paredes, eje ni cotas)
+    x_col_izq = min(x_chapa_izq - max(w_br, 14.0) - 34.0, 215.0)
+    y_carga = (y_tope + y_toberas - h_comb) / 2.0
+    y_fus_real = y_toberas - h_comb / 2.0
+    # Garantizar que Zona de Fusión quede siempre bien arriba del rótulo rotado "h crisol = ..."
+    y_fus_lbl = min(y_fus_real, y_base - 116.0)
+    if y_fus_lbl - y_carga < 26.0:
+        y_carga = max(y_tope + 22.0, y_fus_lbl - 28.0)
 
-    svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 22, f"Ø int = {d_int_mm:.0f} mm")
-    svg.cota_horizontal(x_chapa_izq, x_chapa_der, y_base + 16, y_base + 48, f"Ø ext = {d_ext_mm:.1f} mm")
-    svg.cota_vertical(x_chapa_der + 14, x_chapa_der + 52, y_tope, y_toberas, f"H útil = {h_util_mm:.0f} mm")
-    svg.cota_vertical(x_chapa_izq - 14, x_chapa_izq - 46, y_toberas, y_base, f"h crisol = {h_crisol_mm:.0f} mm")
+    svg.etiqueta_con_lider(
+        x_ancla=x_int_izq + min(10.0, w_int * 0.28),
+        y_ancla=y_carga,
+        x_codo=x_col_izq + 10.0,
+        y_codo=y_carga,
+        x_txt=x_col_izq,
+        txt="Carga / Precalentamiento",
+        color=p["texto"],
+        anchor="end",
+        size=9.5,
+        bold=False,
+    )
+    svg.etiqueta_con_lider(
+        x_ancla=x_int_izq + min(10.0, w_int * 0.28),
+        y_ancla=y_fus_real,
+        x_codo=x_col_izq + 10.0,
+        y_codo=y_fus_lbl,
+        x_txt=x_col_izq,
+        txt="Zona de Fusión",
+        color=p["amarillo"],
+        anchor="end",
+        size=9.6,
+        bold=True,
+    )
+
+    # Crisol en el cuadrante inferior derecho (libre debajo de H útil y tobera derecha)
+    x_col_der = max(x_chapa_der + max(w_br, 14.0) + 42.0, 462.0)
+    y_cris = (y_toberas + y_base) / 2.0
+    svg.etiqueta_con_lider(
+        x_ancla=x_int_der - min(10.0, w_int * 0.28),
+        y_ancla=y_cris,
+        x_codo=x_col_der - 10.0,
+        y_codo=max(y_cris, y_toberas + 20.0),
+        x_txt=x_col_der,
+        txt="Crisol (metal + escoria)",
+        color=p["rojo"],
+        anchor="start",
+        size=9.6,
+        bold=True,
+    )
+
+    # Cotas principales completamente despejadas de bridas, toberas y llamadas
+    svg.cota_horizontal(x_int_izq, x_int_der, y_tope, y_tope - 30, f"Ø int = {d_int_mm:.0f} mm", posicion_texto="arriba")
+    svg.cota_horizontal(x_chapa_izq, x_chapa_der, y_base + 16, y_base + 38, f"Ø ext = {d_ext_mm:.1f} mm", posicion_texto="abajo")
+    x_ext_der = x_chapa_der + max(w_br, 14.0) + 10.0
+    svg.cota_vertical(x_ext_der, x_ext_der + 38.0, y_tope, y_toberas, f"H útil = {h_util_mm:.0f} mm")
+    svg.cota_vertical(x_chapa_izq - 18.0, x_chapa_izq - 54.0, y_toberas, y_base, f"h crisol = {h_crisol_mm:.0f} mm")
 
     txt_arena = f" | Arena: {esp_arena_mm:.0f} mm" if esp_arena_mm > 0 else ""
     txt_inc = f" ({ang_t:.1f}°↓)" if abs(ang_t) > 1e-3 else ""
     svg.texto(
-        270,
-        482,
+        330,
+        506,
         f"Toberas: {n_toberas} × Ø{d_tobera_mm:.1f} mm{txt_inc} | Refract.: {esp_refr_mm:.0f} mm{txt_arena} | Chapa: {esp_chapa_mm:.2f} mm",
         size=9.7,
         color=p["texto"],
@@ -1191,22 +1399,35 @@ class RegistroMemoria:
         set_overrides: Callable[[dict[str, float]], None],
         tema: str = "oceano_oscuro",
         grupos: list[tuple[str, list[str]]] | None = None,
+        expandir_todos: bool = False,
+        on_reset_freecad: Callable[[Any], None] | None = None,
     ) -> Any:
-        """Renderiza el resumen final interactivo donde CADA parámetro tiene su cuadro de texto editable.
+        """Renderiza el resumen final interactivo como tablas agrupadas por subgrupos desplegables.
 
+        - Cada subgrupo (p. ej. Bisagras, Bridas, Bulonería IRAM-ISO, etc.) tiene su propia tabla
+          desplegable con encabezados claros y contador de estado.
         - Presionar Enter o salir del cuadro aplica el nuevo número (acepta punto o coma decimal).
         - Vaciar el cuadro de un parámetro editado manualmente restaura su valor de fórmula.
-        - Los parámetros maestros sincronizan bidireccionalmente los sliders de toda la memoria;
-          los derivados/secundarios aplican un override en cascada sobre los cálculos y FreeCAD.
         """
         t = normalizar_tema(tema)
         p_col = PALETAS_OCEANO[t]
         overrides = dict(get_overrides() or {})
 
-        # Agrupar hallazgos de scripts CAD por alias para evitar filas duplicadas
+        # Agrupar hallazgos de scripts CAD por alias + snapshot JSON actual en FreeCAD como respaldo
         cad_por_alias: dict[str, list[dict[str, Any]]] = {}
         for d in self._leer_dims_piezas():
             cad_por_alias.setdefault(d["alias"], []).append(d)
+
+        json_fc_actual: dict[str, float] = {}
+        ruta_json = self.rutas.get("json_calculados")
+        if ruta_json is not None and Path(ruta_json).is_file():
+            try:
+                datos_j = json.loads(Path(ruta_json).read_text(encoding="utf-8"))
+                for al_j, meta_j in (datos_j.get("parametros") or {}).items():
+                    if isinstance(meta_j, dict) and meta_j.get("valor_adoptado") is not None:
+                        json_fc_actual[al_j] = float(meta_j["valor_adoptado"])
+            except Exception:
+                pass
 
         def _parsear_num(raw: Any) -> float | None:
             s = str(raw if raw is not None else "").strip()
@@ -1263,19 +1484,22 @@ class RegistroMemoria:
             secciones.append(("Otros parámetros registrados" if secciones else "Parámetros de la memoria", restantes))
 
         widgets: dict[str, Any] = {}
-        filas_html: list[str] = []
+        bloques_subgrupos: list[str] = []
 
         def _esc(txt: Any) -> str:
             return _html.escape(str(txt)).replace("{", "&#123;").replace("}", "&#125;")
 
-        for titulo_sec, lista_aliases in secciones:
-            filas_html.append(
-                f'<tr class="mc-group-row"><td colspan="5">{_esc(titulo_sec)} ({len(lista_aliases)})</td></tr>'
-            )
+        for idx_sec, (titulo_sec, lista_aliases) in enumerate(secciones):
+            filas_sec: list[str] = []
+            n_man_sec = 0
+            n_pend_sec = 0
+
             for alias in lista_aliases:
                 par = self.parametros[alias]
                 es_manual = alias in overrides
                 es_maestro = alias in setters_maestros
+                if es_manual:
+                    n_man_sec += 1
                 val_str = _fmt_val(par.valor_adoptado)
                 widgets[alias] = mo.ui.text(
                     value=val_str,
@@ -1305,11 +1529,27 @@ class RegistroMemoria:
                         est_cad = "⚠️ Retocado en CAD"
                     elif max_delta > 1e-3:
                         est_cad = "🔄 Pendiente CAD"
+                        n_pend_sec += 1
                     else:
                         est_cad = "✅ Sincronizado"
                     col_cad = (
                         f'<code>{_esc(cad_actual_str)}</code>'
                         f'<div class="mc-param-desc">{_esc(scripts_txt)}</div>'
+                    )
+                elif alias in json_fc_actual:
+                    v_j = json_fc_actual[alias]
+                    d_j = par.valor_adoptado - v_j
+                    delta_txt = f"{d_j:+.2f}" if abs(d_j) > 1e-3 else "0.00"
+                    u_j = f" {par.unidad}" if par.unidad else ""
+                    dest_txt = ", ".join(par.piezas_destino) if par.piezas_destino else "Ensamblaje FreeCAD"
+                    if abs(d_j) > 1e-3:
+                        est_cad = "🔄 Pendiente CAD"
+                        n_pend_sec += 1
+                    else:
+                        est_cad = "✅ En JSON FreeCAD"
+                    col_cad = (
+                        f'<code>{_esc(_fmt_val(v_j) + u_j)}</code>'
+                        f'<div class="mc-param-desc">{_esc(dest_txt)}</div>'
                     )
                 else:
                     dest_txt = ", ".join(par.piezas_destino) if par.piezas_destino else "Cálculo / verificación"
@@ -1338,7 +1578,7 @@ class RegistroMemoria:
 
                 cls_tr = ' class="mc-row-manual"' if es_manual else ""
                 unidad_disp = _esc(par.unidad) if par.unidad else ""
-                filas_html.append(
+                filas_sec.append(
                     f"<tr{cls_tr}>"
                     f"<td><code>{_esc(alias)}</code>"
                     f'<div class="mc-param-desc">{_esc(par.descripcion)}</div></td>'
@@ -1350,48 +1590,91 @@ class RegistroMemoria:
                     f"</tr>"
                 )
 
-        html_str = (
-            '<div class="mc-param-wrap">'
-            '<table class="mc-param-table">'
-            "<thead><tr>"
-            '<th style="width:35%;">Parámetro (alias y descripción)</th>'
-            '<th style="width:20%;">Valor editable</th>'
-            '<th style="width:21%;">Valor en CAD / destino</th>'
-            '<th style="width:9%; text-align:right;">Δ</th>'
-            '<th style="width:15%;">Origen / Estado</th>'
-            "</tr></thead>"
-            "<tbody>"
-            + "".join(filas_html)
-            + "</tbody></table></div>"
-        )
+            # Insignia resumen del subgrupo en el encabezado desplegable
+            badges_sec = [
+                f'<span style="font-size:0.8em; font-weight:600; color:{p_col["gris"]}; '
+                f'background:{p_col["fondo"]}; border:1px solid {p_col["borde"]}; '
+                f'padding:2px 8px; border-radius:999px;">{len(lista_aliases)} parámetros</span>'
+            ]
+            if n_man_sec > 0:
+                badges_sec.append(
+                    f'<span style="font-size:0.8em; font-weight:700; color:{p_col["amarillo"]}; '
+                    f'background:{p_col["callout_warn"]}; border:1px solid {p_col["amarillo"]}; '
+                    f'padding:2px 8px; border-radius:999px;">✏️ {n_man_sec} manual</span>'
+                )
+            if n_pend_sec > 0:
+                badges_sec.append(
+                    f'<span style="font-size:0.8em; font-weight:700; color:{p_col["cian"]}; '
+                    f'background:{p_col["callout_info"]}; border:1px solid {p_col["cian"]}; '
+                    f'padding:2px 8px; border-radius:999px;">🔄 {n_pend_sec} dif. CAD</span>'
+                )
+            elif n_man_sec == 0:
+                badges_sec.append(
+                    f'<span style="font-size:0.8em; font-weight:600; color:{p_col["verde"]}; '
+                    f'background:{p_col["callout_ok"]}; border:1px solid {p_col["verde"]}; '
+                    f'padding:2px 8px; border-radius:999px;">✅ Sincronizado</span>'
+                )
 
+            abierto = expandir_todos or idx_sec == 0 or n_man_sec > 0
+            open_attr = " open" if abierto else ""
+            bloques_subgrupos.append(
+                f'<details class="mc-subgrupo"{open_attr}>'
+                f"<summary>"
+                f"<span>{_esc(titulo_sec)}</span>"
+                f'<span style="display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap;">{"".join(badges_sec)}</span>'
+                f"</summary>"
+                f'<div class="mc-subgrupo-body">'
+                f'<table class="mc-param-table">'
+                f"<thead><tr>"
+                f'<th style="width:36%;">Parámetro (alias y descripción)</th>'
+                f'<th style="width:20%;">Valor editable</th>'
+                f'<th style="width:21%;">Valor en FreeCAD / destino</th>'
+                f'<th style="width:9%; text-align:right;">Δ</th>'
+                f'<th style="width:14%;">Origen / Estado</th>'
+                f"</tr></thead>"
+                f"<tbody>{''.join(filas_sec)}</tbody>"
+                f"</table></div></details>"
+            )
+
+        html_str = '<div class="mc-subgrupos-wrap">' + "".join(bloques_subgrupos) + "</div>"
         tabla_batch = mo.ui.batch(mo.Html(html_str), widgets)
         n_manuales = len(overrides)
         n_tot = len(self.parametros)
 
         btn_reset = mo.ui.button(
             label=(
-                f"Restaurar valores calculados ({n_manuales} edición manual)"
+                f"Restaurar fórmulas ({n_manuales} edición manual)"
                 if n_manuales == 1
-                else f"Restaurar valores calculados ({n_manuales} ediciones manuales)"
+                else f"Restaurar fórmulas ({n_manuales} ediciones manuales)"
             ),
             kind="warn" if n_manuales > 0 else "neutral",
             disabled=(n_manuales == 0),
             on_click=lambda _: set_overrides({}),
         )
+        botones_top = [btn_reset]
+        if on_reset_freecad is not None:
+            botones_top.append(
+                mo.ui.button(
+                    label="↺ Volver todo al valor actual de FreeCAD",
+                    kind="neutral",
+                    on_click=on_reset_freecad,
+                )
+            )
 
         encabezado = mo.hstack(
             [
                 mo.md(
-                    f"**Resumen final editable ({n_tot} parámetros SSOT):** escribí el valor deseado en cualquier cuadro y presioná **Enter** (o hacé clic afuera) para recalcular en cascada toda la memoria. Dejá un cuadro vacío para volver a la fórmula."
+                    f"**Resumen final editable ({n_tot} parámetros SSOT en {len(secciones)} subgrupos):** "
+                    "hacé clic en cualquier subgrupo para desplegar su tabla, escribí un valor nuevo y presioná **Enter** "
+                    "(o dejalo vacío para volver a la fórmula)."
                 ),
-                btn_reset,
+                mo.hstack(botones_top, gap=0.6),
             ],
             justify="space-between",
             align="center",
             gap=1,
         )
-        return mo.vstack([encabezado, tabla_batch], gap=0.6)
+        return mo.vstack([encabezado, tabla_batch], gap=0.7)
 
     def guardar_json_y_obsidian(
         self,
@@ -2187,7 +2470,12 @@ def actualizar_y_mostrar_ensamblaje(
     return res
 
 
-def tarjeta_preview_ensamblaje(mo: Any, reg: RegistroMemoria, tema: str = "oceano_oscuro") -> Any:
+def tarjeta_preview_ensamblaje(
+    mo: Any,
+    reg: RegistroMemoria,
+    tema: str = "oceano_oscuro",
+    max_height_px: int = 560,
+) -> Any:
     """Muestra dentro de Marimo la última captura 3D del ensamblaje actualizado (si existe)."""
     p = PALETAS_OCEANO.get(tema, PALETAS_OCEANO["oceano_oscuro"])
     ruta_png = reg.rutas["export_html"] / "preview_ensamblaje.png"
@@ -2195,7 +2483,7 @@ def tarjeta_preview_ensamblaje(mo: Any, reg: RegistroMemoria, tema: str = "ocean
         return mo.callout(
             mo.md(
                 "Todavía no hay una vista previa 3D capturada. Presioná **3) Actualizar y Mostrar Ensamblaje en FreeCAD** "
-                "(con FreeCAD abierto y MCP Bridge activo) para refrescar el 3D aquí y en la ventana de FreeCAD."
+                "en la diapositiva anterior *(con FreeCAD abierto y MCP Bridge activo)* para refrescar el 3D aquí y en la ventana de FreeCAD."
             ),
             kind="neutral",
         )
@@ -2203,16 +2491,16 @@ def tarjeta_preview_ensamblaje(mo: Any, reg: RegistroMemoria, tema: str = "ocean
     ts = _dt.datetime.fromtimestamp(ruta_png.stat().st_mtime).strftime("%d/%m/%Y %H:%M:%S")
     return mo.Html(
         f"""
-        <div style="margin:12px 0; padding:14px 16px; border-radius:12px;
+        <div style="margin:8px 0; padding:14px 16px; border-radius:12px;
                     background:{p['superficie']}; border:1.5px solid {p['borde']}; text-align:center;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
-                      font-size:12.5px; color:{p['titulo_h2']}; font-weight:700;">
+                      font-size:13px; color:{p['titulo_h2']}; font-weight:700;">
             <span>Vista Previa 3D — Ensamblaje Actualizado (FreeCAD)</span>
             <span style="font-weight:500; color:{p['gris']};">Última captura: {ts}</span>
           </div>
           <img src="data:image/png;base64,{b64}"
                alt="Vista 3D del Ensamblaje del Horno de Cubilote"
-               style="max-width:100%; max-height:420px; border-radius:8px; border:1px solid {p['borde']};" />
+               style="max-width:100%; max-height:{int(max_height_px)}px; border-radius:8px; border:1px solid {p['borde']};" />
         </div>
         """
     )

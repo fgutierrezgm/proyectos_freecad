@@ -3,7 +3,7 @@ id: MC_01_Demo_Integral_Cubilote
 tipo: memoria-calculo-espejo
 proyecto: horno_cubilote
 script_marimo: "calculos/01_demo_integral_cubilote.py"
-actualizado: "2026-12-17T22:24:38"
+actualizado: "2026-12-17T23:01:03"
 estado: calculado
 ---
 
